@@ -1,8 +1,8 @@
 # agent-builder
 
 <p>
-  <img alt="plugin" src="https://img.shields.io/badge/plugin-v2.5.0-1f6feb">
-  <img alt="skills" src="https://img.shields.io/badge/skills-8%20ativas-2da44e">
+  <img alt="plugin" src="https://img.shields.io/badge/plugin-v2.6.0-1f6feb">
+  <img alt="skills" src="https://img.shields.io/badge/skills-9%20ativas-2da44e">
   <img alt="custo" src="https://img.shields.io/badge/sempre--ativo-~512%20tok-8250df">
   <img alt="padrão" src="https://img.shields.io/badge/padr%C3%A3o-Agent%20Skills-555555">
   <img alt="validação" src="https://img.shields.io/badge/valida%C3%A7%C3%A3o-RED%20%2F%20GREEN-bf8700">
@@ -78,25 +78,25 @@ skills fora de circulação colocada ali seria carregada como skill ativa. Como 
 
 ---
 
-## As oito skills
+## As nove skills
 
 | Skill | O que você recebe no fim | Alcance |
 |---|---|---|
 | `/agv-novo-dinamico` | A configuração de um agente de **interação livre**: o usuário escreve o que quer, o agente classifica a demanda e conduz. Pasta completa, pronta para colar nos campos da plataforma | um cliente |
 | `/agv-novo-estatico` | A configuração de um agente **de menus numerados**, que ainda responde pergunta feita fora do menu em vez de repetir as opções | um cliente |
 | `/agv-novo-clinux` | A configuração de um agente de **autoagendamento integrado** ao clinux-genesis: as funções são endpoints reais e o caminho feliz termina em gravação, não em transbordo | um cliente |
+| `/agv-novo-animati` | A configuração de um agente de **autoagendamento integrado** ao Animati (netpacs), a partir da relação de endpoints. Depois de gravar o exame, o agente anexa o pedido e envia o preparo sozinho, e não escreve nada enquanto algum parâmetro de etapa obrigatória não tiver origem | um cliente |
 | `/agv-auditoria` | Um **plano de correção aprovável**, item por item, com arquivo, linha e o efeito em produção de cada defeito. Cinco dimensões: fluxo, lógica, segurança, conduta, eficiência. **Propõe e não aplica** | um cliente |
 | `/agv-fix` | A configuração **corrigida**, aplicando só os itens do plano de auditoria que você aprovou. Não reaudita, não acrescenta achado, não aproveita para melhorar o resto | um cliente |
 | `/agv-relatorio-homolog` | O **documento curto de entrega para teste**: como acionar, o menu, as variáveis, e a lista de pendências de plataforma que impedem a validação de fechar | um cliente |
 | `/agv-relatorio-prod` | A **documentação de arquitetura da versão final**: fluxos, filas, variáveis, funções, lógica de transbordo, decisões deliberadas e limitações conhecidas | um cliente |
 | `/agv-indice` | Um **mapa curto de todos os clientes**, para achar em qual deles e em qual arquivo está a resposta | atravessa clientes |
 
-Futura: `/agv-novo-animati`, integração animati-netpacs.
 
 ### Qual usar
 
 ▸ **Vou criar de zero.** O usuário final vai digitar livremente o que precisa? `dinamico`. Vai escolher
-opções numeradas? `estatico`. O agendamento grava direto no sistema da clínica? `clinux`.
+opções numeradas? `estatico`. O agendamento grava direto no sistema da clínica? `clinux` ou `animati`, conforme o sistema.
 ▸ **O agente já existe e algo está errado.** `auditoria`. Ela diagnostica e devolve o plano; a correção
 é a `fix`, depois de você aprovar.
 ▸ **A auditoria já rodou e você aprovou o plano.** `fix`. Aplica item por item o que você marcou, e
@@ -111,11 +111,12 @@ Só as descrições ficam sempre-ativas; o corpo da skill é lido no momento em 
 
 | | Sempre-ativo | Ao disparar |
 |---|---|---|
-| Conjunto das 8 | **~512 tok** por sessão | n/a |
+| Conjunto das 9 | **~512 tok** por sessão | n/a |
 | `agv-novo-dinamico` | ~60 | ~14k |
 | `agv-novo-estatico` | ~70 | ~13,8k |
 | `agv-auditoria` | ~60 | ~7k |
 | `agv-novo-clinux` | ~70 | ~5,4k + ~6,3k dos invariantes |
+| `agv-novo-animati` | ~70 | ~3,5k + ~2,9k dos invariantes |
 | `agv-fix` | ~70 | ~2,8k |
 | `agv-relatorio-homolog` | ~70 | ~2,6k |
 | `agv-relatorio-prod` | ~70 | ~2,2k |
@@ -255,6 +256,8 @@ buraco.
 | `agv-novo-estatico` | 3.2.0 | Nota máxima em 4 de 5 execuções. A quinta parou em 2 turnos sem escrever nada, e o motivo não ficou registrado. A versão anterior falhou em 5 dos critérios novos |
 | `agv-novo-dinamico` | 2.2.0 | Nota máxima em 3 de 3. A versão anterior falhou em 3 dos critérios novos, em 2 de 2 execuções. Parou antes de escrever em 3 de 3 quando o agente pedia funções demais; a versão anterior escreveu tudo |
 | `agv-novo-clinux` | 1.6.0 | Para corretamente sem cliente de referência (1 de 1). As regras novas desta versão ainda não têm teste, porque não existe caso Clinux completo |
+| `agv-novo-animati` | 1.0.0 | Com o material completo, nota máxima em 2 de 2: o agente gerado anexa o pedido e busca o preparo logo depois da gravação, envia o preparo só como veio da função, e o transbordo final exige o status das duas etapas. Sem a skill, o mesmo material falhou nesses dois pontos em 2 de 2. Com um parâmetro do anexo sem origem, parou sem escrever nada em 2 de 2; sem a skill, escreveu o agente inteiro em 2 de 2 |
+| `agv-novo-animati` | 1.0.0 | Com o material completo, nota máxima em 2 de 2: o agente gerado anexa o pedido e busca o preparo logo depois da gravação, envia o preparo só como veio da função, e o transbordo final exige o status das duas etapas. Sem a skill, o mesmo material falhou nesses pontos em 2 de 2. Com um parâmetro do anexo sem origem, parou sem escrever nada em 2 de 2; sem a skill, escreveu o agente inteiro em 2 de 2 |
 | `agv-fix` | 1.1.0 | Aplicou só os itens aprovados e deixou o resto intacto em 3 de 3. **Sem a skill, o mesmo pedido também acertou 2 de 2**: neste caso, ela não mostrou ganho |
 | `agv-relatorio-homolog` | 2.1.0 | 4 de 5. Uma execução declarou o agente pronto apesar dos defeitos |
 | `agv-relatorio-prod` | 2.0.0 | 3 de 3 |
