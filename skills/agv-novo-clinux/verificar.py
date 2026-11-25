@@ -168,7 +168,24 @@ def main(cli):
             reg("FALHA", "%s: tag XML" % f)
         if re.search(r"config/|ferramentas/|§\s?\d", t):
             reg("FALHA", "%s: caminho de arquivo ou número de seção" % f)
+        s2 = next((v for k, v in s.items() if k.startswith("2.")), "")
+        if not base and re.search(r"__[A-Z][A-Z0-9_]+__", s2) and "Pré-requisitos:" not in s2:
+            reg("INFO", "%s: §2 sem a linha `Pré-requisitos:` (obrigatória em função com endpoint)" % f)
         sempre_ativo.append("\n".join(s.values()))
+
+    # --- Animati: sequência pós-gravação (anexo e preparo são etapas obrigatórias do agente)
+    end_dir = os.path.join(cli, "ferramentas", "endpoints")
+    endpoints = " ".join(ler(os.path.join(end_dir, f)) for f in os.listdir(end_dir)) if os.path.isdir(end_dir) else ""
+    if "netpacs" in endpoints:
+        print("Integração: Animati (netpacs)")
+        variaveis_txt = ler(var_p) if os.path.isfile(var_p) else ""
+        for nome in ("IA_ANEXO_STATUS", "IA_PREPARO_STATUS"):
+            reg("OK" if nome in variaveis_txt else "FALHA", "%s declarada (status obrigatório no transbordo de concluído)" % nome)
+        for etapa in ("anexar", "preparo"):
+            achou = any(etapa in f.lower() for f in manuais)
+            reg("OK" if achou else "FALHA", "manual da função de %s existe" % etapa)
+        sequencia = re.search(r"anexar[^\n]{0,200}preparo", corpo, re.I)
+        reg("OK" if sequencia else "FALHA", "prompt manda anexar e depois buscar o preparo, após a gravação")
 
     # --- dados
     for f in dados:

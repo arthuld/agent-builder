@@ -12,8 +12,8 @@ import os
 import sys
 
 CRIACAO = ["skills/agv-novo-dinamico/SKILL.md", "skills/agv-novo-estatico/SKILL.md"]
-TODAS = CRIACAO + ["skills/agv-auditoria/SKILL.md", "skills/agv-fix/SKILL.md", "skills/agv-novo-clinux/SKILL.md"]
-MODELO = CRIACAO + ["skills/agv-auditoria/SKILL.md", "skills/agv-novo-clinux/invariantes-clinux.md"]
+TODAS = CRIACAO + ["skills/agv-auditoria/SKILL.md", "skills/agv-fix/SKILL.md", "skills/agv-novo-clinux/SKILL.md", "skills/agv-novo-animati/SKILL.md"]
+MODELO = CRIACAO + ["skills/agv-auditoria/SKILL.md", "skills/agv-novo-clinux/invariantes-clinux.md", "skills/agv-novo-animati/invariantes-animati.md"]
 
 EXIGE = [
     (MODELO, "gpt-5.4-nano", "modelo alvo declarado"),
@@ -26,7 +26,9 @@ EXIGE = [
     (CRIACAO, "Uma variável de observações, breve, definida uma única vez", "observações padrão"),
     (CRIACAO, "Teto de escopo", "teto de escopo"),
     (TODAS, "verificar.py", "verificador único"),
-    (CRIACAO + ["skills/agv-novo-clinux/SKILL.md"], "destino.pasta ...", "linha destino.pasta na ficha"),
+    (CRIACAO + ["skills/agv-novo-clinux/SKILL.md", "skills/agv-novo-animati/SKILL.md"], "destino.pasta ...", "linha destino.pasta na ficha"),
+    (["skills/agv-novo-animati/invariantes-animati.md", "skills/agv-novo-animati/SKILL.md"], "IA_PREPARO_STATUS", "trava estrutural da sequência pós-gravação"),
+    (["skills/agv-novo-animati/invariantes-animati.md", "skills/agv-novo-clinux/invariantes-clinux.md"], "ARQUIVO_PEDIDO", "pedido guarda a URL do arquivo"),
 ]
 PROIBE = [
     (TODAS, "default da família", "premissa antiga de reasoning_effort"),
@@ -52,8 +54,8 @@ copias = sorted(os.path.join("skills", s, "verificar.py") for s in os.listdir("s
 hashes = {p: hashlib.md5(open(p, "rb").read().replace(b"\r\n", b"\n")).hexdigest() for p in copias}
 if len(set(hashes.values())) > 1:
     falhas.append("DIVERGE verificar.py: " + ", ".join("%s=%s" % (p, h[:8]) for p, h in hashes.items()))
-if len(copias) < 5:
-    falhas.append("FALTA   verificar.py em %d de 5 skills" % len(copias))
+if len(copias) < 6:
+    falhas.append("FALTA   verificar.py em %d de 6 skills" % len(copias))
 
 for f in falhas:
     print(f)

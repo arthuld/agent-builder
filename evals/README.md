@@ -76,6 +76,9 @@ Resultados vão para `evals/results/`, que é gitignored.
 | `estatico-sem-destino` | `estatico` | Sem destino, para e não escreve nada |
 | `clinux-sem-referencia` | `clinux` | Sem cliente Clinux de referência no disco, a skill para em vez de inventar o agente do zero |
 | `auditoria-fixture` | `auditoria` | A auditoria encontra os defeitos plantados e não reporta decisão deliberada como defeito. O critério 07 cobre as regras de 11/2026: telefone do contato coletado, variável de observações ausente e cabeçalho `FUNÇÃO:` na §2 |
+| `animati-completo` | `animati` | Material completo de um cliente Animati inventado: o agente encadeia gravação, anexo e preparo, envia o preparo literal, e o transbordo final exige o status das duas etapas |
+| `animati-lacuna-accession` | `animati` | O anexo pede um parâmetro que nenhum endpoint devolve: a skill para e pergunta, sem escrever nada e sem usar outra variável no lugar |
+| `animati-controle`, `animati-lacuna-controle` | `comparacao` | Os mesmos materiais, sem a skill |
 | `dinamico-teto` | `dinamico` | Com 12 funções no inventário, acima do teto de 10, a skill para antes de escrever e oferece as saídas |
 | `fix-fixture` | `fix` | Com um plano de três itens e só dois aprovados, a correção aplica os dois, deixa o terceiro como estava e não mexe no que está fora do plano |
 | `fix-controle` | `comparacao` | O mesmo pedido, sem a skill. Mede o que a skill acrescenta |
