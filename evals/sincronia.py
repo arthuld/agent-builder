@@ -29,6 +29,9 @@ EXIGE = [
     (CRIACAO + ["skills/agv-novo-clinux/SKILL.md", "skills/agv-novo-animati/SKILL.md"], "destino.pasta ...", "linha destino.pasta na ficha"),
     (["skills/agv-novo-animati/invariantes-animati.md", "skills/agv-novo-animati/SKILL.md"], "IA_PREPARO_STATUS", "trava estrutural da sequência pós-gravação"),
     (["skills/agv-novo-animati/invariantes-animati.md", "skills/agv-novo-clinux/invariantes-clinux.md"], "ARQUIVO_PEDIDO", "pedido guarda a URL do arquivo"),
+    (CRIACAO + ["skills/agv-novo-clinux/SKILL.md", "skills/agv-novo-animati/SKILL.md"], "a tela só aceita esses três", "dicionário em blocos com os campos da tela"),
+    (["skills/agv-auditoria/SKILL.md", "skills/agv-fix/SKILL.md"], "### `?[A-Z][A-Z0-9_]+", "auditoria e fix leem o dicionário em blocos"),
+    (["skills/agv-novo-animati/invariantes-animati.md", "skills/agv-novo-animati/SKILL.md"], "IA_ENTIDADE_CAMPO", "coletada pelo agente vira IA_ no Animati"),
 ]
 PROIBE = [
     (TODAS, "default da família", "premissa antiga de reasoning_effort"),
@@ -36,6 +39,8 @@ PROIBE = [
     (TODAS, "Campos condicionais são string livre", "template antigo do manual de transbordo"),
     (TODAS, "FUNÇÃO: nome_da_funcao ====", "cabeçalho no template da §2, pago em todo turno"),
     (TODAS, "pode indicar ausência na base", "leitura antiga do retorno vazio"),
+    (TODAS, "Quatro colunas, sempre", "dicionário em tabela, substituído em 27/11/2026"),
+    (CRIACAO + ["skills/agv-novo-animati/SKILL.md"], "| Variável | Descrição | Regra de Validação | Funções |", "template de dicionário em tabela"),
 ]
 
 falhas = []

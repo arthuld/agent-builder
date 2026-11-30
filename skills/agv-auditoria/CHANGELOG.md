@@ -1,5 +1,9 @@
 # Changelog — agv-auditoria
 
+- **3.4.0** — Lê os dois formatos do dicionário (blocos com os campos da tela e a tabela anterior a 27/11/2026)
+  e reporta a tabela como achado de migração, de prioridade baixa. A confirmação de categoria passa a usar a
+  pasta `ferramentas/endpoints/`, porque o Animati também nomeia com `IA_` o que o agente coleta. O
+  `verificar.py` confere os cinco campos de cada bloco e não quebra mais com a saída redirecionada no Windows.
 - **3.3.0** — **Verificador único.** O Passo 3 ganha o `verificar.py`, o mesmo script da criação e da
   correção. Antes, as três skills tinham três listas de checagem diferentes, e um agente podia ser criado sob
   uma regra e auditado sem ela. O script detecta a categoria, separa `FALHA` de `INFO` e mede o sempre-ativo.

@@ -1,5 +1,7 @@
 # Changelog — agv-fix
 
+- **1.2.0** — A conferência de variável declarada e ausente do card lê os dois formatos do dicionário: blocos
+  com os campos da tela e a tabela anterior a 27/11/2026.
 - **1.1.0** — **Verificador único.** O Passo 4 ganha o `verificar.py`, o mesmo script da criação e da
   auditoria, para que a correção seja conferida pela mesma régua que a criou.
 - **1.0.1** — **A checagem de grafia de fila passou a verificar fila real.** A anterior procurava o formato

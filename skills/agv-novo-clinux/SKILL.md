@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "1.6.0"
+  version: "1.7.0"
 ---
 
 # Criar Agente de Autoagendamento — Clinux
@@ -223,7 +223,34 @@ ela, a pasta não existe e a relação é pendência bloqueante.
 - **A espinha do `agente.md`:** Regra Geral de Dados, Regra Geral de Retorno de Função, Tabela de Etapas,
   etapas 1–6, trilha de repasse, Regra de Falha Técnica, Regra de Tentativas, e as 4 seções de segurança.
 - **As notas de sistema do `variaveis.md`:** proibição de renomear, formato de data, nenhum valor de reserva
-  em campo obrigatório. A **tabela** de variáveis não se copia: os nomes saem da relação de endpoints.
+  em campo obrigatório. As **variáveis** não se copiam: os nomes saem da relação de endpoints, e o formato é o
+  de blocos abaixo, mesmo que o cliente de referência ainda esteja em tabela.
+
+**Formato do `variaveis.md`.** Sem tabela de variáveis. Depois das notas de sistema, as variáveis em seções:
+
+- `## Coletadas pelo agente`, `## Repassadas de um retorno` e `## Controle`: um bloco para **toda variável que é
+  parâmetro de alguma função** — todo `__VARIAVEL__` de URL que não é global. Um ID devolvido por uma função e
+  enviado à seguinte é parâmetro dela: numa lista, só o agente sabe qual item o paciente escolheu. Os cinco
+  campos da tela de cadastro, na ordem dela, seguidos de `Funções` e `Origem`, que são internos e não se colam:
+
+  ```markdown
+  ### CPF_DIGITADO
+  - Nome: CPF_DIGITADO
+  - Tipo: string
+  - Valor (Regex | Enum): ^\d{11}$
+  - Obrigatório: Sim
+  - Descrição: CPF do paciente.
+  - Funções: `[função de identificação]` → `[parâmetro da URL]`
+  - Origem: paciente
+  ```
+
+  `Tipo` é `string`, `number` ou `enum` — a tela só aceita esses três. `enum` lista os valores separados por
+  vírgula, na grafia exata; `string` com formato leva o regex; sem restrição, `—`. `Obrigatório: Sim` quando o
+  endpoint não funciona sem o valor. `Descrição` é uma frase e vai ao modelo em todo turno: nada de regra de
+  conduta. O nome é o da relação de endpoints, sem os `__`.
+- `## Só exibição` e `## Globais e plataforma`: o que uma função devolve e nenhuma recebe (nome para o paciente,
+  campo do card), e o que a plataforma já tem. Não se cadastram. Uma linha por variável:
+  `` - `PROCEDIMENTO_NOME` — retorno de [função] → card ``.
 
 ### O que **não** copia
 

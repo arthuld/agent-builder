@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Criar Agente de Autoagendamento — Animati
@@ -70,7 +70,9 @@ FICHA DE PARÂMETROS — <cliente>
   relacao.envelope_retorno .......
   relacao.mapa_de_origem .........
   relacao.retornos_por_funcao ....
-  relacao.variavel_do_preparo ....
+  relacao.variavel_do_preparo .... [e se é texto ou link de PDF]
+  relacao.busca_do_agendamento ... [função que devolve o identificador do anexo, se a gravação não devolve]
+  relacao.janela_de_horario ...... [fixa na URL ou pelo turno do paciente]
   relacao.um_exame_por_busca .....
   transbordo.concluido ...........
   transbordo.falha ...............
@@ -101,12 +103,27 @@ Regras:
 - **Lacuna em etapa obrigatória bloqueia a escrita inteira.** Etapas obrigatórias: identificação, gravação,
   anexo e preparo. Não escreva "o resto" esperando a resposta: o prompt é um só, e a sequência pós-gravação
   depende de todas.
+- **Origem indicada e não testada não é lacuna.** Se a relação ou um teste diz de onde o valor vem, mas a
+  função que o devolve não foi executada, a linha vai `[A VALIDAR]` e o agente é escrito com trava: sem o
+  valor, a função que depende dele não é chamada e o status da etapa vai `FALHOU` (invariante 2). Sem nenhuma
+  origem indicada, continua sendo lacuna.
+- **Resultado de teste vale mais que a relação.** Havendo testes das funções (retornos reais), o nome de cada
+  variável devolvida e o formato de cada valor saem deles; onde divergem da relação, registre a divergência
+  no mapa.
 - Também viram `[PERGUNTAR]`: retorno sem os valores (`0`, `1`, `-1`…) declarados, função de preparo sem a
   variável onde vem o texto, e janela de horário fixa na URL quando o paciente pode escolher turno.
 
 Salve a tabela em `origem/mapa-de-parametros.md` e reexiba-a no relatório.
 
-### 0.3 Número de funções
+### 0.3 Nomes
+
+Três camadas (invariante 1). Globais e variáveis devolvidas por endpoint mantêm o nome — a devolvida é a chave
+da resposta em maiúsculas. Variável coletada pelo agente vira `IA_ENTIDADE_CAMPO`: `PACIENTE_INFORMA_CPF` →
+`IA_PACIENTE_CPF`, `EXAME_DIGITADO` → `IA_EXAME_DIGITADO`, `ARQUIVO_PEDIDO` → `IA_PEDIDO_ARQUIVO`. Toda
+renomeação vai para a seção `Renomeações` do `variaveis.md` e para o relatório como ação de plataforma, porque
+a URL cadastrada muda junto.
+
+### 0.4 Número de funções
 
 O teto de funções das skills de Pré Agendamento **não se aplica** aqui: cada etapa é um endpoint, e o número de
 funções é o da relação. O que se mede é o sempre-ativo; acima de 10 mil tokens, o relatório abre com o aviso.
@@ -120,7 +137,8 @@ funções é o da relação. O que se mede é o sempre-ativo; acima de 10 mil to
 | Exames que a clínica **não** realiza | Lista nominal: a única autorização para negar (invariante 3) |
 | Pedido médico obrigatório | Trava da gravação de exame. Sem pedido: não grava, transbordo de falha (invariante 10) |
 | Peso | Obrigatório na gravação? Perguntado sempre, ou só quando a unidade exige? Paciente antigo sem peso no retorno é perguntado |
-| Particular | Plano e convênio do particular vêm de globais; preço mostrado antes do resumo? |
+| Particular | Plano **e** convênio do particular vêm de globais — a busca de horários falha sem o convênio; preço mostrado antes do resumo? |
+| Turno | Janela de horário fixa na URL, ou pelo turno que o paciente escolher (`IA_TURNO_HORA_INICIAL`, `IA_TURNO_HORA_FINAL`)? |
 | Consultas | Só com endpoints próprios. Sem eles, consulta é repasse com coleta mínima |
 | Reagendamento e cancelamento | Repasse com coleta mínima, salvo endpoint próprio |
 
@@ -132,10 +150,10 @@ funções é o da relação. O que se mede é o sempre-ativo; acima de 10 mil to
 <pasta do cliente>/
 ├── config/
 │   ├── agente.md              4 seções = 4 campos da tela
-│   ├── variaveis.md           parâmetros dos endpoints + variáveis de controle IA_
+│   ├── variaveis.md           blocos com os campos da tela: coletadas IA_, controle, devolvidas, globais
 │   └── clienteinfo.json       card do atendente
 ├── ferramentas/
-│   ├── endpoints/             1 .json por endpoint: nome, URL verbatim, RESPONSE_*, parâmetros
+│   ├── endpoints/             1 .json por endpoint: nome, URL, URL da relação, retornos, parâmetros
 │   └── manuais/               1 .md por função, 2 seções
 ├── origem/                    material do cliente + mapa-de-parametros.md
 └── relatorios/                homologacao.md
@@ -182,6 +200,9 @@ funções é o da relação. O que se mede é o sempre-ativo; acima de 10 mil to
 > depois a função de preparo, e só então escrever a confirmação. *Executar a função é uma ação — anunciar em
 > texto não a realiza.*
 
+Havendo busca do agendamento antes do anexo (invariante 9), a segunda frase nomeia as três, na ordem:
+*"chamar a função de buscar o agendamento, a função de anexar o pedido e depois a função de preparo"*.
+
 > O preparo enviado ao paciente é exatamente o que a função de preparo devolveu. Nunca escrever, resumir ou
 > completar preparo.
 
@@ -196,12 +217,14 @@ confirmação; com o aceite, grava no mesmo turno. Depois, a tabela de decisão:
 ```markdown
 | Retorno | Faça | Status |
 | --- | --- | --- |
-| Gravação 1 | anexar → preparo → confirmação única | — |
+| Gravação 1 | [buscar agendamento →] anexar → preparo → confirmação única | — |
 | Gravação -1 | informar; outro horário ou transbordo de falha | — |
 | Gravação sem resposta | não refazer; transbordo de falha pedindo conferência | — |
+| Busca do agendamento 1 | seguir para o anexo | — |
+| Busca falhou 2×, ou sem o identificador que ela pede | não anexar; seguir para o preparo | anexo FALHOU |
 | Anexo 1 | seguir para o preparo | ANEXADO |
 | Anexo falhou 2× | seguir para o preparo | FALHOU |
-| Preparo 1 | enviar o conteúdo literal | ENVIADO |
+| Preparo 1 | enviar o conteúdo literal (link de PDF: sozinho, na mensagem seguinte) | ENVIADO |
 | Preparo 0 | frase fixa de exame sem preparo | SEM_PREPARO |
 | Preparo falhou 2× | frase fixa de que a equipe enviará | FALHOU |
 ```
@@ -215,15 +238,23 @@ Mensagem de confirmação, template literal com espaços só preenchidos por ret
 Quer agendar outro exame?
 ```
 
+Preparo em PDF: no lugar do conteúdo, a frase fixa *"segue na próxima mensagem."*, e em seguida uma mensagem só
+com o link devolvido, sem texto junto.
+
 Status `FALHOU` não encerra a conversa: a confirmação sai normalmente, com a frase fixa no lugar do que
 falhou, e o agente ainda oferece outro exame.
 
 Vários exames: um de cada vez, cada um com sua gravação, anexo e preparo. Encerrando: `transbordo.concluido`
-com `IA_ANEXO_STATUS` e `IA_PREPARO_STATUS` (o pior entre os exames).
+com `IA_ANEXO_STATUS` e `IA_PREPARO_STATUS` (o pior entre os exames). Nenhum exame gravado:
+`transbordo.falha`, com `IA_MOTIVO_FALHA` (ENUM: sem pedido, cadastro falhou, não localizado, sem horário,
+gravação falhou, gravação sem resposta, falha técnica, desistência, consulta, outra demanda) e `RESUMO`.
+
+**Regra Geral de Retorno** — a tabela do invariante 4, mais duas linhas: `-1` é falha técnica e a
+`mensagem_excecao` nunca é mostrada; o item "Outras opções" de toda lista nunca é mostrado nem enviado.
 
 **Bordas** — tabela `situação | ação`: retorno vazio (invariante 3), falha técnica (invariante 3), sem pedido
-(invariante 10), cadastro falho, disponibilidade 3 e 4 (invariante 7), conflito entre regras (vence Regras de
-Segurança).
+(invariante 10), cadastro falho, disponibilidade 3 e 4 com a unidade anterior guardada para a recusa
+(invariante 7), conflito entre regras (vence Regras de Segurança).
 
 **Formato da Resposta** — 4 a 6 linhas: perguntas do mesmo assunto numa mensagem, teto de 5 itens por lista,
 quais mensagens são template literal, negrito com um asterisco.
@@ -232,30 +263,82 @@ Sem despedida nem aviso de transferência no prompt: a plataforma envia a mensag
 
 ### 2.2 `config/variaveis.md`
 
-Tabela `Variável | Descrição | Regra de Validação | Funções`. Nome exatamente como na URL, sem os `__`.
-Formato do parâmetro na validação (`DDMMAAAA`, CPF). Origem de cada uma, como no mapa. Mais as de controle:
+Sem tabela de variáveis. No topo, as notas de sistema: envelope `{valor, variaveis}`, as três camadas de nome
+(invariante 1) e o que significa `[A VALIDAR]`. Depois, nesta ordem:
 
-| Variável | Regra de Validação |
+**`## Coletadas pelo agente`**, **`## Repassadas de um retorno`** e **`## Controle`** — um bloco para **toda
+variável que é parâmetro de alguma função**: todo `__VARIAVEL__` de URL que não é global, mais as de controle
+dos transbordos. Um ID devolvido por uma função e enviado à seguinte (`PACIENTE_ID`, `PLANO_ID`) é parâmetro
+dela: numa lista, só o agente sabe qual item o paciente escolheu. Os cinco campos da tela de cadastro, na ordem
+dela, seguidos de `Funções` e `Origem`, que são internos e não se colam:
+
+```markdown
+### IA_PACIENTE_CPF
+- Nome: IA_PACIENTE_CPF
+- Tipo: string
+- Valor (Regex | Enum): ^(\d{11}|\d{3}\.\d{3}\.\d{3}-\d{2})$
+- Obrigatório: Sim
+- Descrição: CPF do paciente.
+- Funções: `pesquisar_paciente_pelo_cpf` → `cpf`; `cadastrar_paciente` → `cpf`
+- Origem: paciente
+
+### IA_PREPARO_STATUS
+- Nome: IA_PREPARO_STATUS
+- Tipo: enum
+- Valor (Regex | Enum): ENVIADO, SEM_PREPARO, FALHOU
+- Obrigatório: Sim
+- Descrição: Resultado do envio do preparo.
+- Funções: `[transbordo de concluído]` → `preparo_status`
+- Origem: retorno da função de preparo; com vários exames, o pior
+```
+
+| Campo | Como preencher |
 | --- | --- |
-| `IA_ANEXO_STATUS` | ENUM `ANEXADO`, `FALHOU`. Obrigatória no transbordo de concluído |
-| `IA_PREPARO_STATUS` | ENUM `ENVIADO`, `SEM_PREPARO`, `FALHOU`. Obrigatória no transbordo de concluído |
+| Nome | Sem os `__` |
+| Tipo | `string`, `number` ou `enum` — a tela só aceita esses três. Valor finito é sempre `enum` |
+| Valor (Regex \| Enum) | `enum`: os valores separados por vírgula, na grafia exata. `string` com formato: o regex do formato que o endpoint aceita (`DDMMAAAA`, CPF). Sem restrição: `—` |
+| Obrigatório | `Sim` quando o endpoint, ou o transbordo, não funciona sem o valor |
+| Descrição | Uma frase: o que o campo é. Vai ao modelo em todo turno — nada de regra de conduta |
+
+Controle obrigatório: `IA_ANEXO_STATUS` (`ANEXADO`, `FALHOU`) e `IA_PREPARO_STATUS` (`ENVIADO`, `SEM_PREPARO`,
+`FALHOU`), os dois `Obrigatório: Sim` no transbordo de concluído; `IA_MOTIVO_FALHA` (ENUM) e `RESUMO` (string,
+até 300 caracteres).
+
+**`## Só exibição`** e **`## Globais e plataforma`** — o que uma função devolve e nenhuma recebe (nome para o
+paciente, campo do card), e o que a plataforma já tem. Não se cadastram. Uma linha por variável, com a origem
+e quem a usa: `` - `PROCEDIMENTO_NOME` — exames 1 ou item escolhido → confirmação, card ``.
+
+Em qualquer seção, marque `[A VALIDAR]` a origem que nenhum teste confirmou.
+
+**`## Renomeações`** — uma linha por variável coletada renomeada: `` - `PACIENTE_INFORMA_CPF` → `IA_PACIENTE_CPF` ``.
 
 ### 2.3 Manuais
 
 Duas seções, `## 1. Objetivo da Função` (≤ 950 caracteres: o que faz e quando acionar) e `## 2. Condições de
 Execução`. A §2 de toda função com endpoint **começa** pela linha de pré-requisitos (invariante 12), seguida
-dos valores de retorno daquele endpoint e da variável `RESPONSE_*` onde ler. Sem cabeçalho `FUNÇÃO:`.
+da tabela de retornos daquele endpoint, com `-1` como falha técnica. Sem cabeçalho `FUNÇÃO:`.
 
-A §2 da gravação termina com: *"Retorno 1: chamar a função de anexar o pedido, no mesmo turno."* A §2 do
-anexo termina com: *"Depois desta, chamar a função de preparo, no mesmo turno."* A §2 do transbordo de
-concluído exige os dois status.
+A §2 da gravação termina com: *"Retorno 1: chamar a função de anexar o pedido, no mesmo turno."* — ou, havendo
+busca do agendamento, *"Retorno 1: chamar a função de buscar o agendamento, no mesmo turno."* A §2 da busca
+termina com: *"Depois desta, chamar a função de anexar o pedido, no mesmo turno."* A §2 do anexo termina com:
+*"Depois desta, chamar a função de preparo, no mesmo turno."* A §2 do transbordo de concluído exige os dois
+status. Parâmetro `[A VALIDAR]` de etapa pós-gravação leva a trava na §2: *"Sem [VARIÁVEL], não chamar: status
+FALHOU."*
 
 ### 2.4 `ferramentas/endpoints/*.json`
 
 ```json
-{ "nome": "[nome da função]", "metodo": "GET", "url": "[URL verbatim]", "retorno": "RESPONSE_[X]",
-  "parametros": ["[só os __VARIAVEL__ da URL, sem as globais]"] }
+{
+  "nome": "[nome da função]",
+  "metodo": "GET",
+  "url": "[URL a cadastrar, com os nomes padronizados]",
+  "url_relacao": "[URL como veio na relação]",
+  "retorno": { "envelope": "{valor, variaveis}", "valores": { "1": "[o que volta]", "-1": "falha técnica" } },
+  "parametros": ["[os __VARIAVEL__ da URL, sem as globais]"]
+}
 ```
+
+Um campo `"pendencia"` quando algo da URL ou do retorno ainda depende de teste.
 
 ---
 
@@ -270,12 +353,15 @@ sempre-ativo. O arquivo `verificar.py` fica na mesma pasta deste `SKILL.md`. `FA
 ```
 1. Todo parâmetro de toda URL está no mapa de origem, com origem citada
 2. Nenhuma variável usada no lugar de outra de nome parecido
-3. A sequência gravação → anexo → preparo → confirmação está nas Regras Críticas e na §2 das três funções
+3. A sequência gravação → [busca do agendamento →] anexo → preparo → confirmação está nas Regras Críticas e na §2
+   de cada função
 4. IA_ANEXO_STATUS e IA_PREPARO_STATUS são ENUM obrigatórios do transbordo de concluído e estão no card
 5. Nenhum texto de preparo escrito no prompt ou nos manuais
 6. Todo manual com endpoint começa a §2 por "Pré-requisitos:"
 7. Nenhum passo pergunta telefone
-8. Exame não é gravado sem ARQUIVO_PEDIDO
+8. Exame não é gravado sem o arquivo do pedido (IA_PEDIDO_ARQUIVO)
+9. variaveis.md sem tabela: blocos com os cinco campos da tela, `Tipo` só string, number ou enum
+10. Item "Outras opções" nunca mostrado nem enviado; `mensagem_excecao` nunca mostrada
 ```
 
 ---
@@ -288,8 +374,9 @@ sempre-ativo. O arquivo `verificar.py` fica na mesma pasta deste `SKILL.md`. `FA
    ENUMs a cadastrar), dúvida que não bloqueia.
 4. Custo do sempre-ativo, medido.
 5. `relatorios/homologacao.md`, `cenário | resultado esperado`, cobrindo no mínimo: exame com pedido (anexo e
-   preparo enviados), preparo 0, preparo com falha, anexo com falha, sem pedido, paciente novo (cadastro),
-   CPF com dois cadastros, peso exigido, disponibilidade 3 e 4, dois exames, gravação -1, desistência,
-   pedido de consulta.
+   preparo enviados), preparo 0, preparo com falha, anexo com falha, busca do agendamento com falha, sem
+   pedido, paciente novo (cadastro), CPF com dois cadastros, peso exigido e peso já cadastrado,
+   disponibilidade 3 aceita e recusada, disponibilidade 4, dois exames, gravação -1, função devolvendo -1,
+   desistência, pedido de consulta.
 
 **Nunca fechar dizendo "pronto" com pendência aberta.**

@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Grep, Glob, Bash
 metadata:
-  version: "3.3.0"
+  version: "3.4.0"
 ---
 
 # Auditar Agente Virtual
@@ -98,9 +98,9 @@ cd "<pasta do cliente>"   # todos os comandos desta skill rodam a partir dela
 # Categoria: a presença da base estática é o sinal primário
 ls ferramentas/dados/*.json 2>/dev/null | wc -l     # 0 => Integrado, >0 => Base de conhecimento
 
-# confirmação pela coluna Variável do dicionário: só Base de conhecimento nomeia com IA_.
-# Não procure `__X__` solto: num agente Integrado os underscores são sintaxe de interpolação e também casam.
-grep -oE '^\| `_{0,2}IA_[A-Z0-9_]+' config/variaveis.md | head -3   # casou => Base de conhecimento
+# confirmação: só o Integrado tem a relação de endpoints versionada. Não use o prefixo IA_ como sinal:
+# o Animati também nomeia com IA_ o que o agente coleta.
+ls -d ferramentas/endpoints 2>/dev/null   # existe => Integrado
 ```
 
 **Contar seções do manual não distingue mais as categorias** — as duas têm 2 seções, `Objetivo da Função` e
@@ -111,7 +111,8 @@ sob a convenção anterior: reportar como achado de migração, não como sinal 
 | Sinal | **Base de conhecimento** | **Integrado** |
 |---|---|---|
 | `ferramentas/dados/*.json` | existe | **não existe** |
-| Nome de variável | `__IA_CAMPO__` | **nome do parâmetro do endpoint** (`EMPRESA_ID`, `CPF_DIGITADO`) |
+| Nome de variável | `__IA_CAMPO__` | **nome do retorno do endpoint** (`EMPRESA_ID`, `PACIENTE_ID`); o coletado pelo agente segue a relação na Clinux (`CPF_DIGITADO`) e vira `IA_` no Animati |
+| `ferramentas/endpoints/` | não existe | **existe** |
 | Sentinelas de ausência | três estados obrigatórios | **proibidas** em campo obrigatório — retém a chamada e pergunta |
 | Fim do caminho feliz | transbordo | **gravação no sistema** |
 | Retorno vazio | **não** autoriza negar, salvo base que o cliente declarou autoritativa | **nunca** indica ausência — só a lista de exclusão autoriza negar |
@@ -147,7 +148,7 @@ arquivos — o prompt diz uma coisa e o manual diz outra. Só se enxerga lendo o
 | Fluxo cabe na meta de interações | Caminho mais longo acima da meta declarada, ou meta não declarada. Contar as mensagens do agente da saudação até o transbordo |
 | Mudança de demanda reclassifica | Nada define o que acontece quando o usuário troca de assunto no meio. A nova demanda herda fila, qualificação ou item de interesse da anterior, e o atendente recebe um caso coerente com a conversa errada |
 | Modalidade de pagamento antes do convênio | Domínio com convênio ou plano sem bifurcação convênio × particular. Quem não tem convênio esgota as tentativas e é gravado como `"Não Informado"` — que significa **recusou informar**, não "não tem" |
-| Toda demanda tem destino | Valor de intenção sem trilha, ou trilha **que transfere para atendente** sem fila definida antes de executar. **Não é violação:** a trilha de informação resolvida com a fila em branco, quando a plataforma tem nó de decisão que lê a resolução antes do roteamento — ali a fila vazia é o desenho, e preenchê-la mandaria uma dúvida já resolvida para a fila de um atendente. Confirme na coluna de validação da fila em `variaveis.md` |
+| Toda demanda tem destino | Valor de intenção sem trilha, ou trilha **que transfere para atendente** sem fila definida antes de executar. **Não é violação:** a trilha de informação resolvida com a fila em branco, quando a plataforma tem nó de decisão que lê a resolução antes do roteamento — ali a fila vazia é o desenho, e preenchê-la mandaria uma dúvida já resolvida para a fila de um atendente. Confirme na linha `Regras` da fila em `variaveis.md` (no formato antigo, a coluna de validação) |
 | Fallback de intenção não reconhecida existe | Borda implícita: nada define o que fazer com valor vazio ou fora do ENUM |
 | Trilha de repasse coleta o mínimo | Triagem cadastral completa para demanda que só será repassada |
 | Passo não repergunta dado já dado | Passo de coleta sem cláusula própria de "se já informado, preencher sem perguntar". **Regra genérica no cabeçalho do fluxo não conta** — medida em produção: existia, e o agente ainda assim reperguntou se era agendamento ou dúvida depois de o usuário abrir com "quero agendar uma acupuntura" |
@@ -159,10 +160,11 @@ arquivos — o prompt diz uma coisa e o manual diz outra. Só se enxerga lendo o
 | --- | --- |
 | Toda variável declarada tem algo que a preencha | Variável em `variaveis.md` sem passo de coleta nem menção no prompt. **Controle** (fila, resolução, trilha) precisa do token nomeado; **coleta** basta em prosa |
 | Variável e card batem | Token em `variaveis.md` ausente do `clienteinfo.json`, ou o inverso — chega vazia ao atendente |
+| Dicionário com os campos da tela | Dicionário em tabela (formato até 27/11/2026), ou bloco sem algum dos cinco campos (`Nome`, `Tipo`, `Valor (Regex \| Enum)`, `Obrigatório`, `Descrição`), ou `Tipo` fora de `string`, `number`, `enum`. A tabela é achado de **migração**, de prioridade baixa: a conversão é reestruturação e exige round-trip |
 | Arrays do card pareados | Rótulos e tokens com tamanhos diferentes no mesmo bloco — desalinha em silêncio |
 | Grafia de fila consistente | Mesma fila escrita diferente entre `agente.md`, `variaveis.md` e o manual de transbordo. **Comparar entre os arquivos do cliente**, nunca contra uma lista padrão — o cliente pode ter filas próprias |
 | Sentinela declarada no `enum` | Campo com `enum`/`pattern`/`format` recebendo uma das três sentinelas sem tê-la na lista — a chamada é descartada **em silêncio**. A correção é acrescentar a sentinela ao `enum`, **não** trocar o campo por string livre: num agente que roda em modelo pequeno, o enum é a única restrição estrutural disponível. Schema afrouxado para acomodar sentinela é defeito |
-| Conjunto finito declarado como `enum` | Campo de valores finitos — motivo, modalidade, unidade, fila — descrito em prosa na Regra de Validação, sem ENUM. O formulário de função da plataforma aceita `enum`; campo fechado deixado como texto livre devolve ao modelo a decisão que o schema podia tomar |
+| Conjunto finito declarado como `enum` | Campo de valores finitos — motivo, modalidade, unidade, fila — com `Tipo: string` em vez de `enum` (no formato antigo, descrito em prosa na Regra de Validação). O formulário de função da plataforma aceita `enum`; campo fechado deixado como texto livre devolve ao modelo a decisão que o schema podia tomar |
 | Só o universal é `required` | Campo que trilhas sem coleta não preenchem marcado como obrigatório |
 | *(só Base de conhecimento)* Função anunciada existe na base | Prompt cita serviço, exame ou item que o `get_*` não retorna |
 | Toda negativa está ancorada | "Não realiza X" sem lista de exclusão explícita. Retorno vazio **não** autoriza negar: significa "não veio", não "não existe". Vale nas duas categorias. **Não é violação** em Base de conhecimento quando houver registro de que o cliente declarou a base como lista autoritativa para negar — é decisão deliberada (Passo 4) |
@@ -250,7 +252,8 @@ grep -niE 'vou (te )?transferir|estou (te )?encaminhando|vou encerrar|ate logo|a
 # o regex NÃO pode ancorar em `IA_`: num agente Integrado as variáveis são
 # nomes de parâmetro de endpoint, e ancorar em IA_ faz os dois lados voltarem
 # vazios — a checagem passa sem ter verificado nada (falso negativo silencioso).
-comm -23 <(grep -oE '^\| `_{0,2}[A-Z][A-Z0-9_]+_{0,2}`' config/variaveis.md | grep -oE '[A-Z][A-Z0-9_]+' | sed 's/_*$//' | sort -u) \
+# lê os dois formatos do dicionário: blocos `### NOME` (atual) e tabela com `| `NOME` |` (até 27/11/2026)
+comm -23 <(grep -oE '^(\| `_{0,2}[A-Z][A-Z0-9_]+_{0,2}`|### `?[A-Z][A-Z0-9_]+)' config/variaveis.md | grep -oE '[A-Z][A-Z0-9_]+' | sed 's/_*$//' | sort -u) \
          <(grep -oE '[A-Z][A-Z0-9_]{2,}' config/clienteinfo.json | sed 's/_*$//' | sort -u)
 
 # negrito duplo no que vira prompt — as duas categorias
@@ -310,7 +313,7 @@ alguém confere.
 como violação. Auditoria que classifica dúvida como defeito faz o cliente corrigir o que estava certo.
 
 **Decisão deliberada não é defeito — e você confere antes de reportar.** Para cada candidato a achado,
-procure registro de intenção em três lugares: a coluna **Regra de Validação** de `variaveis.md`, a nota de
+procure registro de intenção em três lugares: a linha **`Regras`** de cada variável em `variaveis.md` (no formato antigo, a coluna Regra de Validação), a nota de
 aplicação no rodapé dele, e o material em `origem/`. Havendo registro, o item **não entra no plano**: vai
 para a seção *Decisões deliberadas mantidas* do Passo 5, com a linha do registro. Assimetria entre trilhas
 costuma ser regra de negócio, não descuido.

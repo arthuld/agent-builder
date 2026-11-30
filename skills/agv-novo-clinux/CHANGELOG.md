@@ -1,5 +1,11 @@
 # Changelog — agv-novo-clinux
 
+- **1.7.0** — **Dicionário com os campos da tela.** O `config/variaveis.md` deixa de ser tabela de quatro colunas: cada
+  variável é um bloco com `Nome`, `Tipo`, `Valor (Regex | Enum)`, `Obrigatório` e `Descrição`, na ordem da tela
+  de cadastro, seguidos de linhas internas. `Tipo` só aceita `string`, `number` e `enum`. Motivo: quem cadastra
+  copiava a coluna de validação, em prosa, para cinco campos do formulário. Vira bloco todo parâmetro de função,
+  inclusive o ID que o agente repassa de um retorno; o que só se exibe e as globais ficam numa linha. O
+  dicionário do cliente de referência, ainda em tabela, não se copia.
 - **1.6.0** — **Pré-requisitos por função (invariante 18) e verificador único.** Toda função de consulta ou
   gravação abre as Condições de execução com a linha `Pré-requisitos:`, listando os parâmetros do seu
   endpoint, e o cadastro os marca como obrigatórios — a trava fica no campo que o modelo lê na hora de

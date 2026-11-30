@@ -25,7 +25,39 @@ DESPEDIDA = re.compile(
 FRASE_EXECUCAO = "Executar a função é uma ação"
 TETO_SECAO1 = 950
 
+CAMPOS_TELA = ("Nome", "Tipo", "Valor (Regex | Enum)", "Obrigatório", "Descrição")
+TIPOS = ("string", "number", "enum")
+
 resultados = []
+
+
+def variaveis_declaradas(texto):
+    """Nomes declarados no dicionário, nos dois formatos: blocos `### NOME` com `- Campo: valor` (atual) ou
+    tabela com coluna `Variável` (até 27/11/2026). Devolve (nomes, {nome: {campo: valor}} dos blocos)."""
+    nomes, blocos, atual, na_tabela = set(), {}, None, False
+    for l in texto.split("\n"):
+        m = re.match(r"^###\s+`?_{0,2}([A-Z][A-Z0-9_]+?)_{0,2}`?\s*$", l)
+        if m:
+            atual = m.group(1)
+            blocos[atual] = {}
+            nomes.add(atual)
+            continue
+        if l.startswith("#"):
+            atual = None
+        m = atual and re.match(r"^\s*[-*]\s*([^:]+?):\s*(.*)$", l)
+        if m:
+            blocos[atual][m.group(1).strip()] = m.group(2).strip()
+        if l.startswith("|") and "Variável" in l:
+            na_tabela = True
+        elif not l.startswith("|"):
+            na_tabela = False
+        m = na_tabela and re.match(r"^\|\s*`(_{0,2}[A-Z][A-Z0-9_]+_{0,2})`", l)
+        if m:
+            nomes.add(re.sub(r"^_+|_+$", "", m.group(1)))
+    # seções sem bloco (devolvidas, globais) listam `- `NOME` — ...`: contam como declaradas
+    for m in re.finditer(r"^\s*-\s*`_{0,2}([A-Z][A-Z0-9_]+?)_{0,2}`\s*[—–-]", texto, re.M):
+        nomes.add(m.group(1))
+    return nomes, {k: v for k, v in blocos.items() if v}
 
 
 def reg(nivel, texto):
@@ -112,15 +144,23 @@ def main(cli):
     declaradas = set()
     if os.path.isfile(var_p):
         variaveis = ler(var_p)
-        declaradas, na_tabela = set(), False
-        for l in variaveis.split("\n"):
-            if l.startswith("|") and "Variável" in l:
-                na_tabela = True
-            elif not l.startswith("|"):
-                na_tabela = False
-            m = na_tabela and re.match(r"^\|\s*`(_{0,2}[A-Z][A-Z0-9_]+_{0,2})`", l)
-            if m:
-                declaradas.add(re.sub(r"^_+|_+$", "", m.group(1)))
+        declaradas, blocos = variaveis_declaradas(variaveis)
+        if blocos:
+            for nome, campos in blocos.items():
+                falta = [c for c in CAMPOS_TELA if c not in campos]
+                if falta:
+                    reg("FALHA", "variável %s sem os campos da tela %s" % (nome, falta))
+                    continue
+                tipo, valor = campos["Tipo"].strip("` "), campos["Valor (Regex | Enum)"].strip("` ")
+                if tipo not in TIPOS:
+                    reg("FALHA", "variável %s com Tipo \"%s\" (a tela aceita string, number e enum)" % (nome, tipo))
+                elif tipo == "enum" and valor in ("", "—", "-"):
+                    reg("FALHA", "variável %s é enum sem valores" % nome)
+                if campos["Obrigatório"].strip("` ") not in ("Sim", "Não"):
+                    reg("FALHA", "variável %s com Obrigatório \"%s\" (Sim ou Não)" % (nome, campos["Obrigatório"]))
+            reg("OK", "dicionário em blocos com os campos da tela: %d variáveis" % len(blocos))
+        elif declaradas:
+            reg("INFO", "dicionário em tabela (formato anterior a 27/11/2026); o atual é um bloco por variável com os campos da tela")
         tel = [l.strip()[:90] for l in (corpo + "\n" + variaveis).split("\n") if re.search(r"telefone|celular", l, re.I) and not re.search(r"\bnunca\b|\bjamais\b|\bnão use\b", l, re.I)]
         if tel:
             reg("INFO", "menção a telefone — o do contato vem em __CONTATO__; confira se é outro: %s" % tel[:3])
@@ -212,6 +252,7 @@ def main(cli):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(errors="replace")  # console cp1252 não tem "→" nem "—"
     if len(sys.argv) != 2:
         print(__doc__)
         sys.exit(2)

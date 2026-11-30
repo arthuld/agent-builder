@@ -1,5 +1,10 @@
 # Changelog — agv-novo-dinamico
 
+- **2.3.0** — **Dicionário com os campos da tela.** O `config/variaveis.md` deixa de ser tabela de quatro colunas: cada
+  variável é um bloco com `Nome`, `Tipo`, `Valor (Regex | Enum)`, `Obrigatório` e `Descrição`, na ordem da tela
+  de cadastro, seguidos de linhas internas. `Tipo` só aceita `string`, `number` e `enum`. Motivo: quem cadastra
+  copiava a coluna de validação, em prosa, para cinco campos do formulário. `Funções` e `Regras` levam o que era
+  a coluna de validação.
 - **2.2.0** — **Verificador único e teto de escopo.** O Passo 4 ganha o `verificar.py`, o mesmo script da
   auditoria e da correção, que roda as checagens mecânicas e mede o sempre-ativo; sem terminal ou sem
   `tiktoken`, o relatório diz *não medido*, nunca estima. `Bash` entra em `allowed-tools` para isso. Entra o

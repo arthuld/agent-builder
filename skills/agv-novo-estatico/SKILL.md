@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "3.2.0"
+  version: "3.3.0"
 ---
 
 # Criar Agente Virtual Estático (Fluxo por Menu)
@@ -245,13 +245,14 @@ alta, sem acento. Se o material de origem nomear fora do padrão, normalize e **
 numa nota no topo do dicionário.
 *Motivo:* a plataforma interpola pelo token exato. Nome divergente não gera erro — chega vazio ao painel do
 atendente.
-**Única exceção:** a coluna **Variável** do dicionário traz o nome **sem** os `__` (`IA_CAMPO`), porque é ali que a plataforma registra o campo. Em todo o resto — prompt, card, referências cruzadas — o token vai com os underscores.
+**Única exceção:** o campo **Nome** de cada variável no dicionário traz o nome **sem** os `__` (`IA_CAMPO`), porque é assim que a plataforma registra o campo. Em todo o resto — prompt, card, referências cruzadas — o token vai com os underscores.
 
-**R2 — Quatro colunas, sempre.** O dicionário de variáveis tem exatamente estas colunas, nesta ordem:
-`Variável | Descrição | Regra de Validação | Funções`. A coluna de validação carrega obrigatoriedade,
-formato ou ENUM completo, e o fallback.
-*Motivo:* é o único lugar onde a lógica de cada campo fica escrita uma vez. Descrição sem regra de validação
-vira decisão do modelo em runtime.
+**R2 — Os campos da tela, sempre.** Cada variável do dicionário é um bloco com os cinco campos da tela de
+cadastro, na ordem dela — `Nome`, `Tipo`, `Valor (Regex | Enum)`, `Obrigatório`, `Descrição` —, seguidos de
+`Funções` e `Regras`, que são internos. `Tipo` é `string`, `number` ou `enum`, só esses três. O formato
+completo está na seção do `config/variaveis.md`.
+*Motivo:* quem cadastra copia campo a campo, sem traduzir prosa para o formulário; e a lógica de cada campo
+continua escrita uma vez, em `Regras`. Campo sem regra vira decisão do modelo em runtime.
 
 **R3 — Toda variável declarada precisa de algo que a preencha.** Declarar e definir fallback não basta.
 - *Variáveis de coleta* (nome, documento, data, convênio): basta o bloco de coleta em prosa.
@@ -739,7 +740,7 @@ Escolha uma opção digitando o número:
 
 ## 2.4 `config/variaveis.md`
 
-Duas notas em blockquote, depois a tabela de **exatamente quatro colunas**. Nesta ordem.
+Duas notas em blockquote, depois um bloco por variável, agrupados em `## Controle` e `## Coleta`. Nesta ordem.
 
 ```markdown
 # Variáveis de Contexto — [Agente] ([Cliente])
@@ -756,14 +757,44 @@ Duas notas em blockquote, depois a tabela de **exatamente quatro colunas**. Nest
 >
 > Nunca inventar valor para viabilizar a chamada da função.
 
-| Variável | Descrição | Regra de Validação | Funções |
-| --- | --- | --- | --- |
-| `IA_CAMPO` | [o que é] | Obrigatório/Opcional. Formato ou ENUM completo. Fallback. | `nome_funcao` → parâmetro `nome_param` |
+## Controle
+
+### IA_ATENDIMENTO_RESOLVIDO
+- Nome: IA_ATENDIMENTO_RESOLVIDO
+- Tipo: enum
+- Valor (Regex | Enum): SIM, NAO
+- Obrigatório: Sim
+- Descrição: Se o atendimento foi resolvido sem a equipe.
+- Funções: `transferir_atendimento` → parâmetro `atendimento_resolvido`
+- Regras: [quando é SIM, quando é NAO]
+
+## Coleta
+
+### IA_PACIENTE_CPF
+- Nome: IA_PACIENTE_CPF
+- Tipo: string
+- Valor (Regex | Enum): ^(\d{11}|Não Informado|Não coletado|Não se aplica)$
+- Obrigatório: Não
+- Descrição: CPF do paciente.
+- Funções: `transferir_atendimento` → parâmetro `paciente_cpf`
+- Regras: [em quais trilhas é pedido; sentinela de cada caso]
 ```
 
-Na coluna **Variável** o nome vai **sem** os underlines duplos — é assim que a plataforma registra o campo. Os
-`__` são delimitadores de interpolação e permanecem em todo o resto: prompt, `clienteinfo.json` e as
-referências cruzadas dentro das outras colunas.
+**Os campos do bloco.** Os cinco primeiros são os campos da tela de cadastro, na ordem dela, para copiar um a
+um. `Funções` e `Regras` são internos e não se colam.
+
+| Campo | Como preencher |
+| --- | --- |
+| Nome | O nome **sem** os `__` — é assim que a plataforma registra o campo. Os `__` continuam em todo o resto: prompt, card e as referências nas linhas `Regras` |
+| Tipo | `string`, `number` ou `enum` — a tela só aceita esses três. Valores finitos (motivo, modalidade, unidade, fila) são sempre `enum` |
+| Valor (Regex \| Enum) | `enum`: os valores separados por vírgula, na grafia exata, com as sentinelas que o campo aceita. `string` com formato: o regex, com as sentinelas aceitas como alternativas. Sem restrição: `—`, e o campo fica em branco na tela |
+| Obrigatório | `Sim` só se o parâmetro é `required` no schema. Obrigatório numa trilha e não em outra é `Não`, com a condição em `Regras` |
+| Descrição | Uma frase: o que o campo é. Vai ao modelo em todo turno, dentro do schema — nada de regra de conduta |
+| Funções | `nome_funcao` → parâmetro `nome_param`, uma por função que o recebe |
+| Regras | Onde mora a lógica: obrigatoriedade por trilha, sentinela de cada caso, fallback |
+
+Sem tabela: o dicionário em tabela, usado até 27/11/2026, escondia numa coluna de prosa o que a tela pede em
+cinco campos separados.
 
 **Núcleo canônico de controle** — presente em todo agente estático:
 

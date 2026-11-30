@@ -1,5 +1,10 @@
 # Changelog — agv-novo-estatico
 
+- **3.3.0** — **Dicionário com os campos da tela.** O `config/variaveis.md` deixa de ser tabela de quatro colunas: cada
+  variável é um bloco com `Nome`, `Tipo`, `Valor (Regex | Enum)`, `Obrigatório` e `Descrição`, na ordem da tela
+  de cadastro, seguidos de linhas internas. `Tipo` só aceita `string`, `number` e `enum`. Motivo: quem cadastra
+  copiava a coluna de validação, em prosa, para cinco campos do formulário. `Funções` e `Regras` levam o que era
+  a coluna de validação.
 - **3.2.0** — **Verificador único e teto de escopo**, iguais aos da dinâmica 2.2.0: o `verificar.py` no
   Passo 4, `Bash` em `allowed-tools`, e a parada antes de escrever quando o inventário passa de 10 funções.
 - **3.1.0** — **O template do manual de transbordo deixou de contradizer a R21, e `"Não coletado"` voltou a

@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Aplicar Correções em Agente Virtual
@@ -160,7 +160,8 @@ grep -nE 'config/|ferramentas/|§[0-9]' config/agente.md
 grep -niE 'vou (te )?transferir|estou (te )?encaminhando|vou encerrar' config/agente.md
 
 # variável declarada e ausente do card
-comm -23 <(grep -oE '^\| `_{0,2}[A-Z][A-Z0-9_]+_{0,2}`' config/variaveis.md | grep -oE '[A-Z][A-Z0-9_]+' | sed 's/_*$//' | sort -u) \
+# lê os dois formatos do dicionário: blocos `### NOME` (atual) e tabela com `| `NOME` |` (até 27/11/2026)
+comm -23 <(grep -oE '^(\| `_{0,2}[A-Z][A-Z0-9_]+_{0,2}`|### `?[A-Z][A-Z0-9_]+)' config/variaveis.md | grep -oE '[A-Z][A-Z0-9_]+' | sed 's/_*$//' | sort -u) \
          <(grep -oE '[A-Z][A-Z0-9_]{2,}' config/clienteinfo.json | sed 's/_*$//' | sort -u)
 
 # JSONs válidos
