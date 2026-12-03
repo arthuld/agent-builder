@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "3.3.0"
+  version: "3.3.1"
 ---
 
 # Criar Agente Virtual Estático (Fluxo por Menu)
@@ -249,7 +249,7 @@ atendente.
 
 **R2 — Os campos da tela, sempre.** Cada variável do dicionário é um bloco com os cinco campos da tela de
 cadastro, na ordem dela — `Nome`, `Tipo`, `Valor (Regex | Enum)`, `Obrigatório`, `Descrição` —, seguidos de
-`Funções` e `Regras`, que são internos. `Tipo` é `string`, `number` ou `enum`, só esses três. O formato
+`Regras` e `Funções`, que são internos. `Tipo` é `string`, `number` ou `enum`, só esses três. O formato
 completo está na seção do `config/variaveis.md`.
 *Motivo:* quem cadastra copia campo a campo, sem traduzir prosa para o formulário; e a lógica de cada campo
 continua escrita uma vez, em `Regras`. Campo sem regra vira decisão do modelo em runtime.
@@ -765,8 +765,8 @@ Duas notas em blockquote, depois um bloco por variável, agrupados em `## Contro
 - Valor (Regex | Enum): SIM, NAO
 - Obrigatório: Sim
 - Descrição: Se o atendimento foi resolvido sem a equipe.
-- Funções: `transferir_atendimento` → parâmetro `atendimento_resolvido`
 - Regras: [quando é SIM, quando é NAO]
+- Funções: `transferir_atendimento` → parâmetro `atendimento_resolvido`
 
 ## Coleta
 
@@ -776,12 +776,12 @@ Duas notas em blockquote, depois um bloco por variável, agrupados em `## Contro
 - Valor (Regex | Enum): ^(\d{11}|Não Informado|Não coletado|Não se aplica)$
 - Obrigatório: Não
 - Descrição: CPF do paciente.
-- Funções: `transferir_atendimento` → parâmetro `paciente_cpf`
 - Regras: [em quais trilhas é pedido; sentinela de cada caso]
+- Funções: `transferir_atendimento` → parâmetro `paciente_cpf`
 ```
 
 **Os campos do bloco.** Os cinco primeiros são os campos da tela de cadastro, na ordem dela, para copiar um a
-um. `Funções` e `Regras` são internos e não se colam.
+um. `Regras` e `Funções` são internos e não se colam.
 
 | Campo | Como preencher |
 | --- | --- |
@@ -790,8 +790,8 @@ um. `Funções` e `Regras` são internos e não se colam.
 | Valor (Regex \| Enum) | `enum`: os valores separados por vírgula, na grafia exata, com as sentinelas que o campo aceita. `string` com formato: o regex, com as sentinelas aceitas como alternativas. Sem restrição: `—`, e o campo fica em branco na tela |
 | Obrigatório | `Sim` só se o parâmetro é `required` no schema. Obrigatório numa trilha e não em outra é `Não`, com a condição em `Regras` |
 | Descrição | Uma frase: o que o campo é. Vai ao modelo em todo turno, dentro do schema — nada de regra de conduta |
-| Funções | `nome_funcao` → parâmetro `nome_param`, uma por função que o recebe |
 | Regras | Onde mora a lógica: obrigatoriedade por trilha, sentinela de cada caso, fallback |
+| Funções | `nome_funcao` → parâmetro `nome_param`, uma por função que o recebe |
 
 Sem tabela: o dicionário em tabela, usado até 27/11/2026, escondia numa coluna de prosa o que a tela pede em
 cinco campos separados.

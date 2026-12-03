@@ -1,5 +1,8 @@
 # Changelog — agv-novo-estatico
 
+- **3.3.1** — **`Regras` logo depois da `Descrição`.** No bloco de cada variável do dicionário, a linha `Regras` passa a vir
+  antes de `Funções`. Motivo: quem revisa lê o que o campo é e a regra dele em sequência, sem a linha de parâmetro
+  no meio. Só ordem: nenhum campo entrou ou saiu.
 - **3.3.0** — **Dicionário com os campos da tela.** O `config/variaveis.md` deixa de ser tabela de quatro colunas: cada
   variável é um bloco com `Nome`, `Tipo`, `Valor (Regex | Enum)`, `Obrigatório` e `Descrição`, na ordem da tela
   de cadastro, seguidos de linhas internas. `Tipo` só aceita `string`, `number` e `enum`. Motivo: quem cadastra

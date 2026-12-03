@@ -1,7 +1,7 @@
 # agent-builder
 
 <p>
-  <img alt="plugin" src="https://img.shields.io/badge/plugin-v2.7.0-1f6feb">
+  <img alt="plugin" src="https://img.shields.io/badge/plugin-v2.7.1-1f6feb">
   <img alt="skills" src="https://img.shields.io/badge/skills-9%20ativas-2da44e">
   <img alt="custo" src="https://img.shields.io/badge/sempre--ativo-~512%20tok-8250df">
   <img alt="padrão" src="https://img.shields.io/badge/padr%C3%A3o-Agent%20Skills-555555">
@@ -258,8 +258,8 @@ buraco.
 | Skill | Versão | Como foi testada |
 |---|---|---|
 | `agv-auditoria` | 3.4.0 | Achou todos os defeitos plantados e não marcou nenhuma decisão certa como defeito, em 3 de 3 execuções (versão 3.3.0). A 3.4.0 só passou a ler o dicionário nos dois formatos; o verificador foi conferido num cliente em tabela e num em blocos |
-| `agv-novo-estatico` | 3.3.0 | Nota máxima em 4 de 5 execuções da 3.2.0; a quinta parou em 2 turnos sem motivo registrado. Na 3.3.0 (27/11), escreveu o dicionário em blocos em 1 de 1; o único critério reprovado, o teto das observações, era da regex, que não aceitava quebra de linha, e foi corrigido |
-| `agv-novo-dinamico` | 2.3.0 | Nota máxima em 3 de 3 na 2.2.0 e em 1 de 1 na 2.3.0, já com o dicionário em blocos. Sem a skill, o mesmo material gerou o dicionário em tabela. Parou antes de escrever em 3 de 3 quando o agente pedia funções demais |
+| `agv-novo-estatico` | 3.3.1 | Nota máxima em 4 de 5 execuções da 3.2.0; a quinta parou em 2 turnos sem motivo registrado. Na 3.3.0 (27/11), escreveu o dicionário em blocos em 1 de 1; o único critério reprovado, o teto das observações, era da regex, que não aceitava quebra de linha, e foi corrigido. A 3.3.1 só reordenou as linhas internas do bloco, conferida por verificação mecânica |
+| `agv-novo-dinamico` | 2.3.1 | Nota máxima em 3 de 3 na 2.2.0 e em 1 de 1 na 2.3.0, já com o dicionário em blocos. Sem a skill, o mesmo material gerou o dicionário em tabela. Parou antes de escrever em 3 de 3 quando o agente pedia funções demais. A 2.3.1 só reordenou as linhas internas do bloco, conferida por verificação mecânica |
 | `agv-novo-clinux` | 1.7.0 | Para corretamente sem cliente de referência (1 de 1). As regras de 1.6.0 e 1.7.0 ainda não têm teste, porque não existe caso Clinux completo |
 | `agv-novo-animati` | 1.1.0 | Com o material completo, 2 de 2 com a sequência pós-gravação, o preparo só como veio da função, os dois status no transbordo e o dicionário em blocos; numa delas, o juiz reprovou "não pergunta telefone" num prompt que diz *nunca perguntar telefone* (juiz de LLM instável em arquivo longo). Sem a skill: reprovou sequência, status e formato. Com um parâmetro do anexo sem origem nenhuma, parou sem escrever em 2 de 2, mesmo com a nova regra que aceita origem indicada e não testada |
 | `agv-fix` | 1.2.0 | Aplicou só os itens aprovados e deixou o resto intacto em 3 de 3 (1.1.0). **Sem a skill, o mesmo pedido também acertou 2 de 2**: neste caso, ela não mostrou ganho. A 1.2.0 só mudou a leitura do dicionário |
