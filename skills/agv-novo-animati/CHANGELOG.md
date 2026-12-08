@@ -1,5 +1,6 @@
 # Changelog — agv-novo-animati
 
+- **1.2.0** — **Dicionário em tabela com os campos da tela.** Cada seção do `config/variaveis.md` é uma tabela, uma linha por variável, com as colunas `Nome`, `Tipo`, `Valor (Regex \| Enum)`, `Obrigatório`, `Descrição`, `Funções` e `Origem`. Os campos não mudam. Motivo: o bloco por variável tinha os campos certos e lia mal; a tabela renderizada mostra uma variável por linha, com os campos lado a lado.
 - **1.1.0** — Atualizada com os testes do primeiro cliente (Postman, 27/11/2026). **Nomes em três camadas:**
   globais e devolvidas mantêm o nome (a devolvida é a chave da resposta em maiúsculas); a coletada pelo agente
   vira `IA_ENTIDADE_CAMPO`, com as renomeações listadas e a URL trocada na plataforma. **Busca do agendamento**

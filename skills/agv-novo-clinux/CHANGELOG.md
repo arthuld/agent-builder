@@ -1,5 +1,6 @@
 # Changelog — agv-novo-clinux
 
+- **1.8.0** — **Dicionário em tabela com os campos da tela.** Cada seção do `config/variaveis.md` é uma tabela, uma linha por variável, com as colunas `Nome`, `Tipo`, `Valor (Regex \| Enum)`, `Obrigatório`, `Descrição`, `Funções` e `Origem`. Os campos não mudam. Motivo: o bloco por variável tinha os campos certos e lia mal; a tabela renderizada mostra uma variável por linha, com os campos lado a lado.
 - **1.7.0** — **Dicionário com os campos da tela.** O `config/variaveis.md` deixa de ser tabela de quatro colunas: cada
   variável é um bloco com `Nome`, `Tipo`, `Valor (Regex | Enum)`, `Obrigatório` e `Descrição`, na ordem da tela
   de cadastro, seguidos de linhas internas. `Tipo` só aceita `string`, `number` e `enum`. Motivo: quem cadastra

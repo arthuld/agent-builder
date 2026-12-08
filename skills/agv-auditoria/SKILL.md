@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Grep, Glob, Bash
 metadata:
-  version: "3.4.0"
+  version: "3.5.0"
 ---
 
 # Auditar Agente Virtual
@@ -160,7 +160,7 @@ arquivos — o prompt diz uma coisa e o manual diz outra. Só se enxerga lendo o
 | --- | --- |
 | Toda variável declarada tem algo que a preencha | Variável em `variaveis.md` sem passo de coleta nem menção no prompt. **Controle** (fila, resolução, trilha) precisa do token nomeado; **coleta** basta em prosa |
 | Variável e card batem | Token em `variaveis.md` ausente do `clienteinfo.json`, ou o inverso — chega vazia ao atendente |
-| Dicionário com os campos da tela | Dicionário em tabela (formato até 27/11/2026), ou bloco sem algum dos cinco campos (`Nome`, `Tipo`, `Valor (Regex \| Enum)`, `Obrigatório`, `Descrição`), ou `Tipo` fora de `string`, `number`, `enum`. A tabela é achado de **migração**, de prioridade baixa: a conversão é reestruturação e exige round-trip |
+| Dicionário com os campos da tela | Dicionário fora do formato atual — tabela com uma linha por variável e as colunas `Nome`, `Tipo`, `Valor (Regex \| Enum)`, `Obrigatório`, `Descrição` —, ou linha sem alguma dessas colunas, ou `Tipo` fora de `string`, `number`, `enum`. Os formatos anteriores — tabela de quatro colunas (até 27/11/2026) e um bloco por variável (27/11 a 08/12/2026) — são achado de **migração**, de prioridade baixa: a conversão é reestruturação e exige round-trip |
 | Arrays do card pareados | Rótulos e tokens com tamanhos diferentes no mesmo bloco — desalinha em silêncio |
 | Grafia de fila consistente | Mesma fila escrita diferente entre `agente.md`, `variaveis.md` e o manual de transbordo. **Comparar entre os arquivos do cliente**, nunca contra uma lista padrão — o cliente pode ter filas próprias |
 | Sentinela declarada no `enum` | Campo com `enum`/`pattern`/`format` recebendo uma das três sentinelas sem tê-la na lista — a chamada é descartada **em silêncio**. A correção é acrescentar a sentinela ao `enum`, **não** trocar o campo por string livre: num agente que roda em modelo pequeno, o enum é a única restrição estrutural disponível. Schema afrouxado para acomodar sentinela é defeito |
@@ -252,7 +252,7 @@ grep -niE 'vou (te )?transferir|estou (te )?encaminhando|vou encerrar|ate logo|a
 # o regex NÃO pode ancorar em `IA_`: num agente Integrado as variáveis são
 # nomes de parâmetro de endpoint, e ancorar em IA_ faz os dois lados voltarem
 # vazios — a checagem passa sem ter verificado nada (falso negativo silencioso).
-# lê os dois formatos do dicionário: blocos `### NOME` (atual) e tabela com `| `NOME` |` (até 27/11/2026)
+# lê os três formatos do dicionário: tabela com `| `NOME` |` (atual, e a de quatro colunas até 27/11/2026) e blocos `### NOME` (27/11 a 08/12/2026)
 comm -23 <(grep -oE '^(\| `_{0,2}[A-Z][A-Z0-9_]+_{0,2}`|### `?[A-Z][A-Z0-9_]+)' config/variaveis.md | grep -oE '[A-Z][A-Z0-9_]+' | sed 's/_*$//' | sort -u) \
          <(grep -oE '[A-Z][A-Z0-9_]{2,}' config/clienteinfo.json | sed 's/_*$//' | sort -u)
 

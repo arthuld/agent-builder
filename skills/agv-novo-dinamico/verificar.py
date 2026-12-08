@@ -31,11 +31,33 @@ TIPOS = ("string", "number", "enum")
 resultados = []
 
 
+def celulas(l):
+    """Células de uma linha de tabela markdown; `\\|` é pipe literal dentro da célula."""
+    return [c.strip().replace("\0", "|") for c in l.strip().replace("\\|", "\0").strip("|").split("|")]
+
+
 def variaveis_declaradas(texto):
-    """Nomes declarados no dicionário, nos dois formatos: blocos `### NOME` com `- Campo: valor` (atual) ou
-    tabela com coluna `Variável` (até 27/11/2026). Devolve (nomes, {nome: {campo: valor}} dos blocos)."""
-    nomes, blocos, atual, na_tabela = set(), {}, None, False
+    """Nomes declarados no dicionário e o formato dele. Lê três formatos: tabela com os campos da tela (atual,
+    desde 08/12/2026), blocos `### NOME` com `- Campo: valor` (27/11 a 08/12/2026) e tabela de quatro colunas
+    com `Variável` (até 27/11/2026). Devolve (nomes, {nome: {campo: valor}}, formato)."""
+    nomes, linhas, blocos, atual, cab, antiga = set(), {}, {}, None, None, False
     for l in texto.split("\n"):
+        if l.startswith("|"):
+            c = celulas(l)
+            if "Valor (Regex | Enum)" in c:
+                cab = c
+                continue
+            if "Variável" in l and "Regra de Validação" in l:
+                antiga = True
+                continue
+            m = re.match(r"^`?_{0,2}([A-Z][A-Z0-9_]+?)_{0,2}`?$", c[0])
+            if m and cab and len(c) == len(cab):
+                linhas[m.group(1)] = dict(zip(cab, c))
+                nomes.add(m.group(1))
+            elif m and antiga:
+                nomes.add(m.group(1))
+            continue
+        cab, antiga = None, False
         m = re.match(r"^###\s+`?_{0,2}([A-Z][A-Z0-9_]+?)_{0,2}`?\s*$", l)
         if m:
             atual = m.group(1)
@@ -47,17 +69,13 @@ def variaveis_declaradas(texto):
         m = atual and re.match(r"^\s*[-*]\s*([^:]+?):\s*(.*)$", l)
         if m:
             blocos[atual][m.group(1).strip()] = m.group(2).strip()
-        if l.startswith("|") and "Variável" in l:
-            na_tabela = True
-        elif not l.startswith("|"):
-            na_tabela = False
-        m = na_tabela and re.match(r"^\|\s*`(_{0,2}[A-Z][A-Z0-9_]+_{0,2})`", l)
-        if m:
-            nomes.add(re.sub(r"^_+|_+$", "", m.group(1)))
-    # seções sem bloco (devolvidas, globais) listam `- `NOME` — ...`: contam como declaradas
+    # seções sem cadastro (devolvidas, globais) listam `- `NOME` — ...`: contam como declaradas
     for m in re.finditer(r"^\s*-\s*`_{0,2}([A-Z][A-Z0-9_]+?)_{0,2}`\s*[—–-]", texto, re.M):
         nomes.add(m.group(1))
-    return nomes, {k: v for k, v in blocos.items() if v}
+    if linhas:
+        return nomes, linhas, "tabela"
+    blocos = {k: v for k, v in blocos.items() if v}
+    return nomes, blocos, "blocos" if blocos else ("antiga" if nomes else None)
 
 
 def reg(nivel, texto):
@@ -144,23 +162,25 @@ def main(cli):
     declaradas = set()
     if os.path.isfile(var_p):
         variaveis = ler(var_p)
-        declaradas, blocos = variaveis_declaradas(variaveis)
-        if blocos:
-            for nome, campos in blocos.items():
-                falta = [c for c in CAMPOS_TELA if c not in campos]
-                if falta:
-                    reg("FALHA", "variável %s sem os campos da tela %s" % (nome, falta))
-                    continue
-                tipo, valor = campos["Tipo"].strip("` "), campos["Valor (Regex | Enum)"].strip("` ")
-                if tipo not in TIPOS:
-                    reg("FALHA", "variável %s com Tipo \"%s\" (a tela aceita string, number e enum)" % (nome, tipo))
-                elif tipo == "enum" and valor in ("", "—", "-"):
-                    reg("FALHA", "variável %s é enum sem valores" % nome)
-                if campos["Obrigatório"].strip("` ") not in ("Sim", "Não"):
-                    reg("FALHA", "variável %s com Obrigatório \"%s\" (Sim ou Não)" % (nome, campos["Obrigatório"]))
-            reg("OK", "dicionário em blocos com os campos da tela: %d variáveis" % len(blocos))
-        elif declaradas:
-            reg("INFO", "dicionário em tabela (formato anterior a 27/11/2026); o atual é um bloco por variável com os campos da tela")
+        declaradas, cadastro, formato = variaveis_declaradas(variaveis)
+        for nome, campos in cadastro.items():
+            falta = [c for c in CAMPOS_TELA if c not in campos]
+            if falta:
+                reg("FALHA", "variável %s sem os campos da tela %s" % (nome, falta))
+                continue
+            tipo, valor = campos["Tipo"].strip("` "), campos["Valor (Regex | Enum)"].strip("` ")
+            if tipo not in TIPOS:
+                reg("FALHA", "variável %s com Tipo \"%s\" (a tela aceita string, number e enum)" % (nome, tipo))
+            elif tipo == "enum" and valor in ("", "—", "-"):
+                reg("FALHA", "variável %s é enum sem valores" % nome)
+            if campos["Obrigatório"].strip("` ") not in ("Sim", "Não"):
+                reg("FALHA", "variável %s com Obrigatório \"%s\" (Sim ou Não)" % (nome, campos["Obrigatório"]))
+        if formato == "tabela":
+            reg("OK", "dicionário em tabela com os campos da tela: %d variáveis" % len(cadastro))
+        elif formato == "blocos":
+            reg("INFO", "dicionário em blocos (formato de 27/11 a 08/12/2026); o atual é tabela com os campos da tela")
+        elif formato == "antiga":
+            reg("INFO", "dicionário em tabela de quatro colunas (formato até 27/11/2026); o atual é tabela com os campos da tela")
         tel = [l.strip()[:90] for l in (corpo + "\n" + variaveis).split("\n") if re.search(r"telefone|celular", l, re.I) and not re.search(r"\bnunca\b|\bjamais\b|\bnão use\b", l, re.I)]
         if tel:
             reg("INFO", "menção a telefone — o do contato vem em __CONTATO__; confira se é outro: %s" % tel[:3])

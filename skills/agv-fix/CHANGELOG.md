@@ -1,5 +1,6 @@
 # Changelog — agv-fix
 
+- **1.3.0** — A conferência de variável declarada e ausente do card lê os três formatos do dicionário: a tabela com os campos da tela (atual), os blocos de 27/11 a 08/12/2026 e a tabela de quatro colunas anterior.
 - **1.2.0** — A conferência de variável declarada e ausente do card lê os dois formatos do dicionário: blocos
   com os campos da tela e a tabela anterior a 27/11/2026.
 - **1.1.0** — **Verificador único.** O Passo 4 ganha o `verificar.py`, o mesmo script da criação e da

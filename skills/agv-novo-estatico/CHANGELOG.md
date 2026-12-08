@@ -1,5 +1,6 @@
 # Changelog — agv-novo-estatico
 
+- **3.4.0** — **Dicionário em tabela com os campos da tela.** O `config/variaveis.md` volta a ser tabela, agora com uma coluna por campo: `Nome`, `Tipo`, `Valor (Regex \| Enum)`, `Obrigatório`, `Descrição`, `Regras` e `Funções`, uma linha por variável. Pipe dentro de célula vai escapado. Os campos não mudam. Motivo: o bloco por variável tinha os campos certos e lia mal; a tabela renderizada mostra uma variável por linha, com os campos lado a lado.
 - **3.3.1** — **`Regras` logo depois da `Descrição`.** No bloco de cada variável do dicionário, a linha `Regras` passa a vir
   antes de `Funções`. Motivo: quem revisa lê o que o campo é e a regra dele em sequência, sem a linha de parâmetro
   no meio. Só ordem: nenhum campo entrou ou saiu.

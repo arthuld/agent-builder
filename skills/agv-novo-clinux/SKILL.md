@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "1.7.0"
+  version: "1.8.0"
 ---
 
 # Criar Agente de Autoagendamento — Clinux
@@ -223,25 +223,18 @@ ela, a pasta não existe e a relação é pendência bloqueante.
 - **A espinha do `agente.md`:** Regra Geral de Dados, Regra Geral de Retorno de Função, Tabela de Etapas,
   etapas 1–6, trilha de repasse, Regra de Falha Técnica, Regra de Tentativas, e as 4 seções de segurança.
 - **As notas de sistema do `variaveis.md`:** proibição de renomear, formato de data, nenhum valor de reserva
-  em campo obrigatório. As **variáveis** não se copiam: os nomes saem da relação de endpoints, e o formato é o
-  de blocos abaixo, mesmo que o cliente de referência ainda esteja em tabela.
+  em campo obrigatório. As **variáveis** não se copiam: os nomes saem da relação de endpoints, e o formato é a tabela abaixo, mesmo que o cliente de referência esteja em outro formato.
 
-**Formato do `variaveis.md`.** Sem tabela de variáveis. Depois das notas de sistema, as variáveis em seções:
+**Formato do `variaveis.md`.** Depois das notas de sistema, as variáveis em seções, cada uma com uma tabela:
 
-- `## Coletadas pelo agente`, `## Repassadas de um retorno` e `## Controle`: um bloco para **toda variável que é
-  parâmetro de alguma função** — todo `__VARIAVEL__` de URL que não é global. Um ID devolvido por uma função e
+- `## Coletadas pelo agente`, `## Repassadas de um retorno` e `## Controle`: uma linha para **toda variável que é parâmetro de alguma função** — todo `__VARIAVEL__` de URL que não é global. Um ID devolvido por uma função e
   enviado à seguinte é parâmetro dela: numa lista, só o agente sabe qual item o paciente escolheu. Os cinco
-  campos da tela de cadastro, na ordem dela, seguidos de `Funções` e `Origem`, que são internos e não se colam:
+  campos da tela de cadastro, na ordem dela, como colunas, seguidos de `Funções` e `Origem`, que são internos e não se colam. Pipe dentro de célula vai escapado como `\|`:
 
   ```markdown
-  ### CPF_DIGITADO
-  - Nome: CPF_DIGITADO
-  - Tipo: string
-  - Valor (Regex | Enum): ^\d{11}$
-  - Obrigatório: Sim
-  - Descrição: CPF do paciente.
-  - Funções: `[função de identificação]` → `[parâmetro da URL]`
-  - Origem: paciente
+  | Nome | Tipo | Valor (Regex \| Enum) | Obrigatório | Descrição | Funções | Origem |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | `CPF_DIGITADO` | string | `^\d{11}$` | Sim | CPF do paciente. | `[função de identificação]` → `[parâmetro da URL]` | paciente |
   ```
 
   `Tipo` é `string`, `number` ou `enum` — a tela só aceita esses três. `enum` lista os valores separados por

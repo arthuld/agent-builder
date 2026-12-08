@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Criar Agente de Autoagendamento — Animati
@@ -150,7 +150,7 @@ funções é o da relação. O que se mede é o sempre-ativo; acima de 10 mil to
 <pasta do cliente>/
 ├── config/
 │   ├── agente.md              4 seções = 4 campos da tela
-│   ├── variaveis.md           blocos com os campos da tela: coletadas IA_, controle, devolvidas, globais
+│   ├── variaveis.md           tabelas com os campos da tela: coletadas IA_, controle, devolvidas, globais
 │   └── clienteinfo.json       card do atendente
 ├── ferramentas/
 │   ├── endpoints/             1 .json por endpoint: nome, URL, URL da relação, retornos, parâmetros
@@ -263,33 +263,18 @@ Sem despedida nem aviso de transferência no prompt: a plataforma envia a mensag
 
 ### 2.2 `config/variaveis.md`
 
-Sem tabela de variáveis. No topo, as notas de sistema: envelope `{valor, variaveis}`, as três camadas de nome
+No topo, as notas de sistema: envelope `{valor, variaveis}`, as três camadas de nome
 (invariante 1) e o que significa `[A VALIDAR]`. Depois, nesta ordem:
 
-**`## Coletadas pelo agente`**, **`## Repassadas de um retorno`** e **`## Controle`** — um bloco para **toda
-variável que é parâmetro de alguma função**: todo `__VARIAVEL__` de URL que não é global, mais as de controle
+**`## Coletadas pelo agente`**, **`## Repassadas de um retorno`** e **`## Controle`** — uma tabela, com uma linha para **toda variável que é parâmetro de alguma função**: todo `__VARIAVEL__` de URL que não é global, mais as de controle
 dos transbordos. Um ID devolvido por uma função e enviado à seguinte (`PACIENTE_ID`, `PLANO_ID`) é parâmetro
-dela: numa lista, só o agente sabe qual item o paciente escolheu. Os cinco campos da tela de cadastro, na ordem
-dela, seguidos de `Funções` e `Origem`, que são internos e não se colam:
+dela: numa lista, só o agente sabe qual item o paciente escolheu. Os cinco campos da tela de cadastro, na ordem dela, como colunas, seguidos de `Funções` e `Origem`, que são internos e não se colam. Pipe dentro de célula vai escapado como `\|`:
 
 ```markdown
-### IA_PACIENTE_CPF
-- Nome: IA_PACIENTE_CPF
-- Tipo: string
-- Valor (Regex | Enum): ^(\d{11}|\d{3}\.\d{3}\.\d{3}-\d{2})$
-- Obrigatório: Sim
-- Descrição: CPF do paciente.
-- Funções: `pesquisar_paciente_pelo_cpf` → `cpf`; `cadastrar_paciente` → `cpf`
-- Origem: paciente
-
-### IA_PREPARO_STATUS
-- Nome: IA_PREPARO_STATUS
-- Tipo: enum
-- Valor (Regex | Enum): ENVIADO, SEM_PREPARO, FALHOU
-- Obrigatório: Sim
-- Descrição: Resultado do envio do preparo.
-- Funções: `[transbordo de concluído]` → `preparo_status`
-- Origem: retorno da função de preparo; com vários exames, o pior
+| Nome | Tipo | Valor (Regex \| Enum) | Obrigatório | Descrição | Funções | Origem |
+| --- | --- | --- | --- | --- | --- | --- |
+| `IA_PACIENTE_CPF` | string | `^(\d{11}\|\d{3}\.\d{3}\.\d{3}-\d{2})$` | Sim | CPF do paciente. | `pesquisar_paciente_pelo_cpf` → `cpf`; `cadastrar_paciente` → `cpf` | paciente |
+| `IA_PREPARO_STATUS` | enum | ENVIADO, SEM_PREPARO, FALHOU | Sim | Resultado do envio do preparo. | `[transbordo de concluído]` → `preparo_status` | retorno da função de preparo; com vários exames, o pior |
 ```
 
 | Campo | Como preencher |
@@ -360,7 +345,7 @@ sempre-ativo. O arquivo `verificar.py` fica na mesma pasta deste `SKILL.md`. `FA
 6. Todo manual com endpoint começa a §2 por "Pré-requisitos:"
 7. Nenhum passo pergunta telefone
 8. Exame não é gravado sem o arquivo do pedido (IA_PEDIDO_ARQUIVO)
-9. variaveis.md sem tabela: blocos com os cinco campos da tela, `Tipo` só string, number ou enum
+9. variaveis.md em tabela com os cinco campos da tela como colunas, `Tipo` só string, number ou enum
 10. Item "Outras opções" nunca mostrado nem enviado; `mensagem_excecao` nunca mostrada
 ```
 
