@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # Criar Agente de Autoagendamento — Clinux
@@ -229,12 +229,18 @@ ela, a pasta não existe e a relação é pendência bloqueante.
 
 - `## Coletadas pelo agente`, `## Repassadas de um retorno` e `## Controle`: uma linha para **toda variável que é parâmetro de alguma função** — todo `__VARIAVEL__` de URL que não é global. Um ID devolvido por uma função e
   enviado à seguinte é parâmetro dela: numa lista, só o agente sabe qual item o paciente escolheu. Os cinco
-  campos da tela de cadastro, na ordem dela, como colunas, seguidos de `Funções` e `Origem`, que são internos e não se colam. Pipe dentro de célula vai escapado como `\|`:
+  campos da tela de cadastro como colunas — `Nome`, `Tipo`, `Obrigatório`, `Valor (Regex | Enum)`, `Descrição` —, sem crase, para copiar um a um. Regex, e enum com mais de 5 valores, vão em `## Valores longos`, um bloco de código literal por variável com o nome em negrito acima, e a célula diz `ver Valores longos`. `Funções` e `Origem` ficam numa tabela interna, `## Funções e origem`, depois das seções; não se colam. Pipe dentro de célula vai escapado como `\|`:
 
   ```markdown
-  | Nome | Tipo | Valor (Regex \| Enum) | Obrigatório | Descrição | Funções | Origem |
-  | --- | --- | --- | --- | --- | --- | --- |
-  | `CPF_DIGITADO` | string | `^\d{11}$` | Sim | CPF do paciente. | `[função de identificação]` → `[parâmetro da URL]` | paciente |
+  | Nome | Tipo | Obrigatório | Valor (Regex \| Enum) | Descrição |
+  | --- | --- | --- | --- | --- |
+  | CPF_DIGITADO | string | Sim | ver Valores longos | CPF do paciente. |
+
+  Em `## Funções e origem`:
+
+  | Nome | Funções | Origem |
+  | --- | --- | --- |
+  | CPF_DIGITADO | `[função de identificação]` → `[parâmetro da URL]` | paciente |
   ```
 
   `Tipo` é `string`, `number` ou `enum` — a tela só aceita esses três. `enum` lista os valores separados por

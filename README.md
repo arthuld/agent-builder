@@ -1,7 +1,7 @@
 # agent-builder
 
 <p>
-  <img alt="plugin" src="https://img.shields.io/badge/plugin-v2.8.0-1f6feb">
+  <img alt="plugin" src="https://img.shields.io/badge/plugin-v2.9.0-1f6feb">
   <img alt="skills" src="https://img.shields.io/badge/skills-9%20ativas-2da44e">
   <img alt="custo" src="https://img.shields.io/badge/sempre--ativo-~512%20tok-8250df">
   <img alt="padrão" src="https://img.shields.io/badge/padr%C3%A3o-Agent%20Skills-555555">
@@ -197,11 +197,12 @@ O mesmo vale para os manuais: as duas seções são `Objetivo da Função` e `Co
 campos que a plataforma abre por função. **As duas são sempre-ativas**, reenviadas em todo turno junto com
 o schema. Não existe seção de exemplos, porque não há um terceiro campo para colá-la.
 
-O dicionário de variáveis também segue a tela: uma tabela, uma linha por variável, com `Nome`, `Tipo`,
-`Valor (Regex | Enum)`, `Obrigatório` e `Descrição` como colunas, na ordem do formulário de cadastro, para
-copiar campo a campo. `Tipo` é `string`, `number` ou `enum`, os três que a tela aceita. Até a v2.6.0 era uma
-tabela de quatro colunas e, da v2.7.0 à v2.7.1, um bloco por variável; os clientes nesses formatos continuam
-válidos.
+O dicionário de variáveis também segue a tela. `## Cadastro` é uma tabela, uma linha por variável, com `Nome`,
+`Tipo`, `Obrigatório`, `Valor (Regex | Enum)` e `Descrição` como colunas, sem crase, para copiar campo a campo.
+Regex e enum com mais de 5 valores ficam em `## Valores longos`, num bloco literal, sem escape; a lógica de cada
+campo fica numa tabela interna à parte. `Tipo` é `string`, `number` ou `enum`, os três que a tela aceita. Até a
+v2.6.0 era uma tabela de quatro colunas, da v2.7.0 à v2.7.1 um bloco por variável e na v2.8.0 uma tabela única de
+sete colunas; os clientes nesses formatos continuam válidos.
 
 Onde essa pasta nasce depende do seu workspace: a skill procura clientes já montados e coloca o novo ao
 lado; não achando nenhum, pergunta.
@@ -258,12 +259,12 @@ buraco.
 
 | Skill | Versão | Como foi testada |
 |---|---|---|
-| `agv-auditoria` | 3.5.0 | Achou todos os defeitos plantados e não marcou nenhuma decisão certa como defeito, em 3 de 3 execuções (versão 3.3.0). A 3.4.0 e a 3.5.0 só mudaram a leitura do dicionário; o verificador da 3.5.0 foi conferido nos três formatos |
-| `agv-novo-estatico` | 3.4.0 | Nota máxima em 4 de 5 execuções da 3.2.0; a quinta parou em 2 turnos sem motivo registrado. Na 3.3.0 (27/11), escreveu o dicionário em blocos em 1 de 1; o único critério reprovado, o teto das observações, era da regex, que não aceitava quebra de linha, e foi corrigido. A 3.3.1 reordenou as linhas do bloco e a 3.4.0 passou o dicionário para tabela com os mesmos campos, as duas conferidas por verificação mecânica |
-| `agv-novo-dinamico` | 2.4.0 | Nota máxima em 3 de 3 na 2.2.0 e em 1 de 1 na 2.3.0, já com o dicionário em blocos. Sem a skill, o mesmo material gerou o dicionário em tabela. Parou antes de escrever em 3 de 3 quando o agente pedia funções demais. A 2.3.1 reordenou as linhas do bloco e a 2.4.0 passou o dicionário para tabela com os mesmos campos, as duas conferidas por verificação mecânica |
-| `agv-novo-clinux` | 1.8.0 | Para corretamente sem cliente de referência (1 de 1). As regras de 1.6.0 e 1.7.0 ainda não têm teste, porque não existe caso Clinux completo |
-| `agv-novo-animati` | 1.2.0 | Com o material completo, 2 de 2 com a sequência pós-gravação, o preparo só como veio da função, os dois status no transbordo e o dicionário em blocos; numa delas, o juiz reprovou "não pergunta telefone" num prompt que diz *nunca perguntar telefone* (juiz de LLM instável em arquivo longo). Sem a skill: reprovou sequência, status e formato. Com um parâmetro do anexo sem origem nenhuma, parou sem escrever em 2 de 2, mesmo com a nova regra que aceita origem indicada e não testada |
-| `agv-fix` | 1.3.0 | Aplicou só os itens aprovados e deixou o resto intacto em 3 de 3 (1.1.0). **Sem a skill, o mesmo pedido também acertou 2 de 2**: neste caso, ela não mostrou ganho. A 1.2.0 e a 1.3.0 só mudaram a leitura do dicionário |
+| `agv-auditoria` | 3.6.0 | Achou todos os defeitos plantados e não marcou nenhuma decisão certa como defeito, em 3 de 3 execuções (versão 3.3.0). A 3.4.0 a 3.6.0 só mudaram a leitura do dicionário; o verificador da 3.6.0 foi conferido nos três formatos e com bloco de valor faltando |
+| `agv-novo-estatico` | 3.5.0 | Nota máxima em 4 de 5 execuções da 3.2.0; a quinta parou em 2 turnos sem motivo registrado. Na 3.3.0 (27/11), escreveu o dicionário em blocos em 1 de 1; o único critério reprovado, o teto das observações, era da regex, que não aceitava quebra de linha, e foi corrigido. A 3.3.1 reordenou as linhas do bloco, a 3.4.0 passou o dicionário para tabela e a 3.5.0 separou o cadastro da documentação, todas com os mesmos campos e conferidas por verificação mecânica |
+| `agv-novo-dinamico` | 2.5.0 | Nota máxima em 3 de 3 na 2.2.0 e em 1 de 1 na 2.3.0, já com o dicionário em blocos. Sem a skill, o mesmo material gerou o dicionário em tabela. Parou antes de escrever em 3 de 3 quando o agente pedia funções demais. A 2.3.1 reordenou as linhas do bloco, a 2.4.0 passou o dicionário para tabela e a 2.5.0 separou o cadastro da documentação, todas com os mesmos campos e conferidas por verificação mecânica |
+| `agv-novo-clinux` | 1.9.0 | Para corretamente sem cliente de referência (1 de 1). As regras de 1.6.0 e 1.7.0 ainda não têm teste, porque não existe caso Clinux completo |
+| `agv-novo-animati` | 1.3.0 | Com o material completo, 2 de 2 com a sequência pós-gravação, o preparo só como veio da função, os dois status no transbordo e o dicionário em blocos; numa delas, o juiz reprovou "não pergunta telefone" num prompt que diz *nunca perguntar telefone* (juiz de LLM instável em arquivo longo). Sem a skill: reprovou sequência, status e formato. Com um parâmetro do anexo sem origem nenhuma, parou sem escrever em 2 de 2, mesmo com a nova regra que aceita origem indicada e não testada |
+| `agv-fix` | 1.4.0 | Aplicou só os itens aprovados e deixou o resto intacto em 3 de 3 (1.1.0). **Sem a skill, o mesmo pedido também acertou 2 de 2**: neste caso, ela não mostrou ganho. A 1.2.0 a 1.4.0 só mudaram a leitura do dicionário |
 | `agv-relatorio-homolog` | 2.1.0 | 4 de 5. Uma execução declarou o agente pronto apesar dos defeitos |
 | `agv-relatorio-prod` | 2.0.0 | 3 de 3 |
 | `agv-indice` | 1.0.0 | 4 de 4 na tabela de decisão |

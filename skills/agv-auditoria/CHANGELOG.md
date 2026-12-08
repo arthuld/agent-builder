@@ -1,5 +1,6 @@
 # Changelog — agv-auditoria
 
+- **3.6.0** — O formato atual do dicionário passa a ter o cadastro em tabela própria, com `Obrigatório` logo após `Tipo`, e regex e enum longo em `## Valores longos`. O `verificar.py` reprova a variável que aponta para Valores longos sem o bloco correspondente.
 - **3.5.0** — O formato atual do dicionário passa a ser a tabela com os campos da tela como colunas. Tabela de quatro colunas (até 27/11/2026) e blocos por variável (27/11 a 08/12/2026) são achado de migração, de prioridade baixa. O `verificar.py` lê os três formatos e confere os campos da tela linha a linha.
 - **3.4.0** — Lê os dois formatos do dicionário (blocos com os campos da tela e a tabela anterior a 27/11/2026)
   e reporta a tabela como achado de migração, de prioridade baixa. A confirmação de categoria passa a usar a

@@ -1,5 +1,6 @@
 # Changelog — agv-novo-animati
 
+- **1.3.0** — **Cadastro separado da documentação.** O `config/variaveis.md` passa a ter três partes: `## Cadastro`, só com os campos da tela, na ordem `Nome`, `Tipo`, `Obrigatório`, `Valor (Regex \| Enum)`, `Descrição`, sem crase; `## Valores longos`, um bloco de código literal por variável para o regex e o enum com mais de 5 valores; e uma tabela interna com `Funções` e `Origem`. Motivo: na tabela única a prosa de `Regras` alargava a linha e escondia os campos que se copiam, e o regex copiado do texto cru levava a barra de escape para a tela. Os campos não mudam.
 - **1.2.0** — **Dicionário em tabela com os campos da tela.** Cada seção do `config/variaveis.md` é uma tabela, uma linha por variável, com as colunas `Nome`, `Tipo`, `Valor (Regex \| Enum)`, `Obrigatório`, `Descrição`, `Funções` e `Origem`. Os campos não mudam. Motivo: o bloco por variável tinha os campos certos e lia mal; a tabela renderizada mostra uma variável por linha, com os campos lado a lado.
 - **1.1.0** — Atualizada com os testes do primeiro cliente (Postman, 27/11/2026). **Nomes em três camadas:**
   globais e devolvidas mantêm o nome (a devolvida é a chave da resposta em maiúsculas); a coletada pelo agente

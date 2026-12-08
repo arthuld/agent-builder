@@ -1,5 +1,6 @@
 # Changelog — agv-novo-dinamico
 
+- **2.5.0** — **Cadastro separado da documentação.** O `config/variaveis.md` passa a ter três partes: `## Cadastro`, só com os campos da tela, na ordem `Nome`, `Tipo`, `Obrigatório`, `Valor (Regex \| Enum)`, `Descrição`, sem crase; `## Valores longos`, um bloco de código literal por variável para o regex e o enum com mais de 5 valores; e uma tabela interna com `Regras` e `Funções`. Motivo: na tabela única a prosa de `Regras` alargava a linha e escondia os campos que se copiam, e o regex copiado do texto cru levava a barra de escape para a tela. Os campos não mudam.
 - **2.4.0** — **Dicionário em tabela com os campos da tela.** O `config/variaveis.md` volta a ser tabela, agora com uma coluna por campo: `Nome`, `Tipo`, `Valor (Regex \| Enum)`, `Obrigatório`, `Descrição`, `Regras` e `Funções`, uma linha por variável. Pipe dentro de célula vai escapado. Os campos não mudam. Motivo: o bloco por variável tinha os campos certos e lia mal; a tabela renderizada mostra uma variável por linha, com os campos lado a lado.
 - **2.3.1** — **`Regras` logo depois da `Descrição`.** No bloco de cada variável do dicionário, a linha `Regras` passa a vir
   antes de `Funções`. Motivo: quem revisa lê o que o campo é e a regra dele em sequência, sem a linha de parâmetro

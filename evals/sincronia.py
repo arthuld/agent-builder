@@ -30,7 +30,8 @@ EXIGE = [
     (["skills/agv-novo-animati/invariantes-animati.md", "skills/agv-novo-animati/SKILL.md"], "IA_PREPARO_STATUS", "trava estrutural da sequência pós-gravação"),
     (["skills/agv-novo-animati/invariantes-animati.md", "skills/agv-novo-clinux/invariantes-clinux.md"], "ARQUIVO_PEDIDO", "pedido guarda a URL do arquivo"),
     (CRIACAO + ["skills/agv-novo-clinux/SKILL.md", "skills/agv-novo-animati/SKILL.md"], "a tela só aceita esses três", "dicionário com os campos da tela"),
-    (CRIACAO + ["skills/agv-novo-clinux/SKILL.md", "skills/agv-novo-animati/SKILL.md"], "| Nome | Tipo | Valor (Regex \\| Enum) | Obrigatório | Descrição |", "dicionário em tabela, um campo da tela por coluna"),
+    (CRIACAO + ["skills/agv-novo-clinux/SKILL.md", "skills/agv-novo-animati/SKILL.md"], "| Nome | Tipo | Obrigatório | Valor (Regex \\| Enum) | Descrição |", "cadastro em tabela, um campo da tela por coluna"),
+    (CRIACAO + ["skills/agv-novo-clinux/SKILL.md", "skills/agv-novo-animati/SKILL.md"], "## Valores longos", "regex e enum longo em bloco literal"),
     (["skills/agv-auditoria/SKILL.md", "skills/agv-fix/SKILL.md"], "### `?[A-Z][A-Z0-9_]+", "auditoria e fix leem também o dicionário em blocos"),
     (["skills/agv-novo-animati/invariantes-animati.md", "skills/agv-novo-animati/SKILL.md"], "IA_ENTIDADE_CAMPO", "coletada pelo agente vira IA_ no Animati"),
 ]
@@ -43,6 +44,7 @@ PROIBE = [
     (TODAS, "Quatro colunas, sempre", "dicionário em tabela, substituído em 27/11/2026"),
     (CRIACAO + ["skills/agv-novo-animati/SKILL.md"], "| Variável | Descrição | Regra de Validação | Funções |", "template de dicionário em tabela de quatro colunas"),
     (CRIACAO + ["skills/agv-novo-clinux/SKILL.md", "skills/agv-novo-animati/SKILL.md"], "- Valor (Regex | Enum):", "template de dicionário em blocos, substituído em 08/12/2026"),
+    (CRIACAO + ["skills/agv-novo-clinux/SKILL.md", "skills/agv-novo-animati/SKILL.md"], "| Nome | Tipo | Valor (Regex \\| Enum) | Obrigatório |", "tabela única de sete colunas da v2.8.0"),
 ]
 
 falhas = []

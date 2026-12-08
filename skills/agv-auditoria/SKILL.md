@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Grep, Glob, Bash
 metadata:
-  version: "3.5.0"
+  version: "3.6.0"
 ---
 
 # Auditar Agente Virtual
@@ -160,7 +160,7 @@ arquivos — o prompt diz uma coisa e o manual diz outra. Só se enxerga lendo o
 | --- | --- |
 | Toda variável declarada tem algo que a preencha | Variável em `variaveis.md` sem passo de coleta nem menção no prompt. **Controle** (fila, resolução, trilha) precisa do token nomeado; **coleta** basta em prosa |
 | Variável e card batem | Token em `variaveis.md` ausente do `clienteinfo.json`, ou o inverso — chega vazia ao atendente |
-| Dicionário com os campos da tela | Dicionário fora do formato atual — tabela com uma linha por variável e as colunas `Nome`, `Tipo`, `Valor (Regex \| Enum)`, `Obrigatório`, `Descrição` —, ou linha sem alguma dessas colunas, ou `Tipo` fora de `string`, `number`, `enum`. Os formatos anteriores — tabela de quatro colunas (até 27/11/2026) e um bloco por variável (27/11 a 08/12/2026) — são achado de **migração**, de prioridade baixa: a conversão é reestruturação e exige round-trip |
+| Dicionário com os campos da tela | Dicionário fora do formato atual — tabela com uma linha por variável e as colunas `Nome`, `Tipo`, `Obrigatório`, `Valor (Regex \| Enum)`, `Descrição` —, ou linha sem alguma dessas colunas, ou `Tipo` fora de `string`, `number`, `enum`. Os formatos anteriores — tabela de quatro colunas (até 27/11/2026) e um bloco por variável (27/11 a 08/12/2026) — são achado de **migração**, de prioridade baixa: a conversão é reestruturação e exige round-trip |
 | Arrays do card pareados | Rótulos e tokens com tamanhos diferentes no mesmo bloco — desalinha em silêncio |
 | Grafia de fila consistente | Mesma fila escrita diferente entre `agente.md`, `variaveis.md` e o manual de transbordo. **Comparar entre os arquivos do cliente**, nunca contra uma lista padrão — o cliente pode ter filas próprias |
 | Sentinela declarada no `enum` | Campo com `enum`/`pattern`/`format` recebendo uma das três sentinelas sem tê-la na lista — a chamada é descartada **em silêncio**. A correção é acrescentar a sentinela ao `enum`, **não** trocar o campo por string livre: num agente que roda em modelo pequeno, o enum é a única restrição estrutural disponível. Schema afrouxado para acomodar sentinela é defeito |

@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # Criar Agente de Autoagendamento — Animati
@@ -268,20 +268,35 @@ No topo, as notas de sistema: envelope `{valor, variaveis}`, as três camadas de
 
 **`## Coletadas pelo agente`**, **`## Repassadas de um retorno`** e **`## Controle`** — uma tabela, com uma linha para **toda variável que é parâmetro de alguma função**: todo `__VARIAVEL__` de URL que não é global, mais as de controle
 dos transbordos. Um ID devolvido por uma função e enviado à seguinte (`PACIENTE_ID`, `PLANO_ID`) é parâmetro
-dela: numa lista, só o agente sabe qual item o paciente escolheu. Os cinco campos da tela de cadastro, na ordem dela, como colunas, seguidos de `Funções` e `Origem`, que são internos e não se colam. Pipe dentro de célula vai escapado como `\|`:
+dela: numa lista, só o agente sabe qual item o paciente escolheu. Os cinco campos da tela de cadastro como colunas — `Nome`, `Tipo`, `Obrigatório`, `Valor (Regex | Enum)`, `Descrição` —, sem crase, para copiar um a um. Regex, e enum com mais de 5 valores, vão em `## Valores longos`, um bloco de código literal por variável com o nome em negrito acima, e a célula diz `ver Valores longos`. `Funções` e `Origem` ficam numa tabela interna, `## Funções e origem`, depois das seções; não se colam. Pipe dentro de célula vai escapado como `\|`:
 
 ```markdown
-| Nome | Tipo | Valor (Regex \| Enum) | Obrigatório | Descrição | Funções | Origem |
-| --- | --- | --- | --- | --- | --- | --- |
-| `IA_PACIENTE_CPF` | string | `^(\d{11}\|\d{3}\.\d{3}\.\d{3}-\d{2})$` | Sim | CPF do paciente. | `pesquisar_paciente_pelo_cpf` → `cpf`; `cadastrar_paciente` → `cpf` | paciente |
-| `IA_PREPARO_STATUS` | enum | ENVIADO, SEM_PREPARO, FALHOU | Sim | Resultado do envio do preparo. | `[transbordo de concluído]` → `preparo_status` | retorno da função de preparo; com vários exames, o pior |
+| Nome | Tipo | Obrigatório | Valor (Regex \| Enum) | Descrição |
+| --- | --- | --- | --- | --- |
+| IA_PACIENTE_CPF | string | Sim | ver Valores longos | CPF do paciente. |
+| IA_PREPARO_STATUS | enum | Sim | ENVIADO, SEM_PREPARO, FALHOU | Resultado do envio do preparo. |
 ```
+
+Em `## Valores longos` e `## Funções e origem`:
+
+````markdown
+**IA_PACIENTE_CPF**
+
+```
+^(\d{11}|\d{3}\.\d{3}\.\d{3}-\d{2})$
+```
+
+| Nome | Funções | Origem |
+| --- | --- | --- |
+| IA_PACIENTE_CPF | `pesquisar_paciente_pelo_cpf` → `cpf`; `cadastrar_paciente` → `cpf` | paciente |
+| IA_PREPARO_STATUS | `[transbordo de concluído]` → `preparo_status` | retorno da função de preparo; com vários exames, o pior |
+````
 
 | Campo | Como preencher |
 | --- | --- |
 | Nome | Sem os `__` |
 | Tipo | `string`, `number` ou `enum` — a tela só aceita esses três. Valor finito é sempre `enum` |
-| Valor (Regex \| Enum) | `enum`: os valores separados por vírgula, na grafia exata. `string` com formato: o regex do formato que o endpoint aceita (`DDMMAAAA`, CPF). Sem restrição: `—` |
+| Valor (Regex \| Enum) | `enum`: os valores separados por vírgula, na grafia exata. `string` com formato: o regex do formato que o endpoint aceita (`DDMMAAAA`, CPF). Regex, ou enum com mais de 5 valores: `ver Valores longos`, e o valor no bloco. Sem restrição: `—` |
 | Obrigatório | `Sim` quando o endpoint, ou o transbordo, não funciona sem o valor |
 | Descrição | Uma frase: o que o campo é. Vai ao modelo em todo turno — nada de regra de conduta |
 

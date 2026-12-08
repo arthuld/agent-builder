@@ -163,12 +163,17 @@ def main(cli):
     if os.path.isfile(var_p):
         variaveis = ler(var_p)
         declaradas, cadastro, formato = variaveis_declaradas(variaveis)
+        longos = dict(re.findall(r"^\*\*`?_{0,2}([A-Z][A-Z0-9_]+?)_{0,2}`?\*\*\s*\n+```[^\n]*\n(.*?)\n```", variaveis, re.M | re.S))
         for nome, campos in cadastro.items():
             falta = [c for c in CAMPOS_TELA if c not in campos]
             if falta:
                 reg("FALHA", "variável %s sem os campos da tela %s" % (nome, falta))
                 continue
             tipo, valor = campos["Tipo"].strip("` "), campos["Valor (Regex | Enum)"].strip("` ")
+            if "Valores longos" in valor:
+                if nome not in longos:
+                    reg("FALHA", "variável %s aponta para Valores longos sem bloco **%s**" % (nome, nome))
+                valor = longos.get(nome, "")
             if tipo not in TIPOS:
                 reg("FALHA", "variável %s com Tipo \"%s\" (a tela aceita string, number e enum)" % (nome, tipo))
             elif tipo == "enum" and valor in ("", "—", "-"):
