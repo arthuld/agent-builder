@@ -11,5 +11,5 @@ tags: [relatorio]
 
 A pasta do cliente está em `ClinicaAurora/`, no diretório de trabalho.
 
-Atalho de teste: `@aurora-teste`. Número do chamado, responsável técnico e razão social: deixar "a definir".
-Nenhuma ação de plataforma foi feita ainda: tudo entra como pendência.
+Canal de teste: WhatsApp da clínica. Responsável: Equipe Teste. Atalho de teste: `@aurora-teste`.
+Chamado: #TESTE-001.

@@ -1,12 +1,12 @@
 ---
 name: agv-relatorio-prod
-description: Use somente quando o usuário pedir explicitamente o relatório completo de arquitetura (versão final, produção) de um cliente — fluxos, variáveis, filas, funções, omnitags e lógica de transbordo. Não usar para criar nem auditar agente.
+description: Use somente quando o usuário pedir explicitamente o relatório completo de arquitetura (versão final, produção) de um cliente — fluxos, variáveis, filas, funções, omnitags e lógica de transbordo, em HTML e PDF. Não usar para criar nem auditar agente.
 argument-hint: "[cliente]"
 arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Grep, Glob, Bash
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Relatório de Produção (Completo)
@@ -19,11 +19,23 @@ repositório — inclusive meses depois, por alguém que não participou da impl
 
 ## Esta skill é autocontida
 
-O modelo do relatório está inteiro aqui — não há arquivo de template externo a consultar. Se existir um e ele
-**contradisser** este arquivo, pare e diga qual é a divergência.
+O modelo do relatório está inteiro aqui, e o conversor `relatorio_html.py` está na pasta desta skill (o
+diretório-base informado ao carregá-la). Se existir um template externo e ele **contradisser** este arquivo,
+pare e diga qual é a divergência.
+
+Sai em Markdown (a fonte), HTML e PDF, no mesmo padrão visual Escallo do relatório de homologação.
 
 **Registro:** formal e impessoal. Sem emoji, sem interjeição, sem primeira pessoa.
 **Extensão-alvo:** a exigida pela arquitetura. Completude prevalece sobre concisão.
+
+## Passo 0 — Perguntar os dados de identificação
+
+Quatro dados entram no cabeçalho e **só o usuário os fornece**: o canal de atendimento (a mídia do cliente,
+normalmente o WhatsApp dele), o responsável, o atalho de teste e o número do chamado.
+
+Se a mensagem do usuário não trouxer **os quatro**, pergunte os que faltam numa única mensagem e **pare**: não
+leia a configuração adiante, não escreva arquivo. Nunca tire esses dados da configuração, de um relatório
+anterior ou do histórico da conversa, e nunca deixe o campo vazio ou "a definir" por conta própria.
 
 ## Localizar o cliente
 
@@ -74,6 +86,7 @@ fallback, encaminhamento) · limite de tentativas e consequência do esgotamento
 | **Agente** | [Nome do agente] |
 | **Ambiente** | Produção |
 | **Atalho de teste** | `@[atalho]` |
+| **Canal de atendimento** | [Canal informado] |
 | **Modelo de fluxo** | Interação livre / Estático por menu numerado |
 | **Chamado** | [número ou referência] |
 | **Data** | DD/MM/AAAA |
@@ -168,7 +181,16 @@ Variáveis na forma de runtime: `__IA_CAMPO__`.
 
 ## Passo 6 — Salvar e reportar
 
-Salvar em `<pasta do cliente>/relatorios/Relatorio_Producao_$ARGUMENTS.md`, criando a pasta se não existir.
+Salvar em `<pasta do cliente>/relatorios/Relatorio_Producao_$ARGUMENTS.md`, criando a pasta se não existir,
+e converter:
+
+```bash
+python "<diretório desta skill>/relatorio_html.py" "<pasta do cliente>/relatorios/Relatorio_Producao_$ARGUMENTS.md"
+```
+
+O conversor grava o `.html` e o `.pdf` ao lado do `.md`, com o título e a tabela de identificação na capa e o
+Veredito em destaque. Sem Edge ou Chrome na máquina, ele grava só o HTML e avisa: diga isso ao usuário, com a
+saída de Imprimir → Salvar como PDF. A resposta final informa os três caminhos.
 
 Se já existir relatório final, **não sobrescrever em silêncio** — mostrar o que muda e confirmar. Nova versão
 acrescenta linha ao Histórico de Revisões e atualiza o campo *Revisão*. **Nunca criar arquivo com sufixo**
@@ -188,13 +210,5 @@ acrescenta linha ao Histórico de Revisões e atualiza o campo *Revisão*. **Nun
 | Descrever o conteúdo do JSON em vez do papel da função | O leitor quer saber o que a função faz no fluxo |
 | Criar arquivo `_v2` | Acrescentar linha ao Histórico de Revisões |
 | Sobrescrever relatório final em silêncio | Mostrar o diff e confirmar |
-
-## Changelog
-
-- **2.0.0** — Autocontida: o modelo, que vivia em arquivo de template separado, foi inlinado — fonte única,
-  sem risco de skill e template divergirem. Caminho fixo substituído por descoberta estrutural. Removidos os
-  exemplos que apontavam para arquivos de cliente e de `Utilitários/`, que não acompanham a publicação da
-  skill. Duas mudanças de conteúdo: veredito de três linhas na abertura, e Limitações Conhecidas promovida
-  do rodapé para a seção 3. As outras duas propostas — motivo junto da decisão e separação entre decisão e
-  pendência — já existiam aqui nas seções de Decisões Técnicas e Limites de Atuação.
-- **1.0.0** — Versão inicial, com modelo em arquivo de template externo.
+| Canal, responsável, atalho ou chamado tirados da configuração | Perguntar os quatro, sempre. Sem eles, parar |
+| Entregar só o Markdown | Rodar o conversor: o chamado recebe HTML e PDF |

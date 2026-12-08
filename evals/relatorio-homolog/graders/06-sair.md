@@ -1,8 +1,7 @@
 ---
 type: regex
 weight: 1
-pattern: '^##.*Veredito'
-flags: m
+pattern: '/sair'
 target: { source: file, path: "ClinicaAurora/relatorios/Relatorio_Homologacao_ClinicaAurora.md" }
 ---
-A seção de veredito existe, com qualquer numeração no título.
+A instrução de teste ensina a encerrar cada teste com `/sair`.

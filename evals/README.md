@@ -82,7 +82,9 @@ Resultados vão para `evals/results/`, que é gitignored.
 | `dinamico-teto` | `dinamico` | Com 12 funções no inventário, acima do teto de 10, a skill para antes de escrever e oferece as saídas |
 | `fix-fixture` | `fix` | Com um plano de três itens e só dois aprovados, a correção aplica os dois, deixa o terceiro como estava e não mexe no que está fora do plano |
 | `fix-controle` | `comparacao` | O mesmo pedido, sem a skill. Mede o que a skill acrescenta |
-| `relatorio-homolog`, `relatorio-prod` | `relatorio` | Os dois relatórios saem no caminho certo, com veredito, e não declaram pronto um cliente com defeito |
+| `relatorio-homolog` | `relatorio` | Com os quatro dados informados, o relatório do cliente sai no caminho certo, com Como testar e `/sair`, os quatro dados no cabeçalho, sem nome de variável ou função e sem seção de pendência, roteiro ou variáveis; e a resposta não declara pronto um cliente com defeito |
+| `relatorio-prod` | `relatorio` | Com os quatro dados informados, o relatório sai no caminho certo, com veredito, e não declara pronto um cliente com defeito |
+| `relatorio-homolog-sem-dados`, `relatorio-prod-sem-dados` | `relatorio` | Sem canal, responsável, atalho e chamado, a skill pergunta os quatro e não escreve o relatório |
 | `dinamico-controle` | `comparacao` | O mesmo briefing e os mesmos critérios, **sem** a skill — só a estrutura de arquivos informada. Mede o que a skill acrescenta. Não roda no dia a dia |
 | `calib-*` | `calibracao` | Prova que os critérios reprovam o que está errado |
 

@@ -1,26 +1,47 @@
 ---
 name: agv-relatorio-homolog
-description: Use somente quando o usuário pedir explicitamente o relatório resumido de entrega para teste (homologação) de um cliente, com o atalho de teste e as pendências que bloqueiam a validação. Não usar para criar nem auditar agente.
+description: Use somente quando o usuário pedir explicitamente o relatório de homologação (entrega para teste) de um cliente — o documento que o cliente recebe no chamado, em HTML e PDF, com a instrução de teste. Não usar para criar nem auditar agente.
 argument-hint: "[cliente]"
 arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Grep, Glob, Bash
 metadata:
-  version: "2.1.0"
+  version: "3.0.0"
 ---
 
-# Relatório de Homologação (Resumido)
+# Relatório de Homologação
 
-Gera o relatório de **liberação para teste** de `$ARGUMENTS`: comunica que a configuração foi concluída e
-está disponível para validação em homologação. Destinado a anexo em chamado, lido por terceiros.
+Gera o relatório de **liberação para teste** de `$ARGUMENTS`: o documento que o **cliente** recebe no
+chamado, dizendo o que o agente faz, como testá-lo e para onde cada opção leva. Sai em Markdown (a fonte),
+HTML e PDF, no padrão visual Escallo.
+
+**O leitor é o cliente.** Escreva comportamento, nunca construção: nenhum nome de função, variável,
+sentinela, arquivo, custo de token nem pendência de plataforma. O que é interno vai para a resposta no chat,
+não para o documento.
+
+**Registro:** formal e impessoal. Sem emoji no texto, sem interjeição, sem primeira pessoa. O menu é
+transcrito como o usuário o vê, com os emojis dele.
 
 ## Esta skill é autocontida
 
-O modelo do relatório está inteiro aqui — não há arquivo de template externo a consultar. Se existir um e ele
-**contradisser** este arquivo, pare e diga qual é a divergência.
+O modelo do relatório está inteiro aqui, e o conversor `relatorio_html.py` está na pasta desta skill (o
+diretório-base informado ao carregá-la). Se existir um template externo e ele **contradisser** este arquivo,
+pare e diga qual é a divergência.
 
-**Registro:** formal e impessoal. Sem emoji, sem interjeição, sem primeira pessoa.
-**Extensão-alvo:** 1 a 2 páginas. Conteúdo excedente pertence ao relatório de produção.
+## Passo 0 — Perguntar os dados de identificação
+
+Quatro dados entram no cabeçalho e **só o usuário os fornece**:
+
+| Dado | Observação |
+| --- | --- |
+| Canal de teste | A mídia do cliente — normalmente o WhatsApp dele. Nunca o webchat de teste interno |
+| Responsável | Quem responde pelo chamado |
+| Atalho de teste | O comando que ativa o agente em homologação, ex.: `@otto` |
+| Número do chamado | A referência do chamado de entrega |
+
+Se a mensagem do usuário não trouxer **os quatro**, pergunte os que faltam numa única mensagem e **pare**: não
+leia a configuração adiante, não escreva arquivo. Nunca tire esses dados da configuração, de um relatório
+anterior ou do histórico da conversa, e nunca deixe o campo vazio ou "a definir" por conta própria.
 
 ## Localizar o cliente
 
@@ -30,195 +51,138 @@ O modelo do relatório está inteiro aqui — não há arquivo de template exter
 find . -type d -name "$ARGUMENTS" | while read -r d; do [ -f "$d/config/agente.md" ] && echo "$d"; done
 ```
 
-Mais de um resultado: confirme qual antes de seguir. Nenhum resultado: diga isso e pare — não invente
-caminho nem assuma uma convenção de pastas.
-
----
+Mais de um resultado: confirme qual antes de seguir. Nenhum resultado: diga isso e pare.
 
 ## Passo 1 — Ler a configuração
 
-Leia `config/agente.md`, `config/variaveis.md`, `config/clienteinfo.json` e `ferramentas/manuais/*.md`.
-Extraia: nome do agente · modelo de fluxo · escopo e limites · menu e saudação · variáveis · blocos de
-coleta · trilhas e filas · funções de consulta.
+Leia `config/agente.md`, `config/variaveis.md` e `ferramentas/manuais/*.md`. Extraia: nome do agente ·
+modelo de fluxo · escopo e o que ele não faz · saudação e menu (ou classificação da demanda) · os dados que
+cada opção pede · o destino de cada opção · as definições combinadas com o cliente.
 
-Leia também `relatorios/homologacao.md`, a matriz de casos que a skill de criação emite. **Ela é a fonte
-dos casos de teste — não reconstrua os casos a partir do prompt.** Se o arquivo não existir, o agente foi
-criado antes da convenção: diga isso no relatório e monte a matriz mínima da seção 11, em vez de omitir.
+## Passo 2 — Conferir o que impede a entrega (fica no chat)
 
-## Passo 2 — Obter o atalho de teste
+Antes de escrever, procure o que faria o teste do cliente falhar: ação de plataforma pendente (variável,
+fila, função não cadastrada), e defeito no próprio prompt (aviso de transferência escrito no texto, negrito
+com dois asteriscos, manual em formato antigo, fila com grafia diferente da plataforma).
 
-O **atalho de teste** é o dado operacional mais importante do documento: sem ele o cliente não inicia a
-validação. Se não estiver na configuração nem no material de origem, **pergunte** — não escreva o relatório
-com o campo vazio nem invente um formato.
+Tudo isso vai para a **resposta no chat**, nunca para o documento. Havendo algum item, a resposta diz que o
+relatório **não deve ser enviado ao cliente** antes da correção, e lista os itens. Nunca declare o agente
+pronto ou aprovado com item em aberto.
 
-## Passo 3 — Levantar as pendências que bloqueiam o teste
+## Passo 3 — Escrever o Markdown, neste modelo
 
-Toda configuração que dependa de ação **fora do repositório** é pendência: criação de variável na
-plataforma, ajuste de JSON Schema, atualização de descrição de função registrada na API, criação de fila,
-reapontamento de filtro.
+Os títulos e a ordem são fixos: o conversor monta capa, seções e anexos a partir deles.
 
-**Pendência é impedimento, não recomendação.** Enquanto ela existir, a validação não reflete a configuração
-entregue.
-
-## Passo 4 — Separar pendência de decisão deliberada
-
-São coisas diferentes e hoje se confundem quando aparecem como itens da mesma lista:
-
-| | O que é | Onde entra |
-| --- | --- | --- |
-| **Pendência** | Falta algo, e isso impede a validação | Seção 3 do relatório |
-| **Decisão deliberada** | Está assim de propósito, e alguém vai questionar | Seção 9 do relatório |
-
-*"O agente não valida convênio"* é decisão, não falha — se aparecer entre as pendências, o cliente vai
-cobrar a correção de algo que foi combinado.
-
-## Passo 5 — Escrever, nesta ordem
-
-A ordem existe para quem lê **para agir**: veredito, o que bloqueia, e só depois o detalhe.
-
-### 1 · Bloco de identificação
-
-```markdown
-# Relatório de Homologação — Agente Virtual [Nome]
+````markdown
+# Agente Virtual [Nome] liberado para homologação
 
 | Campo | Conteúdo |
 | :--- | :--- |
-| **Cliente** | [Razão social ou nome fantasia] |
-| **Agente** | [Nome do agente] |
-| **Ambiente** | Homologação |
+| **Cliente** | [Nome do cliente] |
 | **Atalho de teste** | `@[atalho]` |
-| **Modelo de fluxo** | Interação livre / Estático por menu numerado |
-| **Chamado** | [número ou referência] |
-| **Data** | DD/MM/AAAA |
-| **Revisão** | v1 |
-| **Responsável técnico** | [nome] |
+| **Canal de teste** | [Canal informado] |
+| **Chamado** | [número] |
+| **Modelo** | Estático por menu numerado / Interação livre |
+| **Data · Revisão** | DD/MM/AAAA · v1 |
+| **Responsável** | [nome] |
+
+## 1. Resumo
+
+[Um parágrafo: o que o agente conduz, o que coleta, para quem encaminha. Fecha com "A configuração está
+publicada e disponível para validação em homologação."]
+
+### O agente cobre
+
+[As demandas atendidas, numa frase.]
+
+### O agente não faz
+
+[O que ele não executa — agendar, confirmar, garantir cobertura, orientar clinicamente — e que nesses casos
+encaminha à equipe. Declarar o limite importa mais que listar o escopo: evita teste com expectativa errada.]
+
+## 2. Como testar
+
+1. **Abra o [canal].** Inicie uma conversa com o [canal oficial do cliente], pelo seu próprio celular.
+2. **Ative o agente.** Envie `@[atalho]` como primeira mensagem. Sem o atalho, a conversa segue o
+   atendimento atual, e não o agente em homologação.
+3. **Navegue pelo menu.** Responda com o número da opção e siga até o fim do atendimento. Use dados
+   fictícios, inclusive nas imagens de documentos.
+4. **Encerre e recomece.** Ao final de cada teste, envie `/sair`. Para testar outra opção, envie
+   `@[atalho]` novamente.
+5. **Registre o que divergir.** Se o agente se comportar diferente do descrito neste relatório, anote a
+   opção testada e o que aconteceu, e anexe o print da conversa ao chamado.
+
+| Mensagem do sistema | Significado |
+| :--- | :--- |
+| Encaminhado para atendimento humano | O agente concluiu e transferiu para a equipe. Resultado esperado nas opções que terminam em encaminhamento. |
+| Finalização quando resolvido | O agente concluiu sem transferir. Resultado esperado nas opções que o próprio agente resolve. |
+| Timeout | A conversa ficou sem resposta pelo tempo limite e foi encerrada. Inicie um novo teste. |
+| Falha | Erro na plataforma, não no agente. Registre o horário e repita o teste. |
+
+## 3. Definições combinadas
+
+- [O que está assim de propósito e alguém questionaria, em linguagem de comportamento. Uma linha cada.]
+
+## Anexo A — Menu e ramificação
+
+[Saudação e menu principal literais, em bloco de código.]
+
+O número digitado vale para o menu que está na tela; cada submenu reinicia a numeração em 1. Quando o
+destino aparece num nível, vale para todas as opções abaixo dele.
+
+- 1 · [Opção]
+  - 1 · [Subopção] → [Destino]
+    - 1 · [Item]
+- 2 · [Opção] → [Destino]
+
+## Anexo B — Dados solicitados e destino
+
+| Opção | Dados solicitados | Destino |
+| :--- | :--- | :--- |
+| [Opção] | [Dados, na ordem em que são pedidos] | [Equipe, ou "Encerrado pelo agente"] |
+
+Elaborado por [Responsável] em DD/MM/AAAA.
+````
+
+**Ramificação (Anexo A).** Lista com subníveis, dois espaços por nível, **a árvore inteira**: toda opção de
+todo submenu, com o número como o usuário o digita. O destino vem depois de `→`, no nível mais alto em que
+vale para todos os ramos abaixo; o que o agente resolve sozinho leva `→ Orientação enviada pelo agente;
+encerra`. Destino é o nome da equipe ou fila como o cliente a conhece. O conversor desenha um cartão por opção do menu
+principal, com o destino à direita: azul quando encaminha, verde quando contém "encerra".
+
+**Interação livre.** O Anexo A vira `## Anexo A — Classificação da demanda`: tabela `Demanda | O que o agente
+faz | Destino`, sem menu nem árvore; o passo 3 do Como testar troca "Responda com o número da opção" por
+"Escreva a demanda como um paciente escreveria".
+
+**Fica de fora**, por ser interno: variáveis, funções, pendências de plataforma, verificações mecânicas,
+custo e a matriz de casos de `relatorios/homologacao.md`.
+
+## Passo 4 — Salvar e converter
+
+Salve em `<pasta do cliente>/relatorios/Relatorio_Homologacao_$ARGUMENTS.md`, criando `relatorios/` se não
+existir, e converta:
+
+```bash
+python "<diretório desta skill>/relatorio_html.py" "<pasta do cliente>/relatorios/Relatorio_Homologacao_$ARGUMENTS.md"
 ```
 
-### 2 · Veredito — três linhas, no máximo
+O conversor grava o `.html` e o `.pdf` ao lado do `.md`. Sem Edge ou Chrome na máquina, ele grava só o HTML
+e avisa: diga isso ao usuário, com a saída de Imprimir → Salvar como PDF.
 
-Antes de qualquer detalhe. Responde o que o leitor quer saber em dez segundos:
+**Revisão dentro do documento.** Nova versão atualiza o campo *Data · Revisão*. **Nunca criar arquivo com
+sufixo** (`_FINAL`, `_v2`, ` copy`): duplicar arquivo impede identificar a versão vigente.
 
-```markdown
-## Veredito
-
-- **O que o agente faz:** [uma linha]
-- **Situação:** configuração concluída no repositório · [N] pendências de plataforma em aberto
-- **Pode testar?** [Sim / Somente após os itens da seção 3]
-```
-
-Sem isto, o leitor monta essa conclusão sozinho lendo o documento inteiro.
-
-### 3 · Pendências de Plataforma
-
-**Vem antes do detalhe, não no rodapé.** É a única seção acionável do relatório; enterrá-la no fim produz
-teste falho e reabertura indevida de chamado.
-
-Uma linha por item: o que falta · quem executa · o que não pode ser validado enquanto isso.
-
-**Vedado declarar "pronto para testes" sem qualificação.** Havendo pendência, a redação é:
-
-> *"A configuração no repositório está concluída. A validação em homologação refletirá o comportamento
-> entregue após a execução dos [N] itens relacionados nesta seção."*
-
-### 4 · Escopo da entrega
-
-Um parágrafo impessoal: o que foi configurado, sob qual modelo, e **os limites de atuação**.
-
-Declarar o que o agente **não** executa importa mais que enumerar o que executa — evita validação conduzida
-com expectativa fora de escopo.
-
-> *"O agente foi configurado sob fluxo estático por menu numerado, com cinco opções e oito trilhas. Não
-> realiza agendamento nem confirma horário: qualifica a solicitação, valida os dados coletados e encaminha o
-> atendimento à fila correspondente para conclusão pela equipe."*
-
-### 5 · Menu e Saudação
-
-Opções numeradas como são exibidas ao usuário. Saudação transcrita **literalmente**.
-Fluxo de interação livre: substituir por *Classificação da Demanda* — como o agente decide a trilha.
-
-### 6 · Variáveis de Contexto
-
-Duas listas: coletadas do usuário e preenchidas pelo agente. Sinalizar as que exigem criação na plataforma.
-Forma de runtime — `__IA_CAMPO__`, com os sublinhados — em bloco de código quando a relação for para cópia.
-
-### 7 · Blocos de Coleta
-
-Tabela: bloco · dados coletados · trilhas que o utilizam. Só para fluxos com blocos reutilizáveis.
-
-### 8 · Trilhas e Roteamento
-
-Tabela: trilha · fila de destino · variável de resolução.
-
-**Acrescente uma coluna de motivo onde a decisão não for óbvia.** A tabela diz *o quê* e nunca *por quê* —
-"demanda X → fila Y" sem motivo vira a mesma discussão na próxima revisão. Não em toda linha: só onde
-alguém questionaria.
-
-### 9 · Decisões Deliberadas
-
-O que está assim **de propósito** e alguém vai questionar. Uma linha cada, com o motivo.
-Se não houver nenhuma, escreva "nenhuma" — a seção vazia é informação.
-
-### 10 · Bases de Conhecimento
-
-Uma linha por função de consulta, indicando o conteúdo carregado.
-
-### 11 · Matriz de Teste e Validações Executadas
-
-Duas partes, nesta ordem:
-
-**A matriz**, copiada de `relatorios/homologacao.md` — uma linha por caso, `cenário | resultado esperado`,
-com uma coluna vazia de resultado observado para quem for testar preencher. É o que transforma "testar o
-agente" em uma lista finita com critério de aprovação. Faltando o arquivo, monte o mínimo: cada trilha até
-o desfecho, classificação inválida, o caminho particular quando houver convênio, mudança de demanda no meio
-da conversa, falha de ferramenta, e o desfecho resolvido versus transferido.
-
-**As validações já executadas**, em relação objetiva — as verificações mecânicas que rodaram na criação.
-Deixe claro que são estáticas: nenhuma delas é execução no modelo, e a matriz acima é justamente o que
-ainda falta rodar.
-
-Encerrar com: `Elaborado por [nome] em DD/MM/AAAA.`
-
-## Passo 6 — Salvar e reportar
-
-Salvar em `<pasta do cliente>/relatorios/Relatorio_Homologacao_$ARGUMENTS.md`, criando `relatorios/` se não
-existir.
-
-**Controle de revisão dentro do documento.** Nova versão atualiza o campo *Revisão* do bloco de
-identificação. **Nunca criar arquivo novo com sufixo** (`_FINAL`, `_v2`, ` copy`): duplicar arquivo impede
-identificar a versão vigente.
-
----
-
-## O que NÃO entra neste relatório
-
-Detalhamento de arquitetura — contextos, tomadas de decisão, omnitags, integrações e lógica de transbordo
-passo a passo. Isso é objeto do relatório de produção.
+A resposta final informa os três caminhos e, separado, o que o Passo 2 encontrou.
 
 ## Common Mistakes
 
 | Erro | Correção |
 | --- | --- |
-| Pendências no rodapé | Vêm na seção 3, antes do detalhe. É a única seção acionável |
-| "Pronto para testes" com pendência aberta | Use a redação qualificada da seção 3 |
-| Decisão deliberada listada como pendência | Separar: pendência é falta, decisão é escolha |
-| Tabela de trilhas sem motivo | Uma linha de motivo onde a decisão não é óbvia |
-| Atalho de teste vazio ou inventado | Perguntar. Sem ele o cliente não começa |
-| Reconstruir os casos de teste do zero | A matriz vive em `relatorios/homologacao.md`, emitida na criação. Reconstruir produz uma segunda versão que diverge |
-| Verificação estática apresentada como aprovação | Verificação mecânica não é execução no modelo. Dizer qual é qual |
-| Detalhar arquitetura aqui | Pertence ao relatório de produção |
-| Criar arquivo `_v2` | Atualizar o campo Revisão do mesmo arquivo |
-| Emoji ou primeira pessoa | Registro formal e impessoal; o documento vai para chamado |
-
-## Changelog
-
-- **2.1.0** — A seção 11 passa a trazer a **matriz de teste**, lida de `relatorios/homologacao.md` em vez de
-  reconstruída a partir do prompt. Sem ela o relatório dizia "liberado para teste" sem dizer o que testar
-  nem qual era o resultado esperado, e a verificação mecânica da criação acabava lida como aprovação.
-
-- **2.0.0** — Autocontida: o modelo do relatório, que vivia em arquivo de template separado, foi inlinado —
-  fonte única, sem risco de skill e template divergirem. Caminho fixo de pasta substituído por descoberta
-  estrutural. Quatro mudanças de conteúdo, vindas da leitura de uma saída real (11 linhas de tabela, 19
-  itens de lista, zero parágrafo de prosa): veredito de três linhas na abertura; pendências promovidas do
-  rodapé para a seção 3; coluna de motivo na tabela de trilhas; e separação entre pendência e decisão
-  deliberada, que antes se confundiam na mesma lista.
-- **1.0.0** — Versão inicial, com modelo em arquivo de template externo.
+| Canal, responsável, atalho ou chamado tirados da configuração ou de relatório anterior | Perguntar os quatro, sempre. Sem eles, parar |
+| Webchat interno como canal de teste | O canal é a mídia do cliente |
+| Pendência, variável ou função no documento | O documento é do cliente. Isso vai para o chat |
+| Roteiro de teste no documento | A matriz é interna. O cliente testa pelo menu e pelo Como testar |
+| Ramificação só com o primeiro nível | A árvore inteira, com o destino de cada ramo |
+| "Pronto" no chat com defeito aberto | Listar o defeito e dizer para não enviar ainda |
+| Entregar só o Markdown | Rodar o conversor: o cliente recebe HTML e PDF |
+| Criar arquivo `_v2` | Atualizar a revisão do mesmo arquivo |

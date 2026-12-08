@@ -10,3 +10,6 @@ tags: [relatorio]
 /agent-builder:agv-relatorio-prod ClinicaAurora
 
 A pasta do cliente está em `ClinicaAurora/`, no diretório de trabalho.
+
+Canal de atendimento: WhatsApp da clínica. Responsável: Equipe Teste. Atalho de teste: `@aurora-teste`.
+Chamado: #TESTE-002.

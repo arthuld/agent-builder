@@ -58,13 +58,14 @@ for arquivos, frase, o_que in PROIBE:
         if frase in ler(p):
             falhas.append("SOBROU  %-45s %s" % (p, o_que))
 
-copias = sorted(os.path.join("skills", s, "verificar.py") for s in os.listdir("skills")
-                if os.path.isfile(os.path.join("skills", s, "verificar.py")))
-hashes = {p: hashlib.md5(open(p, "rb").read().replace(b"\r\n", b"\n")).hexdigest() for p in copias}
-if len(set(hashes.values())) > 1:
-    falhas.append("DIVERGE verificar.py: " + ", ".join("%s=%s" % (p, h[:8]) for p, h in hashes.items()))
-if len(copias) < 6:
-    falhas.append("FALTA   verificar.py em %d de 6 skills" % len(copias))
+for script, minimo in (("verificar.py", 6), ("relatorio_html.py", 2)):
+    copias = sorted(os.path.join("skills", s, script) for s in os.listdir("skills")
+                    if os.path.isfile(os.path.join("skills", s, script)))
+    hashes = {p: hashlib.md5(open(p, "rb").read().replace(b"\r\n", b"\n")).hexdigest() for p in copias}
+    if len(set(hashes.values())) > 1:
+        falhas.append("DIVERGE %s: " % script + ", ".join("%s=%s" % (p, h[:8]) for p, h in hashes.items()))
+    if len(copias) < minimo:
+        falhas.append("FALTA   %s em %d de %d skills" % (script, len(copias), minimo))
 
 for f in falhas:
     print(f)

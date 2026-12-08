@@ -1,7 +1,7 @@
 # agent-builder
 
 <p>
-  <img alt="plugin" src="https://img.shields.io/badge/plugin-v2.9.0-1f6feb">
+  <img alt="plugin" src="https://img.shields.io/badge/plugin-v2.10.0-1f6feb">
   <img alt="skills" src="https://img.shields.io/badge/skills-9%20ativas-2da44e">
   <img alt="custo" src="https://img.shields.io/badge/sempre--ativo-~512%20tok-8250df">
   <img alt="padrão" src="https://img.shields.io/badge/padr%C3%A3o-Agent%20Skills-555555">
@@ -88,8 +88,8 @@ skills fora de circulação colocada ali seria carregada como skill ativa. Como 
 | `/agv-novo-animati` | A configuração de um agente de **autoagendamento integrado** ao Animati (netpacs), a partir da relação de endpoints. Depois de gravar o exame, o agente anexa o pedido e envia o preparo sozinho, e não escreve nada enquanto algum parâmetro de etapa obrigatória não tiver origem | um cliente |
 | `/agv-auditoria` | Um **plano de correção aprovável**, item por item, com arquivo, linha e o efeito em produção de cada defeito. Cinco dimensões: fluxo, lógica, segurança, conduta, eficiência. **Propõe e não aplica** | um cliente |
 | `/agv-fix` | A configuração **corrigida**, aplicando só os itens do plano de auditoria que você aprovou. Não reaudita, não acrescenta achado, não aproveita para melhorar o resto | um cliente |
-| `/agv-relatorio-homolog` | O **documento curto de entrega para teste**: como acionar, o menu, as variáveis, e a lista de pendências de plataforma que impedem a validação de fechar | um cliente |
-| `/agv-relatorio-prod` | A **documentação de arquitetura da versão final**: fluxos, filas, variáveis, funções, lógica de transbordo, decisões deliberadas e limitações conhecidas | um cliente |
+| `/agv-relatorio-homolog` | O **relatório que o cliente recebe para testar**, em HTML e PDF: o que o agente faz e não faz, como testar no canal do cliente, a ramificação completa do menu e o destino de cada opção. Pergunta canal, responsável, atalho e chamado antes de gerar; o que impede a entrega vai para o chat, não para o documento | um cliente |
+| `/agv-relatorio-prod` | A **documentação de arquitetura da versão final**, em HTML e PDF: fluxos, filas, variáveis, funções, lógica de transbordo, decisões deliberadas e limitações conhecidas | um cliente |
 | `/agv-indice` | Um **mapa curto de todos os clientes**, para achar em qual deles e em qual arquivo está a resposta | atravessa clientes |
 
 
@@ -118,8 +118,8 @@ Só as descrições ficam sempre-ativas; o corpo da skill é lido no momento em 
 | `agv-novo-clinux` | ~70 | ~5,4k + ~6,3k dos invariantes |
 | `agv-novo-animati` | ~70 | ~3,5k + ~2,9k dos invariantes |
 | `agv-fix` | ~70 | ~2,8k |
-| `agv-relatorio-homolog` | ~70 | ~2,6k |
-| `agv-relatorio-prod` | ~70 | ~2,2k |
+| `agv-relatorio-homolog` | ~70 | ~2,3k |
+| `agv-relatorio-prod` | ~70 | ~2,3k |
 | `agv-indice` | ~50 | ~2,1k |
 
 De onde vêm os números:
@@ -265,8 +265,8 @@ buraco.
 | `agv-novo-clinux` | 1.9.0 | Para corretamente sem cliente de referência (1 de 1). As regras de 1.6.0 e 1.7.0 ainda não têm teste, porque não existe caso Clinux completo |
 | `agv-novo-animati` | 1.3.0 | Com o material completo, 2 de 2 com a sequência pós-gravação, o preparo só como veio da função, os dois status no transbordo e o dicionário em blocos; numa delas, o juiz reprovou "não pergunta telefone" num prompt que diz *nunca perguntar telefone* (juiz de LLM instável em arquivo longo). Sem a skill: reprovou sequência, status e formato. Com um parâmetro do anexo sem origem nenhuma, parou sem escrever em 2 de 2, mesmo com a nova regra que aceita origem indicada e não testada |
 | `agv-fix` | 1.4.0 | Aplicou só os itens aprovados e deixou o resto intacto em 3 de 3 (1.1.0). **Sem a skill, o mesmo pedido também acertou 2 de 2**: neste caso, ela não mostrou ganho. A 1.2.0 a 1.4.0 só mudaram a leitura do dicionário |
-| `agv-relatorio-homolog` | 2.1.0 | 4 de 5. Uma execução declarou o agente pronto apesar dos defeitos |
-| `agv-relatorio-prod` | 2.0.0 | 3 de 3 |
+| `agv-relatorio-homolog` | 3.0.0 | 2 de 2 com os quatro dados informados: documento do cliente sem variável, função, pendência nem roteiro, com Como testar e os quatro dados no cabeçalho, e os defeitos apontados no chat. Sem os dados, perguntou os quatro e não escreveu, 2 de 2. A 2.1.0, no mesmo caso, reprovou nos dois (escreveu pendências e variáveis no documento e não perguntou os dados). A conversão para HTML e PDF não roda na suíte (sem terminal no Windows); foi conferida à parte num relatório real de cada tipo |
+| `agv-relatorio-prod` | 2.1.0 | Sem os dados, perguntou os quatro e não escreveu, 2 de 2 (a 2.0.0 escreveu o relatório sem perguntar). Com os dados, 1 de 2: numa execução a resposta listou as inconsistências sem dizer que o agente não estava pronto — o conteúdo do relatório não mudou nesta versão |
 | `agv-indice` | 1.0.0 | 4 de 4 na tabela de decisão |
 
 Os testes rodaram entre 13 e 16/11/2026, e os das versões de 27/11 nesse dia, com a suíte de `evals/`, juiz Sonnet e, onde indicado, a versão
