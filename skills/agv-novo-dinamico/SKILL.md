@@ -271,7 +271,7 @@ define em **um** lugar — junto da instrução de execução do transbordo — 
 
 > Antes de executar o transbordo, preencher `__IA_OBSERVACOES__` em até [teto] caracteres: a demanda, o que
 > ficou pendente ou foi recusado, e o que o atendente precisa saber para continuar. Só o que o usuário disse
-> ou o que uma função retornou.
+> ou enviou, ou o que uma função retornou.
 
 Nenhum outro ponto do prompt cita o token: os sinais de borda — fora do escopo, falha de triagem, item não
 oferecido, tentativas esgotadas — entram nela **por esta regra**, não por uma menção em cada trilha.
@@ -396,6 +396,27 @@ assunto depois de a trilha ter começado. Escreva no prompt gerado o que sobrevi
 
 *Motivo:* sem isso a nova demanda herda a fila e a qualificação da antiga, e o transbordo entrega um caso
 coerente com a conversa errada. É pior do que faltar dado: o atendente não tem como perceber.
+
+**R10e — Imagem e arquivo preenchem dado; nunca autorizam opinar.** O usuário envia foto ou arquivo a
+qualquer momento — pedido, guia, carteirinha, documento. O modelo já lê imagem: não existe função para isso,
+mas existe o bloco `### 🖼️ Imagens e Arquivos` nas Diretrizes, nesta formulação:
+
+> O usuário pode enviar foto ou arquivo a qualquer momento: [os documentos do domínio — pedido médico,
+> guia, carteirinha de convênio, documento]. Ler a imagem e preencher com ela os dados do atendimento que
+> ela mostrar — [os campos que ela pode trazer] — e não perguntar de novo o que já foi lido.
+> - Dado lido de imagem entra na leitura dos dados para o usuário confirmar.
+> - Dado ilegível, cortado ou ambíguo: perguntar, nunca completar por suposição.
+> - Imagem com nome de outra pessoa: perguntar se o atendimento é para ela antes de usar os dados.
+> - Ler a imagem economiza a pergunta, nunca a função: item lido ainda passa pela função que o valida.
+> - Da imagem se extrai só dado cadastral e o item do atendimento. Diagnóstico, CID, hipótese ou anotação
+>   clínica escrita nela não se comenta nem se registra.
+
+Havendo documento que a trilha pede (pedido médico, guia), o bloco diz também com que valor ele conta como
+recebido. A variável de observações aceita o que o usuário **enviou**, não só o que disse (R5).
+*Motivo:* sem o bloco, o agente repergunta o que está na foto, e o usuário que mandou o pedido logo na
+abertura responde de novo cada campo. Confirmar o lido porque leitura de imagem troca dígito; perguntar de
+quem é porque o pedido pode ser de um familiar; e a última linha porque dar visão ao agente, sem ela, abre
+caminho para comentar o que está escrito no pedido.
 
 ## Funções
 
@@ -664,6 +685,7 @@ Este documento consolida as diretrizes de personalidade, regras operacionais, de
 ### 🅰️ Trilha A — [Ação]
 ### 🅱️ Trilha B — [Informação]
 ### 🅲 Trilha C — Repasse Simples
+### 🖼️ Imagens e Arquivos
 ### ✅ Confirmação dos Dados
 ### 🧯 Bordas
 ### 🔢 Regra de Tentativas e Transbordo
@@ -703,6 +725,8 @@ Este documento consolida as diretrizes de personalidade, regras operacionais, de
 - **Trilha B** — quais funções respondem o quê, a pergunta de fechamento ("posso ajudar em mais alguma
   coisa?") e o encerramento com resolução positiva. **Ainda executa o transbordo** (R9).
 - **Trilha C** — coleta mínima, fila e transbordo. Uma linha explícita proibindo a coleta completa aqui.
+- **Imagens e Arquivos** — a formulação de R10e: o que a imagem preenche, a confirmação do lido e o que
+  nunca se comenta.
 - **Confirmação dos Dados** — o que o agente lê de volta antes de executar o transbordo, e o que faz se o
   usuário corrigir algum item. É aqui que mora a definição de `__IA_OBSERVACOES__` (R5); sem este bloco,
   ela vai junto da regra de execução, em Regra de Tentativas e Transbordo. Presente quando `fluxo.confirma_antes_executar = Sim` (default). Termina
@@ -983,6 +1007,7 @@ consumidor de cada dado.
 26. Regras de Segurança tem Proteção contra Manipulação e Transparência na formulação de R22a, e o
     Formato da Resposta diz como responder a pedido de formato técnico
 27. Em domínio regulado, Sem Aconselhamento tem os quatro itens de R22, com a frase literal de recusa
+28. Existe o bloco Imagens e Arquivos, com a confirmação do lido e a proibição de comentar o que é clínico (R10e)
 ```
 
 Meça o **bloco sempre-ativo** — as 4 seções do prompt mais **§1 + §2 + schema de cada função**. É o que a

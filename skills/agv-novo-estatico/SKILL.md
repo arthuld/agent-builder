@@ -267,7 +267,7 @@ define em **um** lugar — junto da instrução de execução do transbordo — 
 
 > Antes de executar o transbordo, preencher `__IA_OBSERVACOES__` em até [teto] caracteres: a demanda, o que
 > ficou pendente ou foi recusado, e o que o atendente precisa saber para continuar. Só o que o usuário disse
-> ou o que uma função retornou.
+> ou enviou, ou o que uma função retornou.
 
 Nenhum outro ponto do prompt cita o token: os sinais de borda — fora do escopo, falha de triagem, item não
 oferecido, tentativas esgotadas — entram nela **por esta regra**, não por uma menção em cada trilha.
@@ -394,6 +394,27 @@ coisa depois de a trilha ter começado. Escreva no prompt gerado o que sobrevive
 
 *Motivo:* sem isso a nova trilha herda a fila e a qualificação da antiga, e o transbordo entrega um caso
 coerente com a conversa errada. É pior do que faltar dado: o atendente não tem como perceber.
+
+**R14f — Imagem e arquivo preenchem dado; nunca autorizam opinar.** O usuário envia foto ou arquivo a
+qualquer momento — pedido, guia, carteirinha, documento. O modelo já lê imagem: não existe função para isso,
+mas existe o bloco `### 🖼️ Imagens e Arquivos` nas Diretrizes, nesta formulação:
+
+> O usuário pode enviar foto ou arquivo a qualquer momento: [os documentos do domínio — pedido médico,
+> guia, carteirinha de convênio, documento]. Ler a imagem e preencher com ela os dados do atendimento que
+> ela mostrar — [os campos que ela pode trazer] — e não perguntar de novo o que já foi lido.
+> - Dado lido de imagem entra na leitura dos dados para o usuário confirmar.
+> - Dado ilegível, cortado ou ambíguo: perguntar, nunca completar por suposição.
+> - Imagem com nome de outra pessoa: perguntar se o atendimento é para ela antes de usar os dados.
+> - Ler a imagem economiza a pergunta, nunca a função: item lido ainda passa pela função que o valida.
+> - Da imagem se extrai só dado cadastral e o item do atendimento. Diagnóstico, CID, hipótese ou anotação
+>   clínica escrita nela não se comenta nem se registra.
+
+Havendo documento que a trilha pede (pedido médico, guia), o bloco diz também com que valor ele conta como
+recebido. A variável de observações aceita o que o usuário **enviou**, não só o que disse (R5).
+*Motivo:* sem o bloco, o agente repergunta o que está na foto, e o usuário que mandou o pedido logo na
+abertura responde de novo cada campo. Confirmar o lido porque leitura de imagem troca dígito; perguntar de
+quem é porque o pedido pode ser de um familiar; e a última linha porque dar visão ao agente, sem ela, abre
+caminho para comentar o que está escrito no pedido.
 
 **R15 — Executar é uma ação; anunciar não realiza.** Toda trilha termina com a **execução** da função de
 transbordo. **Proibido escrever "vou te transferir" / "estou te encaminhando" sem executar a função na mesma
@@ -709,6 +730,7 @@ Este documento consolida as diretrizes de personalidade, regras operacionais, de
 ### ✅ Encerramento Obrigatório da Trilha (ação, não mensagem)
 ### 🔁 Regra de Navegação e Tentativas
 ### ❓ Perguntas Fora do Menu
+### 🖼️ Imagens e Arquivos
 ### 🧯 Bordas
 
 ---
@@ -996,6 +1018,7 @@ consumidor de cada dado.
 28. Regras de Segurança tem Proteção contra Manipulação e Transparência na formulação de R31a, e o
     Formato da Resposta diz como responder a pedido de formato técnico
 29. Em domínio regulado, Sem Aconselhamento tem os quatro itens de R31, com a frase literal de recusa
+30. Existe o bloco Imagens e Arquivos, com a confirmação do lido e a proibição de comentar o que é clínico (R14f)
 ```
 
 Meça o **bloco sempre-ativo** — as 4 seções do prompt mais **§1 + §2 + schema de cada função**. Meça o
