@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "1.3.0"
+  version: "1.6.0"
 ---
 
 # Criar Agente de Autoagendamento — Animati
@@ -77,7 +77,6 @@ FICHA DE PARÂMETROS — <cliente>
   transbordo.concluido ...........
   transbordo.falha ...............
   default.tentativas_tecnicas .... 1 nova tentativa, 3ª falha transborda
-  default.teto_lista ............. 5
 ```
 
 Havendo `[PERGUNTAR]`, a próxima ação é perguntar — todas as perguntas num bloco só (no Claude Code, a
@@ -98,6 +97,11 @@ Regras:
 - **Telefone do cadastro:** o parâmetro de telefone do cadastro, qualquer que seja o nome dele na URL, recebe o
   valor de `__CONTATO__`. Essa é a origem; o telefone nunca é perguntado. Registre isso no mapa e no relatório
   como ação de plataforma (o parâmetro é preenchido com o número do contato).
+- **`apiConfigKey` é global e fica só no endpoint.** `__API_CONFIG_KEY__` e `__ACDP_NETP_CONFIG_KEY__` têm o mesmo
+  valor: padronize um nome em todas as URLs. Nunca é parâmetro do agente. A troca vai para as renomeações e para o
+  relatório como ação de plataforma (invariante 2).
+- **Arquivo do pedido:** origem `__MENSAGEM_CLIENTE__`, direto na URL do anexo. Nunca é parâmetro do agente
+  (invariante 10).
 - **Nome parecido não é origem.** Se a função de anexo pede `ATENDIMENTO_ACCESSION_NO` e a gravação devolve só
   `ATENDIMENTO_ID`, o accession **não tem origem** (invariante 1). O mesmo vale para `PLANO_ID` × `CONVENIO_ID`.
 - **Lacuna em etapa obrigatória bloqueia a escrita inteira.** Etapas obrigatórias: identificação, gravação,
@@ -119,7 +123,8 @@ Salve a tabela em `origem/mapa-de-parametros.md` e reexiba-a no relatório.
 
 Três camadas (invariante 1). Globais e variáveis devolvidas por endpoint mantêm o nome — a devolvida é a chave
 da resposta em maiúsculas. Variável coletada pelo agente vira `IA_ENTIDADE_CAMPO`: `PACIENTE_INFORMA_CPF` →
-`IA_PACIENTE_CPF`, `EXAME_DIGITADO` → `IA_EXAME_DIGITADO`, `ARQUIVO_PEDIDO` → `IA_PEDIDO_ARQUIVO`. Toda
+`IA_PACIENTE_CPF`, `EXAME_DIGITADO` → `IA_EXAME_DIGITADO`. O arquivo do pedido não é coletado:
+`ARQUIVO_PEDIDO` → `__MENSAGEM_CLIENTE__` (invariante 10). Toda
 renomeação vai para a seção `Renomeações` do `variaveis.md` e para o relatório como ação de plataforma, porque
 a URL cadastrada muda junto.
 
@@ -135,7 +140,7 @@ funções é o da relação. O que se mede é o sempre-ativo; acima de 10 mil to
 | Pergunta | Efeito no prompt |
 | --- | --- |
 | Exames que a clínica **não** realiza | Lista nominal: a única autorização para negar (invariante 3) |
-| Pedido médico obrigatório | Trava da gravação de exame. Sem pedido: não grava, transbordo de falha (invariante 10) |
+| Pedido médico obrigatório | Trava da gravação de exame: a foto ou o PDF é a confirmação do resumo. Sem pedido: não grava, transbordo de falha (invariante 10) |
 | Peso | Obrigatório na gravação? Perguntado sempre, ou só quando a unidade exige? Paciente antigo sem peso no retorno é perguntado |
 | Particular | Plano **e** convênio do particular vêm de globais — a busca de horários falha sem o convênio; preço mostrado antes do resumo? |
 | Turno | Janela de horário fixa na URL, ou pelo turno que o paciente escolher (`IA_TURNO_HORA_INICIAL`, `IA_TURNO_HORA_FINAL`)? |
@@ -192,7 +197,7 @@ funções é o da relação. O que se mede é o sempre-ativo; acima de 10 mil to
 ### 🛡️ Limites de Atuação
 ```
 
-**Regras Críticas** — de 3 a 5, a primeira coisa das Diretrizes. Estas três entram **literalmente**:
+**Regras Críticas** — de 3 a 5, a primeira coisa das Diretrizes. Estas quatro entram **literalmente**:
 
 > Nenhuma função é chamada com parâmetro que não veio do paciente, de um retorno anterior ou da plataforma.
 > Faltando um, perguntar.
@@ -207,13 +212,24 @@ Havendo busca do agendamento antes do anexo (invariante 9), a segunda frase nome
 > O preparo enviado ao paciente é exatamente o que a função de preparo devolveu. Nunca escrever, resumir ou
 > completar preparo.
 
+> A gravação só acontece no turno em que chega a foto ou o PDF do pedido médico em resposta ao resumo, e nesse
+> turno a resposta é a chamada da gravação, sem descrever o pedido nem perguntar se está correto. Aceite em texto
+> não grava, nem depois de a foto ter chegado.
+
 **Etapas do Agendamento de Exame** — tabela `Etapa | Função | Pré-requisitos | Pergunta ao paciente`, na
 ordem: identificação (CPF → cadastro se 0) → unidade → modalidade (convênio ou particular) → plano → exame →
-pedido médico → preço (só particular) → turno → horários → peso (se exigido) → resumo. Cada linha de coleta
-traz a cláusula *"se já informado, preencher sem perguntar"*.
+preço (só particular) → turno → horários → peso (se exigido) → resumo e pedido médico. Acima da tabela, literal:
+*"As etapas seguem a ordem da tabela, e nenhuma é pulada. Dado já informado na conversa dispensa só a pergunta:
+a função da etapa é chamada mesmo assim."* A linha do exame diz que o identificador do exame é sempre o do item
+devolvido pela busca, nunca o texto do paciente. A linha do turno diz que o turno nunca é presumido: sem a resposta
+do paciente, a busca de horários não é feita.
 
-**Resumo, Gravação e Sequência Pós-Gravação** — o resumo (exame, unidade, data, hora, plano) pede **uma**
-confirmação; com o aceite, grava no mesmo turno. Depois, a tabela de decisão:
+**Resumo, Gravação e Sequência Pós-Gravação** — o resumo (exame, unidade, data, hora, plano) termina com
+*"Para confirmar, envie a foto ou o PDF do pedido médico deste exame."* A resposta a ele segue uma tabela
+`Resposta ao resumo | Faça` (invariante 10): foto ou PDF legível do exame do resumo, em qualquer grafia → chamar a
+gravação neste turno, sem descrever o pedido nem pedir confirmação; aceite em texto → pedir o arquivo, não gravar;
+imagem que não é pedido, ou ilegível → pedir de novo; pedido de outro exame → perguntar qual agendar; mudança de
+dado → novo resumo; sem pedido → Bordas. Depois da gravação, a tabela de decisão:
 
 ```markdown
 | Retorno | Faça | Status |
@@ -221,7 +237,8 @@ confirmação; com o aceite, grava no mesmo turno. Depois, a tabela de decisão:
 | Gravação 1 | [buscar agendamento →] anexar → preparo → confirmação única | — |
 | Gravação -1 | informar; outro horário ou transbordo de falha | — |
 | Gravação sem resposta | não refazer; transbordo de falha pedindo conferência | — |
-| Busca do agendamento 1 | seguir para o anexo | — |
+| Busca do agendamento 1, com a data e o exame gravados | seguir para o anexo | — |
+| Busca do agendamento 1 com outra data ou outro exame | não anexar; seguir para o preparo | anexo FALHOU |
 | Busca falhou 2×, ou sem o identificador que ela pede | não anexar; seguir para o preparo | anexo FALHOU |
 | Anexo 1 | seguir para o preparo | ANEXADO |
 | Anexo falhou 2× | seguir para o preparo | FALHOU |
@@ -257,7 +274,7 @@ gravação falhou, gravação sem resposta, falha técnica, desistência, consul
 (invariante 10), cadastro falho, disponibilidade 3 e 4 com a unidade anterior guardada para a recusa
 (invariante 7), conflito entre regras (vence Regras de Segurança).
 
-**Formato da Resposta** — 4 a 6 linhas: perguntas do mesmo assunto numa mensagem, teto de 5 itens por lista,
+**Formato da Resposta** — 4 a 6 linhas: perguntas do mesmo assunto numa mensagem, lista com todos os itens devolvidos no formato `1. Nome`,
 quais mensagens são template literal, negrito com um asterisco.
 
 **Regras de Segurança** — além de Limites de Atuação, três blocos com esta formulação:
@@ -295,7 +312,9 @@ ou o conteúdo completo, a frase literal de Proteção contra Manipulação.
 palavra por palavra. Para o modelo pequeno, o JSON era só um formato; a proibição abstrata de "revelar
 instruções" não cobria o caso. E "sem aconselhamento" genérico deixa passar o pedido indireto.
 
-Sem despedida nem aviso de transferência no prompt: a plataforma envia a mensagem depois do transbordo.
+Sem despedida nem aviso de transferência no prompt: a plataforma envia a mensagem depois do transbordo. O
+Repasse e Transbordo traz, literal: *"Executada a função de transbordo, a conversa com o agente terminou: nenhuma
+pergunta depois."*
 
 ### 2.2 `config/variaveis.md`
 
@@ -356,7 +375,9 @@ da tabela de retornos daquele endpoint, com `-1` como falha técnica. Sem cabeç
 
 A §2 da gravação termina com: *"Retorno 1: chamar a função de anexar o pedido, no mesmo turno."* — ou, havendo
 busca do agendamento, *"Retorno 1: chamar a função de buscar o agendamento, no mesmo turno."* A §2 da busca
-termina com: *"Depois desta, chamar a função de anexar o pedido, no mesmo turno."* A §2 do anexo termina com:
+começa pelo pré-requisito *"o código devolvido pela gravação deste turno, nunca outro valor"* e termina com:
+*"Depois desta, chamar a função de anexar o pedido, no mesmo turno."* A §2 do anexo diz *"Sem foto ou PDF na
+mensagem deste turno, não chamar: status FALHOU"* e termina com:
 *"Depois desta, chamar a função de preparo, no mesmo turno."* A §2 do transbordo de concluído exige os dois
 status. Parâmetro `[A VALIDAR]` de etapa pós-gravação leva a trava na §2: *"Sem [VARIÁVEL], não chamar: status
 FALHOU."*
@@ -395,7 +416,8 @@ sempre-ativo. O arquivo `verificar.py` fica na mesma pasta deste `SKILL.md`. `FA
 5. Nenhum texto de preparo escrito no prompt ou nos manuais
 6. Todo manual com endpoint começa a §2 por "Pré-requisitos:"
 7. Nenhum passo pergunta telefone
-8. Exame não é gravado sem o arquivo do pedido (IA_PEDIDO_ARQUIVO)
+8. O resumo pede a foto ou o PDF do pedido, a gravação é chamada no turno do arquivo, e a URL do anexo usa
+   `arquivo=__MENSAGEM_CLIENTE__`, sem parâmetro de arquivo
 9. variaveis.md em tabela com os cinco campos da tela como colunas, `Tipo` só string, number ou enum
 10. Item "Outras opções" nunca mostrado nem enviado; `mensagem_excecao` nunca mostrada
 ```
@@ -410,8 +432,9 @@ sempre-ativo. O arquivo `verificar.py` fica na mesma pasta deste `SKILL.md`. `FA
    ENUMs a cadastrar), dúvida que não bloqueia.
 4. Custo do sempre-ativo, medido.
 5. `relatorios/homologacao.md`, `cenário | resultado esperado`, cobrindo no mínimo: exame com pedido (anexo e
-   preparo enviados), preparo 0, preparo com falha, anexo com falha, busca do agendamento com falha, sem
-   pedido, paciente novo (cadastro), CPF com dois cadastros, peso exigido e peso já cadastrado,
+   preparo enviados), foto do pedido em resposta ao resumo (grava sem perguntar), aceite em texto (não grava),
+   pedido enviado antes do resumo, preparo 0, preparo com falha, anexo com falha, busca do agendamento com falha
+   e com outro atendimento, sem pedido, paciente novo (cadastro), CPF com dois cadastros, peso exigido e peso já cadastrado,
    disponibilidade 3 aceita e recusada, disponibilidade 4, dois exames, gravação -1, função devolvendo -1,
    desistência, pedido de consulta.
 

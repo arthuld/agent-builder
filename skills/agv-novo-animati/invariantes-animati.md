@@ -55,10 +55,17 @@ Cada `__VARIAVEL__` de cada URL vem de exatamente um destes lugares:
 
 | Origem | Exemplo |
 | --- | --- |
-| Global da plataforma | `__ACDP_NETP_CONFIG_KEY__`; plano e convênio do particular |
-| Retorno de uma função anterior | `API_CONFIG_KEY` vem da identificação, unidade, plano ou exame; `ATENDIMENTO_ID` vem da gravação |
-| Coletado do paciente | `IA_PACIENTE_CPF`, `IA_EXAME_DIGITADO`, `IA_PEDIDO_ARQUIVO` |
-| Plataforma | `__CONTATO__`, o número de quem está na conversa |
+| Global da plataforma | a chave de configuração, em **toda** URL que pede `apiConfigKey`; plano e convênio do particular |
+| Retorno de uma função anterior | `PACIENTE_ID`, `PLANO_ID`, `PROCEDIMENTO_ID`, os `AGENDA_*`; `ATENDIMENTO_ID` vem da gravação |
+| Coletado do paciente | `IA_PACIENTE_CPF`, `IA_EXAME_DIGITADO` |
+| Plataforma | `__CONTATO__`, o número de quem está na conversa; `__MENSAGEM_CLIENTE__`, a última mensagem do paciente — no turno em que chega a foto ou o PDF, o link do arquivo (invariante 10) |
+
+**A chave de configuração é global e fica só no endpoint.** `__API_CONFIG_KEY__` e `__ACDP_NETP_CONFIG_KEY__` são
+globais da plataforma com o mesmo valor. Padronize um nome em todas as URLs que pedem `apiConfigKey` e registre a
+troca nas renomeações. Ela não é parâmetro de função nem variável do agente: não entra no cadastro, nos
+pré-requisitos nem no prompt. O `api_config_key` que os retornos devolvem não é a origem dela. *Motivo:* tratada
+como valor devolvido a repassar, a chave vira parâmetro que o modelo pode mandar vazio; em teste na plataforma, a
+busca de horários saiu com `apiConfigKey=` vazio e todas as chamadas voltaram `-1`.
 
 **Parâmetro sem origem é lacuna da relação de endpoints, e lacuna numa etapa obrigatória bloqueia a criação
 inteira.** Não se escreve o agente "para completar depois": um prompt que manda chamar uma função cujo
@@ -75,7 +82,7 @@ como pendência. O que nunca se faz é preencher com outra variável.
 
 | Estado | Tratamento |
 | --- | --- |
-| Não respondeu, ou respondeu `-1` (erro, timeout, valor fora da tabela) | Refazer 1× em silêncio no mesmo turno → informar instabilidade sem transbordar → transbordo de falha só na 3ª falha da mesma operação. **Exceto a gravação** (invariante 8) |
+| Não respondeu, ou respondeu `-1` (erro, timeout, valor fora da tabela) | Refazer 1× em silêncio no mesmo turno → informar instabilidade e perguntar se pode tentar de novo, sem repetir pergunta já respondida → transbordo de falha só na 3ª falha da mesma operação. **Exceto a gravação** (invariante 8) |
 | Respondeu 0 | Não é erro. Seguir o tratamento de vazio da etapa |
 | Respondeu 1 ou mais | Regra Geral de Retorno (invariante 4) |
 
@@ -92,14 +99,24 @@ A **única** autorização para dizer "a clínica não realiza" é a lista nomin
 | 1 item, sem busca por texto | Informar e emendar a próxima pergunta. Não numerar, não pedir escolha |
 | 1 item, exato | Informar pelo nome e pedir só a confirmação |
 | 1 item, aproximado | *"Não encontrei exatamente [X], mas encontrei [Y]. É esse mesmo?"* Nunca apresentar como se fosse o pedido |
-| 2 ou mais | Lista numerada, teto de 5, excedente em "Outras opções" |
+| 2 ou mais | Lista numerada com todos os itens devolvidos, menos o "Outras opções" |
 | 0 | Invariante 3 |
 | Paciente rejeita o aproximado ou repete o termo | Não repetir a busca: oferecer atendente |
+
+**Todo retorno com dados é mostrado.** A mensagem depois de um retorno traz primeiro o que voltou (o item, ou a
+lista) e depois a pergunta da etapa: pergunta de escolha sem as opções na mesma mensagem não é enviada. A lista
+pode chegar como texto entre aspas; lê-se igual, e lista com itens nunca é dita como "não encontrei". *Motivo:*
+em teste na plataforma, a busca de horários devolveu cinco horários como texto e o agente disse que não havia; em
+outros turnos, pediu a escolha sem mostrar as opções.
 
 **O item "Outras opções".** Toda lista devolvida (`*_JSON`) termina com um item `Outras opções`, de ID
 `OUTRAS-OPCOES`. Ele nunca é mostrado ao paciente nem enviado a uma função: é um marcador do sistema, e o ID
 dele quebra qualquer chamada seguinte. Ao escolher um item, os identificadores das chamadas seguintes são os
 **desse item**.
+
+**Busca de planos com `score=0`.** A lista traz também planos de outros convênios. Mostrar só os itens cujo nome
+contém o que o paciente escreveu, sem diferenciar maiúscula nem acento. Se sobrar um, pedir só a confirmação. Se
+nenhum contiver, mostrar a lista como veio.
 
 Nenhuma etapa tem tratamento próprio de retorno, salvo as listadas nos invariantes 7 a 11.
 
@@ -142,16 +159,20 @@ A gravação é a única chamada que cria algo. Decide-se pelo valor declarado n
 falha), nunca por texto solto. Sem resposta: **não refazer** — informar instabilidade e seguir pelo transbordo
 de falha pedindo para conferir se gravou. Refazer após timeout grava em dobro.
 
-Dois turnos obrigatórios entre escolher o horário e gravar: resumo → aceite → gravação. O resumo só é
-apresentado com o pedido médico já recebido (invariante 10).
+Dois turnos obrigatórios entre escolher o horário e gravar: resumo → foto ou PDF do pedido → gravação. O pedido
+é o aceite do resumo (invariante 10).
 
 ## 9. Sequência pós-gravação — **diferente da Clinux**
 
 Gravação de exame com sucesso abre uma sequência fixa, **no mesmo turno, sem esperar mensagem do paciente**:
 
 0. **Buscar o agendamento** — só quando o anexo pede um identificador que a gravação não devolve (no netpacs, o
-   `ATENDIMENTO_ACCESSION_NO`, que vem da função de busca de agendamento). É parte do anexo: se falhar, ou se
-   o identificador que ela pede não veio da gravação, o anexo não é chamado e o status dele vai `FALHOU`.
+   `ATENDIMENTO_ACCESSION_NO`, que vem da função de busca de agendamento). O parâmetro dela é o código que
+   **esta** gravação devolveu (no netpacs, `agendamento_id` → `AGENDAMENTO_ID`), repassado pelo agente, nunca
+   outro valor. A busca só autoriza o anexo se devolver a data e o exame que acabaram de ser gravados. Falhou,
+   não veio o código, ou voltou outro atendimento: o anexo não é chamado e o status dele vai `FALHOU`.
+   *Motivo:* em teste, o agente mandou na busca um valor que tinha posto nas variáveis turnos antes, e ela
+   devolveu o atendimento de outro paciente, de 2015 — anexar ali põe o pedido no atendimento errado.
 1. **Anexar o pedido** — função de anexo com o identificador que a relação pede e o arquivo do pedido.
 2. **Buscar o preparo** — função de preparo do procedimento gravado.
 3. **Uma** mensagem ao paciente: confirmação do agendamento + preparo (invariante 11) + pergunta se quer agendar
@@ -176,11 +197,31 @@ entre eles.
 plataforma. Aqui as duas etapas são do agente por decisão do produto. Ao revisar esta skill, não remova a
 sequência para "alinhar" as categorias.
 
-## 10. Pedido médico é trava da gravação de exame
+## 10. Pedido médico: a foto confirma o resumo e vai direto ao anexo
 
-O pedido chega como imagem ou PDF na conversa. A variável do arquivo (na relação, `ARQUIVO_PEDIDO`; coletada
-pelo agente, `IA_PEDIDO_ARQUIVO`) recebe a **URL do arquivo**, exatamente como chegou — nunca um marcador como
-`recebido`. É esse valor que vai ao endpoint de anexo.
+O pedido chega como imagem ou PDF. O modelo recebe **a imagem**, não o endereço dela: nenhum parâmetro preenchido
+pelo agente consegue levar o link. Quem leva é a plataforma — a URL do anexo usa `arquivo=__MENSAGEM_CLIENTE__`, a
+última mensagem do paciente, que no turno em que o arquivo chega é o link dele. O arquivo não é parâmetro do
+agente nem variável `IA_`: na relação, `ARQUIVO_PEDIDO` vira `__MENSAGEM_CLIENTE__`, e a troca vai para as
+renomeações e para o relatório como ação de plataforma.
+
+`__MENSAGEM_CLIENTE__` só traz o link naquele turno. Por isso a gravação, a busca do agendamento e o anexo
+acontecem **no turno em que o arquivo chega**:
+
+- O resumo termina pedindo o pedido deste exame: *"Para confirmar, envie a foto ou o PDF do pedido médico deste
+  exame."* O arquivo é a confirmação.
+- No turno do arquivo, a resposta é a chamada da gravação: sem descrever o pedido nem perguntar se está correto.
+  Mesmo exame = mesmo tipo de exame e mesma parte do corpo, em qualquer grafia.
+- Aceite em texto não grava, nem depois de a foto ter chegado: pedir a foto ou o PDF.
+- Pedido enviado antes do resumo serve para ler o nome do exame; no resumo, pedir que venha de novo. O mesmo
+  vale para cada exame seguinte.
+- Imagem que não é pedido, ilegível ou de outro exame: não grava.
+- Sem foto ou PDF na mensagem do turno, o anexo não é chamado: `FALHOU`.
+
+*Motivo:* medido em teste na plataforma. Com o link como parâmetro, o agente nunca o preencheu e a gravação
+travou. Com aceite em texto, o anexo rodaria no turno do "sim" e mandaria "sim" como arquivo. E, com a foto
+já pedida como confirmação, o agente descreveu o pedido, perguntou se estava correto e gravou no "sim" seguinte
+— daí a linha do turno do arquivo, escrita com todas as letras.
 
 Sem pedido, não há gravação de exame: informar que o pedido é obrigatório e seguir pelo transbordo de falha.
 Ler o pedido economiza perguntas (nome do exame), nunca a chamada de busca do exame, e nunca autoriza comentar

@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "1.9.0"
+  version: "1.11.0"
 ---
 
 # Criar Agente de Autoagendamento — Clinux
@@ -162,7 +162,7 @@ Reexiba a ficha preenchida no relatório final (Passo 3), com a origem de cada v
 | Pergunta | Efeito no prompt |
 | --- | --- |
 | **Exames que a clínica NÃO realiza** | Vira uma lista nominal no prompt e a **única** autorização para dizer "não realizamos". Sem lista, o agente não pode negar nada — retorno vazio de função não serve como negação (ver invariantes). |
-| **Pedido médico é obrigatório?** | Se sim: trava de gravação, variável obrigatória, e o caminho "sem pedido" precisa de desfecho definido. |
+| **Pedido médico é obrigatório?** | Se sim: a foto ou o PDF em resposta ao resumo é o aceite e vai direto ao anexo (invariante 16), e o caminho "sem pedido" precisa de desfecho definido. |
 | **Preparo está em escopo?** | O padrão da categoria é **fora**: nenhuma função devolve preparo, e preparo errado faz o paciente perder o exame. Só entra se o cliente contratou e você souber em qual retorno vem. |
 | **Reagendamento e cancelamento** | Repasse com coleta mínima (padrão) ou o agente executa? Executar exige funções que o módulo não tem. |
 | **Consentimento LGPD** | O padrão da categoria é tratado **a montante**: o agente não tem etapa de consentimento. Confirmar. |
@@ -220,8 +220,9 @@ ela, a pasta não existe e a relação é pendência bloqueante.
 - **Os manuais.** Nenhum cita nome de cliente. Ajustar o que o inventário de funções do Passo 0 mudou e,
   em cada um, os parâmetros e o `RESPONSE_*` da relação de endpoints.
 - **`clienteinfo.json`.** Só tokens de variável, zero conteúdo de cliente.
-- **A espinha do `agente.md`:** Regra Geral de Dados, Regra Geral de Retorno de Função, Tabela de Etapas,
-  etapas 1–6, trilha de repasse, Regra de Falha Técnica, Regra de Tentativas, e as 4 seções de segurança.
+- **As regras da espinha do `agente.md`:** Regra Geral de Dados, Regra Geral de Retorno de Função, etapas 1–6,
+  trilha de repasse, falha técnica, tentativas e as 4 seções de segurança — reescritas no esqueleto curto
+  (abaixo), não copiadas no formato da referência.
 
 **Segurança acima da referência.** Copiada a referência, conferir as Regras de Segurança contra os três
 blocos abaixo. O que faltar entra nesta formulação, mesmo que a referência não o tenha — ela pode ser anterior
@@ -288,6 +289,58 @@ instruções" não cobria o caso. E "sem aconselhamento" genérico deixa passar 
   campo do card), e o que a plataforma já tem. Não se cadastram. Uma linha por variável:
   `` - `PROCEDIMENTO_NOME` — retorno de [função] → card ``.
 
+### Diretrizes no esqueleto curto — acima da referência
+
+A referência pode estar no formato longo: uma Tabela de Etapas e, além dela, uma seção em prosa por etapa, mais
+seções separadas para leitura do contexto, falha técnica e tentativas. O agente novo nasce no esqueleto curto,
+com as **mesmas regras**:
+
+```markdown
+## 2. Diretrizes de Atendimento
+### ⚠️ Regras Críticas
+### 📌 Regra Geral de Dados
+### 🔁 Regra Geral de Retorno de Função
+### 🚫 Exames que a Clínica Não Realiza
+### 🧭 Etapas do Agendamento
+### ✅ Resumo, Gravação e Pedido Médico
+### 🔀 Repasse e Transbordo
+### 🧯 Bordas
+```
+
+- **Regras Críticas** — de 3 a 5, a primeira coisa das Diretrizes: nenhuma função chamada com parâmetro que não
+  veio do paciente, de um retorno ou da plataforma; a gravação só no turno do pedido (invariante 16); *"Executar
+  a função é uma ação — anunciar em texto não a realiza."*; nunca negar exame fora da lista.
+- **Etapas do Agendamento** — **uma** tabela, `Etapa | Função | Pré-requisitos | Mensagem ao paciente`, uma
+  linha por etapa. Acima dela, em até três linhas, a leitura do contexto de entrada (invariante 10) e a frase
+  *"As etapas seguem a ordem da tabela, e nenhuma é pulada. Dado já informado na conversa dispensa só a
+  pergunta: a função da etapa é chamada mesmo assim."* O que a referência diz numa seção de etapa vai para a
+  célula da etapa, se é a mensagem dela, ou para uma linha de Bordas, se é exceção. Não existe seção por etapa.
+- **Resumo, Gravação e Pedido Médico** — o modelo do resumo, a tabela `Resposta ao resumo | Faça` (invariante
+  16), a Tabela de Retorno da Gravação (invariante 15), o modelo da confirmação e o loop de vários exames.
+- **Bordas** — tabela `situação | ação`, uma linha por borda: falha técnica, tentativas na coleta, retorno
+  vazio de cada etapa, disponibilidade vazia (invariante 6), recusa de cadastro ou de preço, conflito entre
+  regras. Substitui as seções de falha técnica e de tentativas.
+- **Saudação** literal vai para Regras de Conduta; a busca silenciosa pelo contato, para a linha da etapa 1.
+
+**Converter não é cortar regra.** Antes de escrever, liste as regras das Diretrizes da referência, uma por
+linha — trava, borda, mensagem literal, proibição; depois de escrever, confira cada uma no texto novo. Sai a
+repetição (a mesma regra na tabela e na seção da etapa) e a justificativa, que vai para o relatório. Nenhuma
+trava, borda ou mensagem literal sai. Regra de negócio do outro cliente continua sem se copiar (*O que não
+copia*, abaixo).
+
+*Motivo:* medido em 12/2026 — o fluxo de exame com cadastro, anexo e preparo coube em ~3,2 mil tokens de
+Diretrizes no esqueleto curto, contra ~5,8 e ~6,7 mil em dois agentes Clinux no formato longo, e funcionou
+igual em teste na plataforma. A diferença está na forma: a tabela de etapas e as seções por etapa diziam a mesma
+coisa duas vezes, e todo turno pagava as duas.
+
+### Pedido médico acima da referência
+
+A referência pode pedir o pedido numa etapa do meio e mandar guardar o link dele numa variável. Não funciona: o
+modelo vê a imagem, não o link (invariante 16). No agente novo, com pedido obrigatório, o pedido é pedido no
+resumo, a foto ou o PDF é o aceite, a gravação e o anexo acontecem nesse turno, e a URL do anexo usa
+`__MENSAGEM_CLIENTE__` no lugar da variável do arquivo — ação de plataforma, no relatório. O anexo recebe o
+`atendimento_id` desta gravação, nunca outro valor.
+
 ### O que **não** copia
 
 - **Regra de negócio do outro cliente:** ENUM de omnitag, lista de exames não realizados, obrigatoriedade do
@@ -339,11 +392,12 @@ consumidor de cada dado.
 Medir o **bloco sempre-ativo** com `tiktoken` (encoding `o200k_base`): os 4 campos de prompt mais o
 *Objetivo da função* e as *Condições de execução* de cada função. É o que a plataforma reenvia a cada turno.
 
-**Cliente novo não tem "antes".** O comparável é o sempre-ativo do modelo de referência: medir os dois e
-esperar **paridade**, não economia. Regra explícita custa mais que dado: na
-referência, uma lista de 24 exames custou 120 tokens e as regras em volta dela custaram quase 1.000. Se
-estourar, o corte é em **prosa de justificativa**, nunca em regra — o racional vai para o relatório, onde não
-é pago por turno.
+**Cliente novo não tem "antes".** O comparável é o sempre-ativo do modelo de referência: medir os dois. Manuais
+e funções ficam em **paridade**. As Diretrizes ficam **menores** quando a referência está no formato longo, e só
+pela forma: Diretrizes menores sem a conferência regra a regra do Passo 1 é prompt incompleto. Regra explícita
+custa mais que dado: na referência, uma lista de 24 exames custou 120 tokens e as regras em volta dela custaram
+quase 1.000. Se estourar, o corte é em **prosa de justificativa**, nunca em regra — o racional vai para o
+relatório, onde não é pago por turno.
 
 ---
 
@@ -360,7 +414,8 @@ Fechar exibindo, nesta ordem:
      liberar no Clinux (o que não estiver liberado não retorna, e o agente lê como "não há opção").
    - *Dúvida aberta que não bloqueia.*
 4. **Pontos importantes** — as decisões que mudam comportamento e que alguém vai questionar depois. No
-   mínimo: escopo assumido, desfecho de quem não tem pedido médico, preparo dentro ou fora, o que acontece
+   mínimo: escopo assumido, desfecho de quem não tem pedido médico, a foto do pedido como aceite do resumo e o
+   token `__MENSAGEM_CLIENTE__` na URL do anexo, preparo dentro ou fora, o que acontece
    com exame fora da lista de exclusão, e o custo medido do sempre-ativo.
 5. **Medição de token** do sempre-ativo, ao lado do número do modelo de referência (Passo 2), com o valor
    real — não a estimativa.

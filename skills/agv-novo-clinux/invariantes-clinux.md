@@ -205,7 +205,8 @@ reaproveitados no loop sem reperguntar.
 
 ## 8. Ação, não mensagem
 
-Recebido o aceite do resumo, **executar** a gravação naquele turno.
+Recebido o aceite do resumo, **executar** a gravação naquele turno. Com pedido médico obrigatório, o aceite é
+a foto ou o PDF do pedido (invariante 16).
 
 **Por que é a falha mais grave do fluxo:** anunciar o agendamento sem executar a chamada faz o paciente sair
 da conversa acreditando que tem um horário reservado que não existe — e a vaga segue aberta para outra
@@ -243,6 +244,8 @@ mensagem, apresentar **uma** confirmação consolidada, atrelar as variáveis s�
 
 - **Ler economiza a pergunta, nunca a chamada.** O que foi extraído ainda passa pela função da etapa —
   constar no pedido médico não significa que a clínica realize o exame.
+- **Pedido lido antes do resumo serve para o exame, não para gravar.** Com pedido obrigatório, o arquivo que
+  vale para a gravação e o anexo é o que chega em resposta ao resumo (invariante 16).
 - **Confirmar para quem é o exame.** O pedido pode ser de outra pessoa; nunca assumir o dono do número.
 - **Ler o pedido não autoriza opinar sobre ele.** Lido apenas para extrair identificação e nome do exame.
   Proibido comentar, interpretar ou mencionar hipótese diagnóstica, CID, histórico ou medicação. Sem essa
@@ -278,8 +281,11 @@ não tem teto duro, mas entra na medição do sempre-ativo.
 Replicar o detalhe operacional por função inflou o sempre-ativo em **67%** na primeira tentativa da
 referência. Não repetir `FUNÇÃO: nome` no topo do campo: a plataforma já sabe de qual função ele é.
 
-**Esperar paridade, não economia.** De-duplicar libera orçamento; regra explícita consome mais do que a
-de-duplicação libera. Um prompt menor costuma ser um prompt incompleto.
+**Menor pela forma, nunca pela regra.** Regra explícita custa mais que dado, e prompt menor por regra cortada
+é prompt incompleto. Mas a mesma regra escrita duas vezes — na tabela de etapas e numa seção por etapa — é paga
+duas vezes por turno. No esqueleto curto das Diretrizes (`SKILL.md`, Passo 1), o fluxo de exame com cadastro,
+anexo e preparo coube em ~3,2 mil tokens de Diretrizes, contra ~5,8 e ~6,7 mil em dois agentes no formato
+longo, com o mesmo comportamento em teste na plataforma (12/2026).
 
 ---
 
@@ -351,19 +357,46 @@ da função só lista os valores e aponta para ela pelo nome:
 - `FALHA - HORARIO OCUPADO` começa com "FALHA": comparar na ordem da tabela, ignorando acento e caixa.
 - Gravação é a única chamada **não idempotente**: fica fora do retry silencioso da Regra de Falha Técnica.
   Repetir após timeout devolve "horário ocupado" contra o próprio paciente, ou grava em dobro.
+- O anexo usa o `atendimento_id` que **esta** gravação devolveu, repassado pelo agente, nunca um valor de turno
+  anterior. Num agente da mesma plataforma, o código mandado à função seguinte foi um valor que o agente pôs nas
+  variáveis turnos antes, e o retorno era o atendimento de outro paciente.
 - Falha no anexo **não** desfaz o agendamento: confirmação **sem** a pergunta do loop → tag → transbordo
   com frase neutra ao paciente, sem citar anexo. Manuais da tag, do anexo e do transbordo têm de dizer o
   mesmo — na referência os três divergiam.
 
 ---
 
-## 16. Arquivo do pedido médico guarda a URL
+## 16. Pedido médico: a foto confirma o resumo e vai direto ao anexo
 
-`ARQUIVO_PEDIDO` (ou o equivalente do cliente) recebe a **URL do arquivo enviado**, exatamente como chegou
-na conversa — nunca um marcador de texto como `pedido_anexado` ou `recebido`. É esse valor que a função de
-anexo envia ao Clinux; um marcador passa na trava "pedido recebido" e chega ao endpoint como lixo, o anexo
-falha e o paciente é transbordado com o agendamento já gravado. Dizer isso na variável, na etapa do pedido
-e no parâmetro do manual de anexo.
+O pedido chega como imagem ou PDF. O modelo recebe **a imagem**, não o endereço dela: o agente não consegue
+preencher `ARQUIVO_PEDIDO` (ou o equivalente do cliente) com o link, e um marcador como `recebido` chega ao
+endpoint como lixo. Quem leva o link é a plataforma: na URL do anexo, o token do arquivo passa a ser
+`__MENSAGEM_CLIENTE__`, a última mensagem do paciente, que no turno em que o arquivo chega é o link dele. A
+chave da URL não muda, e a variável `ARQUIVO_PEDIDO` fica declarada (invariante 1); a troca do token é ação de
+plataforma, no relatório.
+
+`__MENSAGEM_CLIENTE__` só traz o link naquele turno. Por isso, com pedido obrigatório, a gravação e o anexo
+acontecem **no turno em que o arquivo chega**:
+
+- O pedido é pedido no resumo, não numa etapa anterior: *"Para confirmar, envie a foto ou o PDF do pedido
+  médico deste exame."* O arquivo é o aceite.
+- No turno do arquivo, a resposta é a chamada da gravação: sem descrever o pedido nem perguntar se está correto.
+  Mesmo exame = mesmo tipo de exame e mesma parte do corpo, em qualquer grafia.
+- Aceite em texto não grava, nem depois de a foto ter chegado: pedir a foto ou o PDF.
+- Pedido enviado antes do resumo serve para ler o exame; no resumo, pedir que venha de novo. O mesmo vale para
+  cada exame do loop.
+- Imagem que não é pedido, ilegível ou de outro exame: não grava.
+- Sem foto ou PDF na mensagem do turno, o anexo não é chamado e vale o desfecho de pedido não anexado
+  (invariante 15).
+- Pedido dispensado pela plataforma, ou não obrigatório por decisão do cliente: aceite em texto grava, e não
+  há anexo.
+
+*Motivo:* medido em 12/2026 num agente da mesma plataforma e da mesma função de sinergia. Com o link como
+parâmetro, o agente nunca o preencheu e a gravação travou. Com aceite em texto, o anexo rodaria no turno do
+"sim" e mandaria "sim" como arquivo. E, com a foto já pedida como confirmação, o agente descreveu o pedido,
+perguntou se estava correto e gravou no "sim" seguinte — daí a linha do turno do arquivo, escrita com todas as
+letras. A referência da categoria pedia o pedido na etapa do exame e mandava copiar o link de
+`MENSAGEM_CLIENTE` para `ARQUIVO_PEDIDO`: o mesmo defeito.
 
 ---
 
