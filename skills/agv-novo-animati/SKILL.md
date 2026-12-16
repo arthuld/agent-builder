@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "1.7.0"
+  version: "1.8.0"
 ---
 
 # Criar Agente de Autoagendamento — Animati
@@ -323,37 +323,31 @@ No topo, as notas de sistema: envelope `{valor, variaveis}`, as três camadas de
 
 **`## Coletadas pelo agente`**, **`## Repassadas de um retorno`** e **`## Controle`** — uma tabela, com uma linha para **toda variável que é parâmetro de alguma função**: todo `__VARIAVEL__` de URL que não é global, mais as de controle
 dos transbordos. Um ID devolvido por uma função e enviado à seguinte (`PACIENTE_ID`, `PLANO_ID`) é parâmetro
-dela: numa lista, só o agente sabe qual item o paciente escolheu. Os cinco campos da tela de cadastro como colunas — `Nome`, `Tipo`, `Obrigatório`, `Valor (Regex | Enum)`, `Descrição` —, sem crase, para copiar um a um. Regex, e enum com mais de 5 valores, vão em `## Valores longos`, um bloco de código literal por variável com o nome em negrito acima, e a célula diz `ver Valores longos`. `Funções` e `Origem` ficam numa tabela interna, `## Funções e origem`, depois das seções; não se colam. Pipe dentro de célula vai escapado como `\|`:
+dela: numa lista, só o agente sabe qual item o paciente escolheu. Os cinco campos da tela de cadastro como colunas — `Nome`, `Tipo`, `Obrigatório`, `Valor (Regex | Enum)`, `Descrição` —, sem crase, para copiar um a um. Regex, e enum com mais de 5 valores, não vão no campo Valor: o `Tipo` é `string`, a célula diz `—`, e os valores aceitos vão por extenso na `Descrição`, com as sentinelas que o campo aceita. `Funções` e `Origem` ficam numa tabela interna, `## Funções e origem`, depois das seções; não se colam. Pipe dentro de célula vai escapado como `\|`:
 
 ```markdown
 | Nome | Tipo | Obrigatório | Valor (Regex \| Enum) | Descrição |
 | --- | --- | --- | --- | --- |
-| IA_PACIENTE_CPF | string | Sim | ver Valores longos | CPF do paciente, 11 dígitos, apenas números. |
+| IA_PACIENTE_CPF | string | Sim | — | CPF do paciente, 11 dígitos, com ou sem pontos e traço. |
 | IA_PREPARO_STATUS | enum | Sim | ENVIADO, SEM_PREPARO, FALHOU | Resultado do envio do preparo: ENVIADO, SEM_PREPARO ou FALHOU. |
 ```
 
-Em `## Valores longos` e `## Funções e origem`:
+Em `## Funções e origem`:
 
-````markdown
-**IA_PACIENTE_CPF**
-
-```
-^(\d{11}|\d{3}\.\d{3}\.\d{3}-\d{2})$
-```
-
+```markdown
 | Nome | Funções | Origem |
 | --- | --- | --- |
 | IA_PACIENTE_CPF | `pesquisar_paciente_pelo_cpf` → `cpf`; `cadastrar_paciente` → `cpf` | paciente |
 | IA_PREPARO_STATUS | `[transbordo de concluído]` → `preparo_status` | retorno da função de preparo; com vários exames, o pior |
-````
+```
 
 | Campo | Como preencher |
 | --- | --- |
 | Nome | Sem os `__` |
-| Tipo | `string`, `number` ou `enum` — a tela só aceita esses três. Valor finito é sempre `enum` |
-| Valor (Regex \| Enum) | `enum`: os valores separados por vírgula, na grafia exata. `string` com formato: o regex do formato que o endpoint aceita (`DDMMAAAA`, CPF). Regex, ou enum com mais de 5 valores: `ver Valores longos`, e o valor no bloco. Sem restrição: `—` |
+| Tipo | `string`, `number` ou `enum` — a tela só aceita esses três. Valor finito é `enum` até 5 valores; acima disso, `string` com os valores na `Descrição` |
+| Valor (Regex \| Enum) | `enum`: os valores separados por vírgula, na grafia exata. Regex, ou enum com mais de 5 valores: `—`, e os valores na `Descrição` — no formato que o endpoint aceita (`DDMMAAAA`, CPF). Sem restrição: `—` |
 | Obrigatório | `Sim` quando o endpoint, ou o transbordo, não funciona sem o valor |
-| Descrição | Uma frase: o que o campo é e o valor que recebe — em `enum`, os valores reais, sem as sentinelas; com regex, o formato em palavras (ex.: 11 dígitos, apenas números); em texto livre, o formato ou um exemplo, quando houver. Vai ao modelo em todo turno — nada de regra de conduta |
+| Descrição | Uma frase: o que o campo é e o valor que recebe — em `enum`, os valores reais, sem as sentinelas; com regex, o formato em palavras (ex.: 11 dígitos, apenas números); em texto livre, o formato ou um exemplo, quando houver. Regex ou enum com mais de 5 valores: os valores por extenso. Vai ao modelo em todo turno — nada de regra de conduta |
 
 Controle obrigatório: `IA_ANEXO_STATUS` (`ANEXADO`, `FALHOU`) e `IA_PREPARO_STATUS` (`ENVIADO`, `SEM_PREPARO`,
 `FALHOU`), os dois `Obrigatório: Sim` no transbordo de concluído; `IA_MOTIVO_FALHA` (ENUM) e `RESUMO` (string,

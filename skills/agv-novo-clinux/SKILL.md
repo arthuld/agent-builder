@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "1.12.0"
+  version: "1.13.0"
 ---
 
 # Criar Agente de Autoagendamento — Clinux
@@ -267,12 +267,12 @@ instruções" não cobria o caso. E "sem aconselhamento" genérico deixa passar 
 
 - `## Coletadas pelo agente`, `## Repassadas de um retorno` e `## Controle`: uma linha para **toda variável que é parâmetro de alguma função** — todo `__VARIAVEL__` de URL que não é global. Um ID devolvido por uma função e
   enviado à seguinte é parâmetro dela: numa lista, só o agente sabe qual item o paciente escolheu. Os cinco
-  campos da tela de cadastro como colunas — `Nome`, `Tipo`, `Obrigatório`, `Valor (Regex | Enum)`, `Descrição` —, sem crase, para copiar um a um. Regex, e enum com mais de 5 valores, vão em `## Valores longos`, um bloco de código literal por variável com o nome em negrito acima, e a célula diz `ver Valores longos`. `Funções` e `Origem` ficam numa tabela interna, `## Funções e origem`, depois das seções; não se colam. Pipe dentro de célula vai escapado como `\|`:
+  campos da tela de cadastro como colunas — `Nome`, `Tipo`, `Obrigatório`, `Valor (Regex | Enum)`, `Descrição` —, sem crase, para copiar um a um. Regex, e enum com mais de 5 valores, não vão no campo Valor: o `Tipo` é `string`, a célula diz `—`, e os valores aceitos vão por extenso na `Descrição`, com as sentinelas que o campo aceita. `Funções` e `Origem` ficam numa tabela interna, `## Funções e origem`, depois das seções; não se colam. Pipe dentro de célula vai escapado como `\|`:
 
   ```markdown
   | Nome | Tipo | Obrigatório | Valor (Regex \| Enum) | Descrição |
   | --- | --- | --- | --- | --- |
-  | CPF_DIGITADO | string | Sim | ver Valores longos | CPF do paciente, 11 dígitos, apenas números. |
+  | CPF_DIGITADO | string | Sim | — | CPF do paciente, 11 dígitos, apenas números. |
 
   Em `## Funções e origem`:
 

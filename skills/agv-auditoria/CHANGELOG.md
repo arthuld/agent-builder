@@ -1,5 +1,6 @@
 # Changelog — agv-auditoria
 
+- **3.10.0** — Dicionário com `## Valores longos` (08 a 16/12/2026) passa a ser formato anterior, achado de migração; os valores longos agora vão na `Descrição`.
 - **3.9.0** — `Descrição` sem o valor que o campo recebe (valores do `enum`, formato do regex) passa a ser achado de prioridade baixa na linha **Dicionário com os campos da tela**.
 - **3.8.0** — Segurança ganha a linha **Leitura de imagem e arquivo** (só Base de conhecimento): falta do bloco Imagens e Arquivos, ou bloco sem confirmação do lido, sem perguntar de quem é o documento, ou sem proibir comentar o que é clínico. No Integrado, a regra continua nos invariantes de cada integração.
 - **3.7.0** — Segurança ganha a linha **Proteção contra Manipulação** — texto de imagem ou arquivo como instrução, falta de frase literal de recusa, Transparência que não fecha JSON ou nomes de campo, fila ou status alteráveis a pedido — e a linha de domínio regulado passa a reprovar o bloco só genérico: sem avaliar ou recomendar, sem frase literal, sem orientação de urgência em saúde.
