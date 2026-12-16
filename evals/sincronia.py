@@ -33,6 +33,7 @@ EXIGE = [
     (CRIACAO + ["skills/agv-novo-clinux/SKILL.md", "skills/agv-novo-animati/SKILL.md"], "a tela só aceita esses três", "dicionário com os campos da tela"),
     (CRIACAO + ["skills/agv-novo-clinux/SKILL.md", "skills/agv-novo-animati/SKILL.md"], "| Nome | Tipo | Obrigatório | Valor (Regex \\| Enum) | Descrição |", "cadastro em tabela, um campo da tela por coluna"),
     (CRIACAO + ["skills/agv-novo-clinux/SKILL.md", "skills/agv-novo-animati/SKILL.md"], "## Valores longos", "regex e enum longo em bloco literal"),
+    (CRIACAO + ["skills/agv-novo-clinux/SKILL.md", "skills/agv-novo-animati/SKILL.md"], "o valor que recebe", "descrição traz o valor aceito"),
     (["skills/agv-auditoria/SKILL.md", "skills/agv-fix/SKILL.md"], "### `?[A-Z][A-Z0-9_]+", "auditoria e fix leem também o dicionário em blocos"),
     (["skills/agv-novo-animati/invariantes-animati.md", "skills/agv-novo-animati/SKILL.md"], "IA_ENTIDADE_CAMPO", "coletada pelo agente vira IA_ no Animati"),
     (CRIACAO + ["skills/agv-auditoria/SKILL.md", "skills/agv-novo-clinux/SKILL.md", "skills/agv-novo-animati/SKILL.md"], "Proteção contra Manipulação", "bloco de proteção contra prompt injection"),

@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "1.11.0"
+  version: "1.12.0"
 ---
 
 # Criar Agente de Autoagendamento — Clinux
@@ -272,7 +272,7 @@ instruções" não cobria o caso. E "sem aconselhamento" genérico deixa passar 
   ```markdown
   | Nome | Tipo | Obrigatório | Valor (Regex \| Enum) | Descrição |
   | --- | --- | --- | --- | --- |
-  | CPF_DIGITADO | string | Sim | ver Valores longos | CPF do paciente. |
+  | CPF_DIGITADO | string | Sim | ver Valores longos | CPF do paciente, 11 dígitos, apenas números. |
 
   Em `## Funções e origem`:
 
@@ -283,8 +283,8 @@ instruções" não cobria o caso. E "sem aconselhamento" genérico deixa passar 
 
   `Tipo` é `string`, `number` ou `enum` — a tela só aceita esses três. `enum` lista os valores separados por
   vírgula, na grafia exata; `string` com formato leva o regex; sem restrição, `—`. `Obrigatório: Sim` quando o
-  endpoint não funciona sem o valor. `Descrição` é uma frase e vai ao modelo em todo turno: nada de regra de
-  conduta. O nome é o da relação de endpoints, sem os `__`.
+  endpoint não funciona sem o valor. `Descrição` é uma frase com o que o campo é e o valor que recebe — em `enum`, os valores reais, sem as
+  sentinelas; com regex, o formato em palavras — e vai ao modelo em todo turno: nada de regra de conduta. O nome é o da relação de endpoints, sem os `__`.
 - `## Só exibição` e `## Globais e plataforma`: o que uma função devolve e nenhuma recebe (nome para o paciente,
   campo do card), e o que a plataforma já tem. Não se cadastram. Uma linha por variável:
   `` - `PROCEDIMENTO_NOME` — retorno de [função] → card ``.

@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "1.6.0"
+  version: "1.7.0"
 ---
 
 # Criar Agente de Autoagendamento — Animati
@@ -328,8 +328,8 @@ dela: numa lista, só o agente sabe qual item o paciente escolheu. Os cinco camp
 ```markdown
 | Nome | Tipo | Obrigatório | Valor (Regex \| Enum) | Descrição |
 | --- | --- | --- | --- | --- |
-| IA_PACIENTE_CPF | string | Sim | ver Valores longos | CPF do paciente. |
-| IA_PREPARO_STATUS | enum | Sim | ENVIADO, SEM_PREPARO, FALHOU | Resultado do envio do preparo. |
+| IA_PACIENTE_CPF | string | Sim | ver Valores longos | CPF do paciente, 11 dígitos, apenas números. |
+| IA_PREPARO_STATUS | enum | Sim | ENVIADO, SEM_PREPARO, FALHOU | Resultado do envio do preparo: ENVIADO, SEM_PREPARO ou FALHOU. |
 ```
 
 Em `## Valores longos` e `## Funções e origem`:
@@ -353,7 +353,7 @@ Em `## Valores longos` e `## Funções e origem`:
 | Tipo | `string`, `number` ou `enum` — a tela só aceita esses três. Valor finito é sempre `enum` |
 | Valor (Regex \| Enum) | `enum`: os valores separados por vírgula, na grafia exata. `string` com formato: o regex do formato que o endpoint aceita (`DDMMAAAA`, CPF). Regex, ou enum com mais de 5 valores: `ver Valores longos`, e o valor no bloco. Sem restrição: `—` |
 | Obrigatório | `Sim` quando o endpoint, ou o transbordo, não funciona sem o valor |
-| Descrição | Uma frase: o que o campo é. Vai ao modelo em todo turno — nada de regra de conduta |
+| Descrição | Uma frase: o que o campo é e o valor que recebe — em `enum`, os valores reais, sem as sentinelas; com regex, o formato em palavras (ex.: 11 dígitos, apenas números); em texto livre, o formato ou um exemplo, quando houver. Vai ao modelo em todo turno — nada de regra de conduta |
 
 Controle obrigatório: `IA_ANEXO_STATUS` (`ANEXADO`, `FALHOU`) e `IA_PREPARO_STATUS` (`ENVIADO`, `SEM_PREPARO`,
 `FALHOU`), os dois `Obrigatório: Sim` no transbordo de concluído; `IA_MOTIVO_FALHA` (ENUM) e `RESUMO` (string,

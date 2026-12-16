@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "3.5.0"
+  version: "3.8.0"
 ---
 
 # Criar Agente Virtual Estático (Fluxo por Menu)
@@ -834,13 +834,13 @@ Duas notas em blockquote; `## Cadastro`, com uma tabela em `### Controle` e outr
 
 | Nome | Tipo | Obrigatório | Valor (Regex \| Enum) | Descrição |
 | --- | --- | --- | --- | --- |
-| IA_ATENDIMENTO_RESOLVIDO | enum | Sim | SIM, NAO | Se o atendimento foi resolvido sem a equipe. |
+| IA_ATENDIMENTO_RESOLVIDO | enum | Sim | SIM, NAO | Se o atendimento foi resolvido sem a equipe: SIM ou NAO. |
 
 ### Coleta
 
 | Nome | Tipo | Obrigatório | Valor (Regex \| Enum) | Descrição |
 | --- | --- | --- | --- | --- |
-| IA_PACIENTE_CPF | string | Não | ver Valores longos | CPF do paciente. |
+| IA_PACIENTE_CPF | string | Não | ver Valores longos | CPF do paciente, 11 dígitos, apenas números. |
 
 ## Valores longos
 
@@ -866,7 +866,7 @@ Duas notas em blockquote; `## Cadastro`, com uma tabela em `### Controle` e outr
 | Tipo | `string`, `number` ou `enum` — a tela só aceita esses três. Valores finitos (motivo, modalidade, unidade, fila) são sempre `enum` |
 | Valor (Regex \| Enum) | `enum`: os valores separados por vírgula, na grafia exata, com as sentinelas que o campo aceita. `string` com formato: o regex, com as sentinelas aceitas como alternativas. Regex, ou enum com mais de 5 valores: `ver Valores longos`, e o valor no bloco. Sem restrição: `—`, e o campo fica em branco na tela |
 | Obrigatório | `Sim` só se o parâmetro é `required` no schema. Obrigatório numa trilha e não em outra é `Não`, com a condição em `Regras` |
-| Descrição | Uma frase: o que o campo é. Vai ao modelo em todo turno, dentro do schema — nada de regra de conduta |
+| Descrição | Uma frase: o que o campo é e o valor que recebe — em `enum`, os valores reais, sem as sentinelas; com regex, o formato em palavras (ex.: 11 dígitos, apenas números); em texto livre, o formato ou um exemplo, quando houver. Vai ao modelo em todo turno, dentro do schema — nada de regra de conduta |
 | Regras | Onde mora a lógica: obrigatoriedade por trilha, sentinela de cada caso, fallback |
 | Funções | `nome_funcao` → parâmetro `nome_param`, uma por função que o recebe |
 

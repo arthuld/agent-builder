@@ -1,5 +1,6 @@
 # Changelog — agv-auditoria
 
+- **3.9.0** — `Descrição` sem o valor que o campo recebe (valores do `enum`, formato do regex) passa a ser achado de prioridade baixa na linha **Dicionário com os campos da tela**.
 - **3.8.0** — Segurança ganha a linha **Leitura de imagem e arquivo** (só Base de conhecimento): falta do bloco Imagens e Arquivos, ou bloco sem confirmação do lido, sem perguntar de quem é o documento, ou sem proibir comentar o que é clínico. No Integrado, a regra continua nos invariantes de cada integração.
 - **3.7.0** — Segurança ganha a linha **Proteção contra Manipulação** — texto de imagem ou arquivo como instrução, falta de frase literal de recusa, Transparência que não fecha JSON ou nomes de campo, fila ou status alteráveis a pedido — e a linha de domínio regulado passa a reprovar o bloco só genérico: sem avaliar ou recomendar, sem frase literal, sem orientação de urgência em saúde.
 - **3.6.0** — O formato atual do dicionário passa a ter o cadastro em tabela própria, com `Obrigatório` logo após `Tipo`, e regex e enum longo em `## Valores longos`. O `verificar.py` reprova a variável que aponta para Valores longos sem o bloco correspondente.
