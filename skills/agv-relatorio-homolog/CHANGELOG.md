@@ -1,5 +1,6 @@
 # Changelog — agv-relatorio-homolog
 
+- **3.0.1** — **Uso no Antigravity e no opencode.** Aviso no topo: usar o nome do cliente que veio no pedido quando a variável não for preenchida e, se o texto chegar cortado, ler o resto do arquivo antes de tudo. Motivo: o Antigravity entrega só os primeiros 24.000 bytes da skill e não troca `$ARGUMENTS`.
 - **3.0.0** — **O relatório passa a ser do cliente, em HTML e PDF.** Novo Passo 0: canal de teste,
   responsável, atalho e chamado são perguntados ao usuário a cada geração, e sem os quatro a skill para. O
   documento troca veredito, pendências, variáveis, bases e matriz por: capa com identificação, resumo com o

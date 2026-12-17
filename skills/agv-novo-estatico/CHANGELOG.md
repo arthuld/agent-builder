@@ -1,5 +1,6 @@
 # Changelog — agv-novo-estatico
 
+- **3.9.1** — **Uso no Antigravity e no opencode.** Aviso no topo: usar o nome do cliente que veio no pedido quando a variável não for preenchida e, se o texto chegar cortado, ler o resto do arquivo antes de tudo. Motivo: o Antigravity entrega só os primeiros 24.000 bytes da skill e não troca `$ARGUMENTS`.
 - **3.9.0** — **Sem `## Valores longos`.** Regex, e enum com mais de 5 valores, deixam o campo Valor: o `Tipo` vira `string`, a célula diz `—`, e os valores aceitos vão por extenso na `Descrição`, com as sentinelas. O dicionário volta a ter duas partes, `## Cadastro` e `## Regras`.
 - **3.8.0** — **Descrição com o valor.** A coluna `Descrição` do cadastro passa a dizer, além do que o campo é, o valor que ele recebe: em `enum`, os valores reais, sem as sentinelas; com regex, o formato em palavras (ex.: 11 dígitos, apenas números). Os exemplos do template foram atualizados.
 - **3.7.0** — **Imagens e Arquivos.** Nova R14f e bloco `### 🖼️ Imagens e Arquivos` nas Diretrizes, com a mesma formulação da `agv-novo-dinamico` 2.7.0. A formulação de `__IA_OBSERVACOES__` aceita o que o usuário enviou. Checklist com o item 30.

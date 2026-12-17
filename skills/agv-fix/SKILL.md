@@ -6,10 +6,14 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
 ---
 
 # Aplicar Correções em Agente Virtual
+
+> **Fora do Claude Code:** se o nome do cliente aparecer abaixo como variável não preenchida, use o que veio no pedido.
+> Se este texto termina num aviso de corte (*truncated*), a sua **primeira ação** é abrir este `SKILL.md` e ler da
+> linha do corte até o fim, antes de qualquer busca ou pergunta: as regras que faltam estão lá.
 
 Aplica na configuração de `$ARGUMENTS` **os itens aprovados** de um plano de correção, e só eles. Não audita e
 não melhora por conta própria: o que você notar fora do plano vai para o relatório, sem correção. *Motivo: a

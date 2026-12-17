@@ -1,5 +1,6 @@
 # Changelog — agv-fix
 
+- **2.0.1** — **Uso no Antigravity e no opencode.** Aviso no topo: usar o nome do cliente que veio no pedido quando a variável não for preenchida e, se o texto chegar cortado, ler o resto do arquivo antes de tudo. Motivo: o Antigravity entrega só os primeiros 24.000 bytes da skill e não troca `$ARGUMENTS`.
 - **2.0.0** — **De ~2,8 mil para ~1,1 mil tokens.** Ficou o que muda o resultado: plano e aceite, trecho conferido antes de aplicar, propagação a todos os arquivos, parada quando falta dado do cliente, conferência de ida e volta, e o que refazer na plataforma. A conferência mecânica fica com o `verificar.py`, rodado antes e depois, para separar falha nova de falha que já existia.
 - **1.4.0** — O `verificar.py` reprova a variável que aponta para Valores longos sem o bloco correspondente.
 - **1.3.0** — A conferência de variável declarada e ausente do card lê os três formatos do dicionário: a tabela com os campos da tela (atual), os blocos de 27/11 a 08/12/2026 e a tabela de quatro colunas anterior.

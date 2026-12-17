@@ -5,7 +5,18 @@
 Editar skill é editar `skills/<nome>/SKILL.md` **neste repositório**. Uma cópia local em
 `.claude/skills/` não tem efeito nenhum no que roda.
 
-Commit e push sozinhos **não** bastam: o marketplace é um clone git em cache, e sem atualizá-lo o
+**A versão sobe em três arquivos juntos**, um por programa. O `python evals/sincronia.py` acusa se divergirem:
+
+| Arquivo | Quem lê |
+|---|---|
+| `.claude-plugin/plugin.json` | Claude Code |
+| `.antigravity-plugin/plugin.json` | Antigravity (`agy plugin validate .` confere) |
+| `package.json` | opencode, que entra pelo `index.js` e registra cada `skills/agv-*` como skill e como comando |
+
+O `agy` carrega só os primeiros 24.000 bytes de uma skill. O aviso no topo de cada `SKILL.md` manda ler o resto, então
+não o remova. Para testar o `index.js`: `node evals/opencode.mjs`.
+
+No Claude Code, commit e push sozinhos **não** bastam: o marketplace é um clone git em cache, e sem atualizá-lo o
 install continua servindo o commit antigo:
 
 ```bash

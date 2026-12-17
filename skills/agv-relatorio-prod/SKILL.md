@@ -6,10 +6,14 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Grep, Glob, Bash
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
 ---
 
 # Relatório de Produção (Completo)
+
+> **Fora do Claude Code:** se o nome do cliente aparecer abaixo como variável não preenchida, use o que veio no pedido.
+> Se este texto termina num aviso de corte (*truncated*), a sua **primeira ação** é abrir este `SKILL.md` e ler da
+> linha do corte até o fim, antes de qualquer busca ou pergunta: as regras que faltam estão lá.
 
 Gera a **documentação técnica de versão final** de `$ARGUMENTS`, para anexo em chamado de entrega e consulta
 posterior em manutenção. Registra a arquitetura do agente após homologação aprovada.

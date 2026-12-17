@@ -49,9 +49,20 @@ A regra de destino de pasta, comum às três skills de criação, tem teste pró
 vazio, as quatro execuções pararam e não escreveram nada. Com um cliente já montado ao lado, a execução criou
 a pasta na mesma altura sem perguntar, e não abriu a configuração do vizinho.
 
+### Antigravity e opencode (v2.18.0)
+
+Testado em 17/12/2026, com cliente fictício.
+
+| O que | Resultado |
+|---|---|
+| **Instalar no `agy` 1.6.0** | 8 skills instaladas. Ele carrega só os primeiros 24.000 bytes de cada uma e não troca `$ARGUMENTS` |
+| **Aviso de texto cortado** | Claude Haiku com a skill dinâmica cortada no mesmo ponto: sem o aviso, 1 de 5 leu o resto; com ele, **5 de 5**, sempre como primeira ação. Uma redação mais branda deu 2 de 3 e foi descartada |
+| **Carregar no opencode 2.4.2** | 8 skills e 8 comandos. O comando entrega a skill inteira, com o nome do cliente no lugar |
+| **Cópia antiga em `~/.agents/skills/`** | Passa na frente do plugin no `agy` e no `@agv-...` do opencode. O README avisa |
+
 ### O que ainda falta
 
-Conferido em 27/11/2026.
+Conferido em 17/12/2026.
 
 **Testes**
 
@@ -69,5 +80,6 @@ Conferido em 27/11/2026.
 | **Teste no modelo real** | Toda validação mede se o Claude segue a skill, não como o `gpt-5.4-nano` se comporta com o agente gerado. O `simular.py` aproxima com um Claude pequeno, mas não substitui. Precisa de uma chave da API da OpenAI |
 | **Troca para o `gpt-6-luna`** | O `gpt-5.4-nano` sai da API em 01/04/2027. A troca depende do teste no modelo real e de o Luna estar disponível na plataforma |
 | **Primeiro cliente Animati** | Agente escrito. A gravação, o anexo e o preparo ainda não foram testados direto no sistema da clínica, e o anexo depende de a gravação devolver o código que a busca de agendamento pede. Até esse teste, o anexo sai com status de falha e a atendente é avisada |
-| **Instalação no Antigravity** | Os comandos do `agy` foram conferidos, mas este plugin nunca foi instalado por ele |
+| **Uso completo no Antigravity** | O plugin instala com as 8 skills. O aviso de texto cortado foi testado só com o Claude, reproduzindo o corte: a cota do `agy` acabou antes do teste nele |
+| **Qualidade com outros modelos** | Uma criação e oito conversas no Gemini seguiram as regras (12/2026). No opencode foi testado o carregamento, não a configuração gerada |
 | **Separador do enum na tela** | O dicionário escreve os valores de enum separados por vírgula. Falta confirmar que é assim que o campo `Valor (Regex \| Enum)` da plataforma os lê |

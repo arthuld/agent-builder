@@ -1,0 +1,16 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "agent-builder",
+  "displayName": "Agent Builder",
+  "description": "Cria, audita, corrige e documenta agentes virtuais de atendimento por WhatsApp (OpenAI Function Calling).",
+  "version": "2.18.0",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "/agv-novo-dinamico MeuCliente",
+    "/agv-auditoria MeuCliente"
+  ],
+  "author": { "name": "Arthur Drumond", "url": "https://github.com/arthuld" },
+  "repository": "https://github.com/arthuld/agent-builder",
+  "license": "GPL-3.0-only",
+  "keywords": ["skills", "whatsapp", "function-calling", "agentes-virtuais", "chatbot", "auditoria"]
+}

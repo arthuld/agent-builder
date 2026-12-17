@@ -6,10 +6,14 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
 ---
 
 # Criar Agente de Autoagendamento — Clinux
+
+> **Fora do Claude Code:** se o nome do cliente aparecer abaixo como variável não preenchida, use o que veio no pedido.
+> Se este texto termina num aviso de corte (*truncated*), a sua **primeira ação** é abrir este `SKILL.md` e ler da
+> linha do corte até o fim, antes de qualquer busca ou pergunta: as regras que faltam estão lá.
 
 Cria a pasta do cliente `$ARGUMENTS`. No Clinux não existe base de conhecimento estática: unidade, convênio, exame,
 preço e horário são **consultas diretas a endpoints**, iguais em qualquer cliente do mesmo sistema. O que varia é

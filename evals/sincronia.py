@@ -8,6 +8,7 @@ frases que carregam a regra, e que não contenha as que ela revogou. Ao mudar um
 """
 import hashlib
 import io
+import json
 import os
 import sys
 
@@ -57,6 +58,11 @@ PROIBE = [
     (CRIACAO + ["skills/agv-novo-clinux/SKILL.md", "skills/agv-novo-animati/SKILL.md"], "## Valores longos", "bloco de valores longos, substituído em 16/12/2026"),
 ]
 
+# O plugin tem um manifesto por programa. A versão sobe nos três juntos.
+MANIFESTOS = [".claude-plugin/plugin.json", ".antigravity-plugin/plugin.json", "package.json"]
+OITO = ["skills/%s/SKILL.md" % s for s in sorted(os.listdir("skills")) if s.startswith("agv-")]
+EXIGE.append((OITO, "Se este texto termina num aviso de corte", "aviso para programas que cortam a skill"))
+
 falhas = []
 ler = lambda p: " ".join(io.open(p, encoding="utf-8").read().split())  # quebra de linha não conta
 for arquivos, frase, o_que in EXIGE:
@@ -76,6 +82,10 @@ for script, minimo in (("verificar.py", 6), ("relatorio_html.py", 2)):
         falhas.append("DIVERGE %s: " % script + ", ".join("%s=%s" % (p, h[:8]) for p, h in hashes.items()))
     if len(copias) < minimo:
         falhas.append("FALTA   %s em %d de %d skills" % (script, len(copias), minimo))
+
+versoes = {p: json.load(io.open(p, encoding="utf-8"))["version"] for p in MANIFESTOS}
+if len(set(versoes.values())) > 1:
+    falhas.append("DIVERGE versão do plugin: %s" % versoes)
 
 for f in falhas:
     print(f)

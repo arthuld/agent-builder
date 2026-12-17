@@ -28,9 +28,9 @@ TESTES = [
 
 # (skill, tokens hoje, tokens antes ou None): SKILL.md + arquivos de apoio, tiktoken o200k_base
 CUSTO = [
-    ("novo-clinux", 18544, None), ("novo-dinamico", 16395, None), ("novo-estatico", 16228, None),
-    ("novo-animati", 11154, None), ("auditoria", 3584, 7600), ("relatorio-prod", 2348, None),
-    ("relatorio-homolog", 2338, None), ("fix", 1102, 2800),
+    ("novo-clinux", 18628, None), ("novo-dinamico", 16479, None), ("novo-estatico", 16312, None),
+    ("novo-animati", 11238, None), ("auditoria", 3668, 7600), ("relatorio-prod", 2432, None),
+    ("relatorio-homolog", 2422, None), ("fix", 1186, 2800),
 ]
 
 # ---------------------------------------------------------------- desenho
@@ -131,7 +131,7 @@ def fluxo():
 
 def custo():
     fmt = lambda n: f"{n/1000:.1f}k".replace(".", ",")
-    mx, y = 18544, 152
+    mx, y = 18628, 152
     c = topo("Custo na sua sessão", "Parada, a suíte custa pouco.", limao("O peso só entra quando a skill roda."))
     for n, a, antes in CUSTO:
         c += t(40, y + 14, n, 14, INK, 550)

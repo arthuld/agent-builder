@@ -6,10 +6,14 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Grep, Glob, Bash
 metadata:
-  version: "4.0.0"
+  version: "4.0.1"
 ---
 
 # Auditar Agente Virtual
+
+> **Fora do Claude Code:** se o nome do cliente aparecer abaixo como variável não preenchida, use o que veio no pedido.
+> Se este texto termina num aviso de corte (*truncated*), a sua **primeira ação** é abrir este `SKILL.md` e ler da
+> linha do corte até o fim, antes de qualquer busca ou pergunta: as regras que faltam estão lá.
 
 Audita a configuração de `$ARGUMENTS` em cinco dimensões — **Fluxo · Lógica · Segurança · Conduta ·
 Eficiência** — e entrega um plano de correção aprovável. **Diagnostica e propõe; não altera nenhum arquivo do

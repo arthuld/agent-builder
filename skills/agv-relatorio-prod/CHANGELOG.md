@@ -1,5 +1,6 @@
 # Changelog — agv-relatorio-prod
 
+- **2.1.1** — **Uso no Antigravity e no opencode.** Aviso no topo: usar o nome do cliente que veio no pedido quando a variável não for preenchida e, se o texto chegar cortado, ler o resto do arquivo antes de tudo. Motivo: o Antigravity entrega só os primeiros 24.000 bytes da skill e não troca `$ARGUMENTS`.
 - **2.1.0** — Passo 0: canal de atendimento, responsável, atalho e chamado são perguntados ao usuário a
   cada geração, e sem os quatro a skill para. O relatório passa a sair também em HTML e PDF, pelo
   `relatorio_html.py` idêntico ao da `agv-relatorio-homolog`, no padrão visual Escallo. O conteúdo técnico

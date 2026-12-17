@@ -6,10 +6,14 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "1.8.0"
+  version: "1.8.1"
 ---
 
 # Criar Agente de Autoagendamento — Animati
+
+> **Fora do Claude Code:** se o nome do cliente aparecer abaixo como variável não preenchida, use o que veio no pedido.
+> Se este texto termina num aviso de corte (*truncated*), a sua **primeira ação** é abrir este `SKILL.md` e ler da
+> linha do corte até o fim, antes de qualquer busca ou pergunta: as regras que faltam estão lá.
 
 Cria a configuração de um agente que agenda exames direto no Animati (netpacs) do cliente `$ARGUMENTS`: identifica
 o paciente, busca unidade, plano, exame e horário, grava o agendamento e, sozinho, **anexa o pedido médico e

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/plugin-v2.17.0-a3e635?style=flat-square&labelColor=0a0a0a" alt="Plugin v2.17.0">
+  <img src="https://img.shields.io/badge/plugin-v2.18.0-a3e635?style=flat-square&labelColor=0a0a0a" alt="Plugin v2.18.0">
   <img src="https://img.shields.io/badge/padr%C3%A3o-Agent%20Skills-f0f0ee?style=flat-square&labelColor=0a0a0a" alt="Padrão Agent Skills">
   <img src="https://img.shields.io/badge/modelo%20alvo-gpt--5.4--nano-f0f0ee?style=flat-square&labelColor=0a0a0a" alt="Modelo alvo gpt-5.4-nano">
   <img src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-f0f0ee?style=flat-square&labelColor=0a0a0a" alt="Licença GPL-3.0">
@@ -67,30 +67,40 @@ claude plugin marketplace add https://github.com/arthuld/agent-builder
 claude plugin install agent-builder@agent-builder
 ```
 
-Instaladas, as skills valem em qualquer projeto. Não é preciso clonar o repositório.
+**Antigravity CLI (`agy`)**
+
+```bash
+agy plugin install https://github.com/arthuld/agent-builder
+```
+
+**opencode** (2.0.4 ou mais novo)
+
+```bash
+opencode plugin add github:arthuld/agent-builder
+```
+
+Instaladas, as skills valem em qualquer projeto, com o mesmo comando nos três: `/agv-auditoria MeuCliente`. Não é
+preciso clonar o repositório.
+
+> [!WARNING]
+> **Copiou as pastas `agv-*` para `~/.agents/skills/` antes?** Apague essas cópias. No Antigravity e no opencode elas
+> passam na frente do plugin, e você continua usando a versão antiga sem aviso.
 
 <details>
-<summary><b>Antigravity CLI</b> e <b>opencode</b></summary>
+<summary><b>O que muda em cada programa</b></summary>
 
 <br>
 
-**Antigravity CLI (`agy`)** usa o mesmo padrão de plugin. Os comandos foram conferidos, mas este plugin ainda não
-foi instalado por ele:
+| | Claude Code | Antigravity | opencode |
+|---|---|---|---|
+| **Acionar** | `/agv-...` | `/agv-...` | `/agv-...` ou `@agv-...` |
+| **Atualizar** | `claude plugin marketplace update agent-builder` e `claude plugin update agent-builder@agent-builder` | instalar de novo | `opencode plugin update` |
+| **Skill longa** | carrega inteira | carrega só o começo; a skill manda ler o resto | carrega inteira |
 
-```bash
-agy plugin install agent-builder@agent-builder
-```
+No opencode, use o comando na tela do programa: o `opencode run` trata `/agv-...` como texto comum.
 
-Quem vinha do Gemini CLI tem ainda `agy plugin import gemini`, que traz as extensões já instaladas lá.
-
-**opencode** não tem comando de instalação. Clone e copie as pastas `agv-*`:
-
-```powershell
-git clone https://github.com/arthuld/agent-builder.git; New-Item -ItemType Directory -Force ~/.agents/skills; Copy-Item -Recurse -Force agent-builder/skills/agv-* ~/.agents/skills/
-```
-
-Copie só as pastas `agv-*`, porque o opencode carrega tudo o que encontrar nas subpastas. Refaça a cópia a cada
-atualização. O caminho `~/.agents/skills/` também é lido pelo Antigravity.
+As skills foram escritas e testadas com o Claude. Nos outros dois, a qualidade da configuração depende do modelo que
+você escolher, então confira o resultado com o `verificar.py`.
 
 </details>
 
@@ -206,8 +216,8 @@ e reescrita.
 **O limite:** os testes medem se o Claude segue a skill, não como o `gpt-5.4-nano` se comporta com o agente pronto.
 Esse teste ainda é feito na plataforma.
 
-Outra conferência procura contradição entre as skills: as regras que se repetem entre elas passam hoje em **142 de
-142** verificações, também sem IA.
+Outra conferência procura contradição entre as skills: as regras que se repetem entre elas passam hoje em **151 de
+151** verificações, também sem IA.
 
 ### Estado atual
 
@@ -218,14 +228,14 @@ Outra conferência procura contradição entre as skills: as regras que se repet
 
 | Skill | Versão | Último resultado |
 |---|---|---|
-| `agv-novo-dinamico` | 2.9.0 | Nota máxima no caso completo (3 de 3 na 2.2.0); mudanças seguintes com teste do trecho alterado |
-| `agv-novo-estatico` | 3.9.0 | Nota máxima em 4 de 5 na 3.2.0; uma execução parou sem escrever, sem causa encontrada |
-| `agv-novo-clinux` | 2.0.0 | 2 de 2 no caso completo e 2 de 2 parando quando falta a relação de endpoints |
-| `agv-novo-animati` | 1.8.0 | 2 de 2 no fluxo do pedido (1.6.0); falta testar no sistema da clínica |
-| `agv-auditoria` | 4.0.0 | 3 de 3: achou todos os defeitos plantados, sem falso positivo |
-| `agv-fix` | 2.0.0 | 2 de 2 em cada um dos dois casos |
-| `agv-relatorio-homolog` | 3.0.0 | 2 de 2 com os dados e 2 de 2 perguntando quando faltam |
-| `agv-relatorio-prod` | 2.1.0 | 2 de 2 perguntando quando faltam os dados; 1 de 2 com eles |
+| `agv-novo-dinamico` | 2.9.1 | Nota máxima no caso completo (3 de 3 na 2.2.0); mudanças seguintes com teste do trecho alterado |
+| `agv-novo-estatico` | 3.9.1 | Nota máxima em 4 de 5 na 3.2.0; uma execução parou sem escrever, sem causa encontrada |
+| `agv-novo-clinux` | 2.0.1 | 2 de 2 no caso completo e 2 de 2 parando quando falta a relação de endpoints |
+| `agv-novo-animati` | 1.8.1 | 2 de 2 no fluxo do pedido (1.6.0); falta testar no sistema da clínica |
+| `agv-auditoria` | 4.0.1 | 3 de 3: achou todos os defeitos plantados, sem falso positivo |
+| `agv-fix` | 2.0.1 | 2 de 2 em cada um dos dois casos |
+| `agv-relatorio-homolog` | 3.0.1 | 2 de 2 com os dados e 2 de 2 perguntando quando faltam |
+| `agv-relatorio-prod` | 2.1.1 | 2 de 2 perguntando quando faltam os dados; 1 de 2 com eles |
 
 </details>
 
@@ -235,7 +245,7 @@ veja [evals/README.md](evals/README.md).
 ## Custo
 
 <p align="center">
-  <img src="assets/custo.svg" width="880" alt="Tokens lidos quando cada skill dispara: clinux 18,5 mil, dinamico 16,4 mil, estatico 16,2 mil, animati 11,2 mil, auditoria 3,6 mil, antes 7,6 mil, relatórios 2,3 mil cada e fix 1,1 mil, antes 2,8 mil.">
+  <img src="assets/custo.svg" width="880" alt="Tokens lidos quando cada skill dispara: clinux 18,6 mil, dinamico 16,5 mil, estatico 16,3 mil, animati 11,2 mil, auditoria 3,7 mil, antes 7,6 mil, relatórios 2,4 mil cada e fix 1,2 mil, antes 2,8 mil.">
 </p>
 
 Este é o custo na **sua sessão**, não o do agente gerado. O agente roda em `gpt-5.4-nano` na plataforma do cliente e

@@ -6,10 +6,14 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "2.9.0"
+  version: "2.9.1"
 ---
 
 # Criar Agente Virtual de Pré-Atendimento
+
+> **Fora do Claude Code:** se o nome do cliente aparecer abaixo como variável não preenchida, use o que veio no pedido.
+> Se este texto termina num aviso de corte (*truncated*), a sua **primeira ação** é abrir este `SKILL.md` e ler da
+> linha do corte até o fim, antes de qualquer busca ou pergunta: as regras que faltam estão lá.
 
 Cria a configuração completa de um agente virtual conversacional de pré-atendimento para o cliente
 `$ARGUMENTS`: um assistente que atende por WhatsApp, classifica a demanda, coleta os dados necessários e

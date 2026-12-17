@@ -6,10 +6,14 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "3.9.0"
+  version: "3.9.1"
 ---
 
 # Criar Agente Virtual Estático (Fluxo por Menu)
+
+> **Fora do Claude Code:** se o nome do cliente aparecer abaixo como variável não preenchida, use o que veio no pedido.
+> Se este texto termina num aviso de corte (*truncated*), a sua **primeira ação** é abrir este `SKILL.md` e ler da
+> linha do corte até o fim, antes de qualquer busca ou pergunta: as regras que faltam estão lá.
 
 Cria a configuração completa de um agente de pré-atendimento **estático** para o cliente `$ARGUMENTS`: o
 atendimento é uma árvore de menus numerados, cada folha coleta apenas o que aquela demanda exige, e toda
