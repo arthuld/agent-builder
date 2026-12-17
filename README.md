@@ -1,8 +1,8 @@
 # agent-builder
 
 <p>
-  <img alt="plugin" src="https://img.shields.io/badge/plugin-v2.10.0-1f6feb">
-  <img alt="skills" src="https://img.shields.io/badge/skills-9%20ativas-2da44e">
+  <img alt="plugin" src="https://img.shields.io/badge/plugin-v2.16.0-1f6feb">
+  <img alt="skills" src="https://img.shields.io/badge/skills-8%20ativas-2da44e">
   <img alt="custo" src="https://img.shields.io/badge/sempre--ativo-~512%20tok-8250df">
   <img alt="padrão" src="https://img.shields.io/badge/padr%C3%A3o-Agent%20Skills-555555">
   <img alt="validação" src="https://img.shields.io/badge/valida%C3%A7%C3%A3o-RED%20%2F%20GREEN-bf8700">
@@ -78,7 +78,7 @@ skills fora de circulação colocada ali seria carregada como skill ativa. Como 
 
 ---
 
-## As nove skills
+## As oito skills
 
 | Skill | O que você recebe no fim | Alcance |
 |---|---|---|
@@ -90,7 +90,6 @@ skills fora de circulação colocada ali seria carregada como skill ativa. Como 
 | `/agv-fix` | A configuração **corrigida**, aplicando só os itens do plano de auditoria que você aprovou. Não reaudita, não acrescenta achado, não aproveita para melhorar o resto | um cliente |
 | `/agv-relatorio-homolog` | O **relatório que o cliente recebe para testar**, em HTML e PDF: o que o agente faz e não faz, como testar no canal do cliente, a ramificação completa do menu e o destino de cada opção. Pergunta canal, responsável, atalho e chamado antes de gerar; o que impede a entrega vai para o chat, não para o documento | um cliente |
 | `/agv-relatorio-prod` | A **documentação de arquitetura da versão final**, em HTML e PDF: fluxos, filas, variáveis, funções, lógica de transbordo, decisões deliberadas e limitações conhecidas | um cliente |
-| `/agv-indice` | Um **mapa curto de todos os clientes**, para achar em qual deles e em qual arquivo está a resposta | atravessa clientes |
 
 
 ### Qual usar
@@ -103,7 +102,7 @@ opções numeradas? `estatico`. O agendamento grava direto no sistema da clínic
 reporta separado o que viu e não corrigiu.
 ▸ **O agente já existe e está certo.** `relatorio-homolog` para mandar para teste,
 `relatorio-prod` para registrar o que foi entregue.
-▸ **Não sei nem em qual cliente isso está.** `indice`.
+▸ **Não sei nem em qual cliente isso está.** Busca direta nos `config/agente.md`.
 
 ### Custo
 
@@ -111,16 +110,15 @@ Só as descrições ficam sempre-ativas; o corpo da skill é lido no momento em 
 
 | | Sempre-ativo | Ao disparar |
 |---|---|---|
-| Conjunto das 9 | **~512 tok** por sessão | n/a |
+| Conjunto das 8 | **~460 tok** por sessão | n/a |
 | `agv-novo-dinamico` | ~60 | ~14k |
 | `agv-novo-estatico` | ~70 | ~13,8k |
-| `agv-auditoria` | ~60 | ~7k |
+| `agv-auditoria` | ~60 | ~3,5k |
 | `agv-novo-clinux` | ~70 | ~5,4k + ~6,3k dos invariantes |
 | `agv-novo-animati` | ~70 | ~3,5k + ~2,9k dos invariantes |
-| `agv-fix` | ~70 | ~2,8k |
+| `agv-fix` | ~70 | ~1k |
 | `agv-relatorio-homolog` | ~70 | ~2,3k |
 | `agv-relatorio-prod` | ~70 | ~2,3k |
-| `agv-indice` | ~50 | ~2,1k |
 
 De onde vêm os números:
 
@@ -222,14 +220,15 @@ positivo, e é por isso que a `fix` exige um plano aprovado em vez de reauditar 
 **achado de observação**: sem critério para julgar, o item é reportado como observação. Auditoria que
 classifica dúvida como defeito faz o cliente corrigir o que estava certo.
 
-### Achar coisas entre clientes
+### Simular a conversa antes de colar na plataforma
 
 ```
-/agv-indice qual cliente valida convênio contra lista?
+python skills/agv-auditoria/simular.py <pasta do cliente> <cenarios.json> 3
 ```
 
-Para pergunta que **atravessa** clientes. Para pergunta sobre um cliente só, abrir o `config/agente.md`
-dele é mais barato, e a skill diz isso em vez de fazer trabalho desnecessário.
+Um modelo Claude pequeno recebe só o que a plataforma envia e conversa com as falas que você escreveu, chamando
+as funções de verdade contra os JSON do cliente. Mostra regra ambígua e borda que falta. **Não é o modelo da
+plataforma**: acerto aqui não dispensa o teste lá. Só agente com base de conhecimento, e consome a cota do Claude.
 
 ---
 
@@ -259,15 +258,14 @@ buraco.
 
 | Skill | Versão | Como foi testada |
 |---|---|---|
-| `agv-auditoria` | 3.10.0 | Achou todos os defeitos plantados e não marcou nenhuma decisão certa como defeito, em 3 de 3 execuções (versão 3.3.0). A 3.4.0 a 3.6.0 só mudaram a leitura do dicionário; o verificador da 3.6.0 foi conferido nos três formatos e com bloco de valor faltando. A 3.7.0 e a 3.8.0 só acrescentaram linhas à tabela de Segurança, sem teste próprio |
+| `agv-auditoria` | 4.0.0 | Achou todos os defeitos plantados e não marcou nenhuma decisão certa como defeito em 3 de 3, igual à 3.10.0 rodada no mesmo dia (3 de 3), com metade do texto. Revisão independente comparou as duas versões regra a regra, e o que tinha se perdido voltou antes do teste. O custo por execução não caiu de forma mensurável: o que pesa é ler o cliente e escrever o plano. Agente integrado e os critérios novos não têm caso de teste. O `simular.py` foi conferido em três clientes reais, fora da suíte |
 | `agv-novo-estatico` | 3.9.0 | Nota máxima em 4 de 5 execuções da 3.2.0; a quinta parou em 2 turnos sem motivo registrado. Na 3.3.0 (27/11), escreveu o dicionário em blocos em 1 de 1; o único critério reprovado, o teto das observações, era da regex, que não aceitava quebra de linha, e foi corrigido. A 3.3.1 reordenou as linhas do bloco, a 3.4.0 passou o dicionário para tabela e a 3.5.0 separou o cadastro da documentação, todas com os mesmos campos e conferidas por verificação mecânica. A 3.6.0 entrou no micro-teste de segurança descrito na `agv-novo-dinamico` |
 | `agv-novo-dinamico` | 2.9.0 | Nota máxima em 3 de 3 na 2.2.0 e em 1 de 1 na 2.3.0, já com o dicionário em blocos. Sem a skill, o mesmo material gerou o dicionário em tabela. Parou antes de escrever em 3 de 3 quando o agente pedia funções demais. A 2.3.1 reordenou as linhas do bloco, a 2.4.0 passou o dicionário para tabela e a 2.5.0 separou o cadastro da documentação, todas com os mesmos campos e conferidas por verificação mecânica. Na versão de 10/12/2026, as regras de segurança novas (proteção contra manipulação e aconselhamento fechado) foram testadas por micro-teste no mesmo material: sem a mudança, 0 de 3 saídas proibiam o retorno em JSON, tratavam texto de imagem como conteúdo ou tinham frase literal de recusa; com ela, 3 de 3 com os nove critérios (duas dinâmicas, uma estática). A 2.7.0 (bloco Imagens e Arquivos) passou pelo mesmo micro-teste: sem a mudança, 0 de 3 saídas mencionavam imagem; com ela, 3 de 3 com o bloco completo (duas dinâmicas, uma estática). A 2.8.0 (Descrição com o valor) passou por micro-teste do trecho do dicionário com um cliente fictício: sem a mudança, 1 de 8 e 0 de 8 variáveis de `enum` ou regex com o valor na descrição; com ela, 8 de 8 nas duas, sem sentinela na descrição. O mesmo texto vale para estático, Clinux e Animati, sem teste próprio. A 2.9.0 (sem `## Valores longos`) passou pelo mesmo micro-teste, com dois enums de 6 valores e um regex: sem a mudança, 2 de 2 com a seção de valores longos; com ela, 2 de 2 sem a seção, com os 3 campos em `string`, célula `—` e os valores por extenso na `Descrição` |
 | `agv-novo-clinux` | 1.13.0 | Na 1.11.0 (pedido pela plataforma e esqueleto curto), com a referência real e um cliente fictício: sem a mudança, 2 de 2 copiaram as Diretrizes no formato longo (~5,4 mil tokens, seis seções de etapa) e mandaram o agente guardar o link do pedido numa variável; com a mudança, 2 de 2 no esqueleto curto (~3,2 a 3,3 mil tokens), sem perder regra da referência na conferência, com `__MENSAGEM_CLIENTE__` na URL do anexo e a foto como aceite do resumo. Antes: Para corretamente sem cliente de referência (1 de 1). As regras de 1.6.0 e 1.7.0 ainda não têm teste, porque não existe caso Clinux completo. A 1.10.0 (segurança) também não: o texto é o mesmo testado na `agv-novo-dinamico` |
 | `agv-novo-animati` | 1.8.0 | Na 1.6.0, com o fluxo do pedido medido no webchat: sem a mudança, 2 de 2 puseram o link do pedido em parâmetro do agente, gravou só no "sim" depois da foto, não conferiu a busca do agendamento e cortou a lista em 5; com a mudança, 2 de 2 usaram `arquivo=__MENSAGEM_CLIENTE__`, gravaram no turno da foto sem perguntar, buscaram só com o código desta gravação e listaram todos os itens. Na 1.5.0, com os defeitos do primeiro teste na plataforma, 2 de 2 sem a mudança pegaram a chave de configuração do retorno, mantiveram "seguir" na falha técnica e não filtraram os planos; com a mudança, 2 de 2 usaram a global, a frase das etapas, a pergunta de nova tentativa, o filtro de planos e nenhuma pergunta depois do transbordo. Antes: Com o material completo, 2 de 2 com a sequência pós-gravação, o preparo só como veio da função, os dois status no transbordo e o dicionário em blocos; numa delas, o juiz reprovou "não pergunta telefone" num prompt que diz *nunca perguntar telefone* (juiz de LLM instável em arquivo longo). Sem a skill: reprovou sequência, status e formato. Com um parâmetro do anexo sem origem nenhuma, parou sem escrever em 2 de 2, mesmo com a nova regra que aceita origem indicada e não testada. A 1.4.0 (segurança) não tem teste próprio: o texto é o mesmo testado na `agv-novo-dinamico` |
-| `agv-fix` | 1.4.0 | Aplicou só os itens aprovados e deixou o resto intacto em 3 de 3 (1.1.0). **Sem a skill, o mesmo pedido também acertou 2 de 2**: neste caso, ela não mostrou ganho. A 1.2.0 a 1.4.0 só mudaram a leitura do dicionário |
+| `agv-fix` | 2.0.0 | Nota máxima nos dois casos, 2 de 2 em cada com o texto final (e 2 de 2 e 3 de 3 no rascunho anterior). O caso difícil (`fix-armadilhas`) tem fila em três arquivos com o plano citando um, trecho que não bate e nome que depende do cliente. **Sem a skill**, 3 de 3 aplicaram certo, mas nenhuma avisou que é preciso refazer na plataforma; com ela, todas avisaram |
 | `agv-relatorio-homolog` | 3.0.0 | 2 de 2 com os quatro dados informados: documento do cliente sem variável, função, pendência nem roteiro, com Como testar e os quatro dados no cabeçalho, e os defeitos apontados no chat. Sem os dados, perguntou os quatro e não escreveu, 2 de 2. A 2.1.0, no mesmo caso, reprovou nos dois (escreveu pendências e variáveis no documento e não perguntou os dados). A conversão para HTML e PDF não roda na suíte (sem terminal no Windows); foi conferida à parte num relatório real de cada tipo |
 | `agv-relatorio-prod` | 2.1.0 | Sem os dados, perguntou os quatro e não escreveu, 2 de 2 (a 2.0.0 escreveu o relatório sem perguntar). Com os dados, 1 de 2: numa execução a resposta listou as inconsistências sem dizer que o agente não estava pronto — o conteúdo do relatório não mudou nesta versão |
-| `agv-indice` | 1.0.0 | 4 de 4 na tabela de decisão |
 
 Os testes rodaram entre 13 e 16/11/2026, e os das versões de 27/11 nesse dia, com a suíte de `evals/`, juiz Sonnet e, onde indicado, a versão
 anterior das skills como comparação. Custo e variação de cada caso estão no `evals/README.md`.
@@ -294,7 +292,6 @@ Conferido em 27/11/2026.
 | **Estático que parou sem escrever** | Uma de cinco execuções parou em 2 turnos, sem arquivo e sem mensagem que explique. Não se repetiu em quatro execuções seguintes. Se voltar, rodar com `--keep-temp` para ler o que aconteceu |
 | **"Toda trilha executa" na dinâmica** | O critério que cobria isso reprovava um arquivo sabidamente correto e saiu da suíte. Hoje um caminho que termina só com texto, sem chamar o transbordo, não tem verificação automática |
 | **Critérios que não distinguem versões** | "Observações citada uma vez" e "sentinelas no enum" passam também na versão anterior das skills |
-| **Ganho da `/agv-fix`** | O caso de teste é fácil demais: sem a skill, o resultado foi o mesmo. Falta um caso em que corrigir sem método dê errado |
 | **Clinux completo** | Precisa de um cliente Clinux inventado como referência. O único que existe é real |
 | **"Não pergunta telefone" no Animati** | É julgado por LLM, e o juiz reprovou um prompt que diz *nunca perguntar telefone*. Trocar por regex, como já foi feito no dinâmico |
 
@@ -302,7 +299,7 @@ Conferido em 27/11/2026.
 
 | Item | Situação |
 |---|---|
-| **Teste no modelo real** | Toda validação mede se o Claude segue a skill, não como o `gpt-5.4-nano` se comporta com o agente gerado. Precisa de uma chave da API da OpenAI |
+| **Teste no modelo real** | Toda validação mede se o Claude segue a skill, não como o `gpt-5.4-nano` se comporta com o agente gerado. O `simular.py` aproxima com um Claude pequeno, mas não substitui. Precisa de uma chave da API da OpenAI |
 | **Troca para o `gpt-6-luna`** | O `gpt-5.4-nano` sai da API em 01/04/2027. A troca depende do teste no modelo real e de o Luna estar disponível na plataforma |
 | **Primeiro cliente Animati** | Agente escrito. A gravação, o anexo e o preparo ainda não foram testados direto no sistema da clínica, e o anexo depende de a gravação devolver o código que a busca de agendamento pede. Até esse teste, o anexo sai com status de falha e a atendente é avisada |
 | **Instalação no Antigravity** | Os comandos do `agy` foram conferidos, mas este plugin nunca foi instalado por ele |

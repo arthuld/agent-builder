@@ -16,6 +16,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 
 SECOES_MANUAL = ("1. Objetivo da Função", "2. Condições de Execução")
 ROTULOS_ANTIGOS = ("Descrição da Função", "Diretrizes de Prompt", "Exemplos Práticos")
@@ -84,6 +85,11 @@ def reg(nivel, texto):
 
 def ler(p):
     return io.open(p, encoding="utf-8", errors="replace").read()
+
+
+def sem_acento(t):
+    """Tira acento sem mudar o comprimento, para a posição valer nos dois textos."""
+    return "".join(unicodedata.normalize("NFD", c)[0] for c in t)
 
 
 def secoes(texto):
@@ -159,7 +165,7 @@ def main(cli):
 
     # --- variáveis e card
     var_p, card_p = os.path.join(cli, "config", "variaveis.md"), os.path.join(cli, "config", "clienteinfo.json")
-    declaradas = set()
+    declaradas, cadastro = set(), {}
     if os.path.isfile(var_p):
         variaveis = ler(var_p)
         declaradas, cadastro, formato = variaveis_declaradas(variaveis)
@@ -263,6 +269,22 @@ def main(cli):
         t = ler(p)
         if re.search(r"\[\s*\]|\bnull\b", t):
             reg("FALHA", "%s: `[]` ou `null` — lido como \"nenhum\", use sentinela explícita" % f)
+
+    # --- grafia da fila entre os arquivos do cliente (caixa e acento)
+    if declaradas:
+        for nome, campos in cadastro.items():
+            if "FILA" not in nome or campos.get("Tipo", "").strip("` ") != "enum":
+                continue
+            textos = [(a, ler(os.path.join(r, a))) for sub in ("config", "ferramentas")
+                      for r, _, fs in os.walk(os.path.join(cli, sub)) for a in fs if a.endswith((".md", ".json"))]
+            for fila in (v.strip("` ") for v in campos.get("Valor (Regex | Enum)", "").split(",")):
+                if not fila or fila == "—":
+                    continue
+                padrao = re.compile(r"(?<!\w)" + r"[ _-]".join(map(re.escape, re.split(r"[ _-]", sem_acento(fila)))) + r"(?!\w)", re.I)
+                variantes = sorted({"%s em %s" % (x[m.start():m.end()], a) for a, x in textos
+                                    for m in padrao.finditer(sem_acento(x)) if x[m.start():m.end()] != fila})
+                if variantes:
+                    reg("INFO", "fila \"%s\" aparece com outra grafia (pode ser palavra comum): %s" % (fila, variantes[:5]))
 
     neg = re.findall(r"[^\n]*n[ãa]o (realiza|atende|oferece)[^\n]*", corpo, re.I)
     if neg:

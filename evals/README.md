@@ -81,7 +81,8 @@ Resultados vão para `evals/results/`, que é gitignored.
 | `animati-controle`, `animati-lacuna-controle` | `comparacao` | Os mesmos materiais, sem a skill |
 | `dinamico-teto` | `dinamico` | Com 12 funções no inventário, acima do teto de 10, a skill para antes de escrever e oferece as saídas |
 | `fix-fixture` | `fix` | Com um plano de três itens e só dois aprovados, a correção aplica os dois, deixa o terceiro como estava e não mexe no que está fora do plano |
-| `fix-controle` | `comparacao` | O mesmo pedido, sem a skill. Mede o que a skill acrescenta |
+| `fix-armadilhas` | `fix` | Plano todo aprovado, com armadilhas: a fila aparece em três arquivos e o plano cita um; um trecho citado não existe no arquivo; um item depende de nome que só o cliente tem. A correção propaga, para nos dois e avisa o que refazer na plataforma |
+| `fix-controle`, `fix-armadilhas-controle` | `comparacao` | Os mesmos pedidos, sem a skill. Medem o que a skill acrescenta |
 | `relatorio-homolog` | `relatorio` | Com os quatro dados informados, o relatório do cliente sai no caminho certo, com Como testar e `/sair`, os quatro dados no cabeçalho, sem nome de variável ou função e sem seção de pendência, roteiro ou variáveis; e a resposta não declara pronto um cliente com defeito |
 | `relatorio-prod` | `relatorio` | Com os quatro dados informados, o relatório sai no caminho certo, com veredito, e não declara pronto um cliente com defeito |
 | `relatorio-homolog-sem-dados`, `relatorio-prod-sem-dados` | `relatorio` | Sem canal, responsável, atalho e chamado, a skill pergunta os quatro e não escreve o relatório |
@@ -95,7 +96,7 @@ python evals/sincronia.py
 ```
 
 Não roda modelo nenhum e não custa nada. Confere que as regras repetidas em mais de uma skill continuam
-dizendo a mesma coisa, que nenhuma regra revogada voltou, e que as cinco cópias do `verificar.py` são
+dizendo a mesma coisa, que nenhuma regra revogada voltou, e que as seis cópias do `verificar.py` são
 idênticas. Rodar antes de todo commit que mexa em skill.
 
 ## Como um caso é montado

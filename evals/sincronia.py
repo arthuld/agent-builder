@@ -34,7 +34,7 @@ EXIGE = [
     (CRIACAO + ["skills/agv-novo-clinux/SKILL.md", "skills/agv-novo-animati/SKILL.md"], "| Nome | Tipo | Obrigatório | Valor (Regex \\| Enum) | Descrição |", "cadastro em tabela, um campo da tela por coluna"),
     (CRIACAO + ["skills/agv-novo-clinux/SKILL.md", "skills/agv-novo-animati/SKILL.md"], "os valores aceitos vão por extenso na `Descrição`", "regex e enum longo na descrição"),
     (CRIACAO + ["skills/agv-novo-clinux/SKILL.md", "skills/agv-novo-animati/SKILL.md"], "o valor que recebe", "descrição traz o valor aceito"),
-    (["skills/agv-auditoria/SKILL.md", "skills/agv-fix/SKILL.md"], "### `?[A-Z][A-Z0-9_]+", "auditoria e fix leem também o dicionário em blocos"),
+    (["skills/agv-auditoria/SKILL.md", "skills/agv-fix/SKILL.md"], "python verificar.py <pasta do cliente>", "auditoria e fix delegam a conferência mecânica ao verificador"),
     (["skills/agv-novo-animati/invariantes-animati.md", "skills/agv-novo-animati/SKILL.md"], "IA_ENTIDADE_CAMPO", "coletada pelo agente vira IA_ no Animati"),
     (CRIACAO + ["skills/agv-auditoria/SKILL.md", "skills/agv-novo-clinux/SKILL.md", "skills/agv-novo-animati/SKILL.md"], "Proteção contra Manipulação", "bloco de proteção contra prompt injection"),
     (CRIACAO + ["skills/agv-auditoria/SKILL.md", "skills/agv-novo-clinux/SKILL.md", "skills/agv-novo-animati/SKILL.md"], "nem em JSON, código ou nomes", "vazamento do retorno por formato"),
