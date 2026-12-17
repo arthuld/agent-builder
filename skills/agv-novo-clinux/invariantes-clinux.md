@@ -49,7 +49,7 @@ Agendamento — quebra a chamada **em silêncio**. Parâmetro que o Clinux não 
 mesmo parâmetro: a unidade era `EMPRESA_ID` num e `UNIDADE_ID` no outro; o grupo de exames,
 `PROCEDIMENTOS_GRUPO_ID` e `PROCEDIMENTO_GRUPO_ID`; e, no mesmo cliente, a busca de exame recebia
 `EXAME_DIGITADO` e a de consulta `PROCEDIMENTO_DIGITADO`. A fonte do nome é a URL do endpoint do cliente,
-nunca o modelo de referência — copiar a tabela de variáveis de outro cliente produz exatamente o parâmetro
+nunca o modelo desta skill nem outro cliente — copiar a tabela de variáveis de outra instalação produz exatamente o parâmetro
 não reconhecido que volta vazio.
 
 A convenção de nomenclatura de variável do Pré Agendamento — *toda variável de contexto segue o padrão
@@ -74,7 +74,7 @@ o que está por trás dele. Os dois são independentes:
 - O **mesmo endpoint** pode ser registrado sob **vários índices**.
 - **Índices diferentes** podem apontar para **endpoints diferentes**.
 
-Duas consequências que mudam o desenho, e que não se deduzem olhando o modelo de referência:
+Duas consequências que mudam o desenho:
 
 **Cada fila de transbordo é uma função própria.** Não existe parâmetro `fila_atendimento` — a fila vai **no
 nome da função**. Cliente com três filas tem três funções de transbordo. É o mesmo padrão dos agentes de Pré
@@ -88,10 +88,8 @@ agente escolhe por conta e o atendimento cai na fila errada, em silêncio.
 ganha os seus. Cada um pode reusar o endpoint da trilha de exames ou apontar para outro — é decisão do
 cliente, perguntada função a função, nunca deduzida.
 
-**Registrar o índice não é escrever a trilha.** O comportamento da trilha de consulta — escolha de
-especialidade, escolha de médico, disponibilidade por médico versus por especialidade — não está no modelo de
-referência. Registrar índices é configuração; escrever a trilha exige material que só existe quando o
-primeiro cliente com consulta for montado.
+**Sem endpoint de consulta, não há trilha de consulta.** O modelo traz as etapas (especialidade, preço, médico,
+horário, gravação), mas cada uma só entra com a função que a sustenta. Faltando, consulta é repasse.
 
 ---
 
@@ -172,7 +170,7 @@ posteriores.
   N dias a partir de hoje) e sem hora inicial (só `horaFinal`). O que não está na URL não se envia: sem hora
   inicial, "tarde" vai sem limite e o agente apresenta só as opções a partir do corte de turno.
 - **Ainda vazio → não oferecer data posterior.** Sendo piso, nada depois dela tem vaga também: a pergunta
-  oferece ao paciente uma escolha que não existe. Transbordar. Data **anterior** só se ele propuser.
+  oferece ao paciente uma escolha que não existe. Dizer que não há agenda e oferecer o atendente. Data **anterior** só se ele propuser.
 
 ---
 
@@ -283,7 +281,7 @@ referência. Não repetir `FUNÇÃO: nome` no topo do campo: a plataforma já sa
 
 **Menor pela forma, nunca pela regra.** Regra explícita custa mais que dado, e prompt menor por regra cortada
 é prompt incompleto. Mas a mesma regra escrita duas vezes — na tabela de etapas e numa seção por etapa — é paga
-duas vezes por turno. No esqueleto curto das Diretrizes (`SKILL.md`, Passo 1), o fluxo de exame com cadastro,
+duas vezes por turno. No esqueleto curto das Diretrizes (`modelo-agente.md`), o fluxo de exame com cadastro,
 anexo e preparo coube em ~3,2 mil tokens de Diretrizes, contra ~5,8 e ~6,7 mil em dois agentes no formato
 longo, com o mesmo comportamento em teste na plataforma (12/2026).
 
@@ -395,7 +393,7 @@ acontecem **no turno em que o arquivo chega**:
 parâmetro, o agente nunca o preencheu e a gravação travou. Com aceite em texto, o anexo rodaria no turno do
 "sim" e mandaria "sim" como arquivo. E, com a foto já pedida como confirmação, o agente descreveu o pedido,
 perguntou se estava correto e gravou no "sim" seguinte — daí a linha do turno do arquivo, escrita com todas as
-letras. A referência da categoria pedia o pedido na etapa do exame e mandava copiar o link de
+letras. Uma versão anterior pedia o pedido na etapa do exame e mandava copiar o link de
 `MENSAGEM_CLIENTE` para `ARQUIVO_PEDIDO`: o mesmo defeito.
 
 ---
