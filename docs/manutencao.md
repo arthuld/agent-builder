@@ -45,6 +45,8 @@ Os números ficam no topo de `assets/gerar.py`. Edite e rode:
 python assets/gerar.py
 ```
 
-▸ **Tokens ao disparar:** `tiktoken` (`o200k_base`) sobre o `SKILL.md` e os arquivos de apoio da skill.
-▸ **Tokens por sessão:** `claude plugin details agent-builder`, linha *Always-on*.
-▸ **Testes:** só entra resultado que teve comparação, e o total de execuções vai junto.
+- **Tokens ao disparar:** `tiktoken` (`o200k_base`) sobre o `SKILL.md` e os arquivos de apoio da skill.
+- **Tokens por sessão:** `claude plugin details agent-builder`, linha *Always-on*.
+- **Verificador:** o trecho é gerado da saída real. Se o texto do `verificar.py` mudar, o script avisa.
+- **Sincronia:** o total de verificações está escrito em "Resultados", no README. Muda quando a tabela de `evals/sincronia.py` muda.
+- **Testes:** só entra resultado que teve comparação, e o total de execuções vai junto.

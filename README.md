@@ -44,6 +44,17 @@ produção se repetem:
 As skills transformam esse acúmulo em processo. **Cada regra vem com o motivo ao lado**, porque regra sem motivo é
 a que a próxima revisão apaga, trazendo o defeito de volta.
 
+<p align="center">
+  <img src="assets/verificador.svg" width="880" alt="Trecho da saída do verificador numa clínica fictícia: quatro itens aprovados, cinco falhas, entre elas aviso de transferência escrito no prompt, e o custo do agente por turno, 1.069 tokens.">
+</p>
+
+Parte dessa conferência nem precisa de IA. O `verificar.py` acompanha as skills, roda em qualquer configuração pronta e
+não consome tokens. Com o repositório clonado:
+
+```bash
+python skills/agv-auditoria/verificar.py <pasta do cliente>
+```
+
 ## Instalação
 
 **Claude Code**
@@ -85,23 +96,16 @@ atualização. O caminho `~/.agents/skills/` também é lido pelo Antigravity.
 
 ## As oito skills
 
-| | Skill | O que você recebe |
-|---|---|---|
-| **Criar** | `/agv-novo-dinamico` | Agente de **conversa livre**: o usuário escreve o que quer e o agente conduz |
-| | `/agv-novo-estatico` | Agente de **menus numerados**, que também responde pergunta fora do menu |
-| | `/agv-novo-clinux` | Agente que **agenda direto** no clinux-genesis, exames e consultas |
-| | `/agv-novo-animati` | Agente que **agenda direto** no Animati (netpacs), anexa o pedido e envia o preparo sozinho |
-| **Auditar** | `/agv-auditoria` | **Plano de correção** item a item, com arquivo, linha e efeito em produção. Não aplica nada |
-| **Corrigir** | `/agv-fix` | A configuração corrigida, **só com os itens que você aprovou** |
-| **Documentar** | `/agv-relatorio-homolog` | Relatório **para o cliente testar**, em HTML e PDF |
-| | `/agv-relatorio-prod` | **Documentação de arquitetura** da versão final, em HTML e PDF |
-
-**Qual usar?**
-
-- **Vou criar do zero.** O usuário digita livremente? `dinamico`. Escolhe opções numeradas? `estatico`. O
-  agendamento grava no sistema da clínica? `clinux` ou `animati`.
-- **O agente existe e algo está errado.** `auditoria` e, depois de aprovar o plano, `fix`.
-- **O agente está certo.** `relatorio-homolog` para mandar para teste, `relatorio-prod` para registrar a entrega.
+| | Skill | Use quando | O que você recebe |
+|---|---|---|---|
+| **Criar** | `/agv-novo-dinamico` | o usuário escreve livremente | Agente de **conversa livre** |
+| | `/agv-novo-estatico` | o usuário escolhe opções numeradas | Agente de **menus**, que também responde pergunta fora do menu |
+| | `/agv-novo-clinux` | a clínica usa o clinux-genesis | Agente que **agenda direto** no sistema, exames e consultas |
+| | `/agv-novo-animati` | a clínica usa o Animati (netpacs) | Agente que **agenda direto**, anexa o pedido e envia o preparo |
+| **Auditar** | `/agv-auditoria` | algo está errado, ou antes de mexer | **Plano de correção** item a item. Não aplica nada |
+| **Corrigir** | `/agv-fix` | você já aprovou o plano | A configuração corrigida, **só com os itens aprovados** |
+| **Documentar** | `/agv-relatorio-homolog` | o agente vai para teste | Relatório **para o cliente**, em HTML e PDF |
+| | `/agv-relatorio-prod` | a versão final está pronta | **Documentação de arquitetura**, em HTML e PDF |
 
 ## Como usar
 
@@ -122,7 +126,11 @@ gênero do agente, saudação, filas reais, regras de negócio. O material pode 
 comando.
 
 **Quem diagnostica não aplica.** Essa separação impede a auditoria de "consertar" o que estava certo por causa de um
-falso positivo. Dúvida sem critério para julgar sai como observação, não como defeito.
+falso positivo. Dúvida sem critério para julgar sai como observação, não como defeito. Cada item do plano chega assim:
+
+<p align="center">
+  <img src="assets/plano.svg" width="880" alt="Item do plano, gravidade alta: o agente promete responder horário e nenhuma função devolve horário. Onde: agente.md, linhas 31 e 42. Efeito: o modelo inventa um horário e encerra como resolvido. Correção: criar get_horarios; até lá, mandar para uma pessoa.">
+</p>
 
 <details>
 <summary><b>A pasta que a skill gera</b></summary>
@@ -198,7 +206,15 @@ e reescrita.
 **O limite:** os testes medem se o Claude segue a skill, não como o `gpt-5.4-nano` se comporta com o agente pronto.
 Esse teste ainda é feito na plataforma.
 
+Outra conferência procura contradição entre as skills: as regras que se repetem entre elas passam hoje em **142 de
+142** verificações, também sem IA.
+
 ### Estado atual
+
+<details>
+<summary><b>Versão e último resultado de cada skill</b></summary>
+
+<br>
 
 | Skill | Versão | Último resultado |
 |---|---|---|
@@ -210,6 +226,8 @@ Esse teste ainda é feito na plataforma.
 | `agv-fix` | 2.0.0 | 2 de 2 em cada um dos dois casos |
 | `agv-relatorio-homolog` | 3.0.0 | 2 de 2 com os dados e 2 de 2 perguntando quando faltam |
 | `agv-relatorio-prod` | 2.1.0 | 2 de 2 perguntando quando faltam os dados; 1 de 2 com eles |
+
+</details>
 
 O detalhe de cada teste e o que ainda falta estão em [docs/validacao.md](docs/validacao.md). Para rodar a suíte,
 veja [evals/README.md](evals/README.md).
@@ -241,19 +259,24 @@ republicar uma skill, [docs/manutencao.md](docs/manutencao.md).
 Copyright (C) 2026 [Arthur Lage Drumond](https://github.com/arthuld). Licenciado sob a **GNU GPL versão 3**
 (`GPL-3.0-only`), com os dois termos adicionais abaixo. O texto completo está em [LICENSE](LICENSE); em resumo:
 
-▸ **Pode** usar, inclusive no trabalho e para fins comerciais, estudar, copiar, fazer fork e modificar.
-▸ **Se distribuir ou publicar** o projeto ou algo baseado nele: mantenha a mesma licença, entregue o código-fonte,
+- **Pode** usar, inclusive no trabalho e para fins comerciais, estudar, copiar, fazer fork e modificar.
+- **Se distribuir ou publicar** o projeto ou algo baseado nele: mantenha a mesma licença, entregue o código-fonte,
 preserve os avisos de autoria e indique o que mudou.
-▸ **Uso interno**, sem distribuir, não obriga a publicar nada.
-▸ **Sem garantia.** Revise e teste a configuração gerada antes de pôr em produção.
+- **Uso interno**, sem distribuir, não obriga a publicar nada.
+- **Sem garantia.** Revise e teste a configuração gerada antes de pôr em produção.
+
+<details>
+<summary><b>Fork, contribuições e termos adicionais</b></summary>
+
+<br>
 
 Para publicar uma versão sua, prefira um **fork** no GitHub, que mantém o vínculo com o original. É um pedido, não
 uma condição da licença.
 
 **Sugestões e contribuições.** São bem-vindas por issue ou pull request, e o autor decide o que entra:
 
-▸ **Nenhum dado de cliente pode ser enviado.**
-▸ **Quem contribui continua autor do que escreveu**, mas permite que Arthur Lage Drumond use, modifique e
+- **Nenhum dado de cliente pode ser enviado.**
+- **Quem contribui continua autor do que escreveu**, mas permite que Arthur Lage Drumond use, modifique e
 relicencie a contribuição.
 
 Os termos completos estão em [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -267,3 +290,5 @@ contendo trechos dos modelos delas, **não** ficam sujeitos à GPL: quem os gero
 nos termos que quiser. A permissão não alcança as skills, os scripts nem cópias deles.
 
 Marcas e nomes de produtos citados pertencem aos seus donos; esta licença não concede direito sobre eles.
+
+</details>

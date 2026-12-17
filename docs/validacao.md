@@ -10,12 +10,12 @@ saber se a skill agrega ou se o modelo acertaria sozinho.
 
 O método pega o que revisão de código não pega:
 
-▸ Uma skill de criação **perdeu para o próprio controle**: 8/8 sem skill contra 7/8, 8/8 e 7/8 com ela.
+- Uma skill de criação **perdeu para o próprio controle**: 8/8 sem skill contra 7/8, 8/8 e 7/8 com ela.
 Foi arquivada e reescrita.
-▸ Uma auditoria sem skill escreveu o encerramento como mensagem (*"estou te encaminhando"*) em vez de
+- Uma auditoria sem skill escreveu o encerramento como mensagem (*"estou te encaminhando"*) em vez de
 execução da função, e inventou uma exceção à entrega única.
-▸ Duas correções vieram de execuções de teste que **rejeitaram a regra recém-escrita e estavam certas**.
-▸ O critério de formato de prompt entrou com baseline de **0/3** apontando o defeito e **3/3** achando o
+- Duas correções vieram de execuções de teste que **rejeitaram a regra recém-escrita e estavam certas**.
+- O critério de formato de prompt entrou com baseline de **0/3** apontando o defeito e **3/3** achando o
 defeito-controle plantado no mesmo arquivo, prova de que a lacuna era de critério, não de atenção.
 
 O controle é o que torna um GREEN interpretável. Um braço de tratamento que acerta sozinho não provou
@@ -40,9 +40,9 @@ anterior das skills como comparação. Custo e variação de cada caso estão no
 
 Dois verificadores não dependem de modelo e rodam de graça:
 
-▸ `python skills/agv-auditoria/verificar.py <pasta do cliente>` confere um agente pronto: seções, blocos
+- `python skills/agv-auditoria/verificar.py <pasta do cliente>` confere um agente pronto: seções, blocos
 obrigatórios, card, manuais, dados e o custo por turno. O mesmo arquivo está nas seis skills que o usam. Lê o dicionário nos dois formatos, o atual e a tabela antiga.
-▸ `python evals/sincronia.py` confere que as regras repetidas entre as skills continuam dizendo a mesma
+- `python evals/sincronia.py` confere que as regras repetidas entre as skills continuam dizendo a mesma
 coisa. Nas skills de antes desta versão, ele aponta 31 divergências.
 
 A regra de destino de pasta, comum às três skills de criação, tem teste próprio: **5 de 5**. Em diretório
