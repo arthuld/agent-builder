@@ -304,7 +304,6 @@ Conferido em 27/11/2026.
 | **Primeiro cliente Animati** | Agente escrito. A gravação, o anexo e o preparo ainda não foram testados direto no sistema da clínica, e o anexo depende de a gravação devolver o código que a busca de agendamento pede. Até esse teste, o anexo sai com status de falha e a atendente é avisada |
 | **Instalação no Antigravity** | Os comandos do `agy` foram conferidos, mas este plugin nunca foi instalado por ele |
 | **Separador do enum na tela** | O dicionário escreve os valores de enum separados por vírgula. Falta confirmar que é assim que o campo `Valor (Regex \| Enum)` da plataforma os lê |
-| **LICENSE** | O repositório é público, mas o manifesto diz `UNLICENSED` e não há arquivo de licença. Sem ele, ninguém tem permissão formal para usar ou copiar as skills |
 
 ---
 
@@ -357,3 +356,37 @@ git status --short
 
 Histórico de git não se apaga depois do push. Um relatório com nome de cliente, regra de negócio e fila
 publicado num repositório de plugin não volta atrás.
+
+---
+
+## Licença
+
+Copyright (C) 2026 [Arthur Lage Drumond](https://github.com/arthuld). Licenciado sob a **GNU GPL versão 3**
+(`GPL-3.0-only`), com os dois termos adicionais abaixo. O texto completo está em [LICENSE](LICENSE); em resumo:
+
+▸ **Pode** usar, inclusive no trabalho e para fins comerciais, estudar, copiar, fazer fork e modificar.
+▸ **Se distribuir ou publicar** o projeto ou algo baseado nele: mantenha a mesma licença, entregue o código-fonte,
+preserve os avisos de autoria e indique o que mudou.
+▸ **Uso interno**, sem distribuir, não obriga a publicar nada.
+▸ **Sem garantia.** Revise e teste a configuração gerada antes de pôr em produção.
+
+Para publicar uma versão sua, prefira um **fork** no GitHub, que mantém o vínculo com o original. É um pedido, não
+uma condição da licença.
+
+**Sugestões e contribuições.** São bem-vindas por issue ou pull request, e o autor decide o que entra:
+
+▸ **Nenhum dado de cliente pode ser enviado.**
+▸ **Quem contribui continua autor do que escreveu**, mas permite que Arthur Lage Drumond use, modifique e
+relicencie a contribuição.
+
+Os termos completos estão em [CONTRIBUTING.md](CONTRIBUTING.md).
+
+**Termo adicional (seção 7(b) da GPL).** Quem distribuir o projeto ou uma obra baseada nele deve manter, no README
+ou nos avisos legais, a atribuição: *"Baseado em agent-builder, de Arthur Lage Drumond —
+https://github.com/arthuld/agent-builder"*.
+
+**Permissão adicional (seção 7 da GPL).** As configurações de agente e os relatórios gerados com as skills, mesmo
+contendo trechos dos modelos delas, **não** ficam sujeitos à GPL: quem os gerou pode usar, vender e manter em sigilo
+nos termos que quiser. A permissão não alcança as skills, os scripts nem cópias deles.
+
+Marcas e nomes de produtos citados pertencem aos seus donos; esta licença não concede direito sobre eles.
