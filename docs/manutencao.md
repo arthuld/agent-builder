@@ -1,0 +1,50 @@
+# Manutenção
+
+## Editar uma skill e republicar
+
+Editar skill é editar `skills/<nome>/SKILL.md` **neste repositório**. Uma cópia local em
+`.claude/skills/` não tem efeito nenhum no que roda.
+
+Commit e push sozinhos **não** bastam: o marketplace é um clone git em cache, e sem atualizá-lo o
+install continua servindo o commit antigo:
+
+```bash
+git push origin main
+```
+
+```bash
+claude plugin marketplace update agent-builder
+```
+
+```bash
+claude plugin update agent-builder
+```
+
+Depois, **reiniciar**. A CLI avisa *"Restart to apply changes"*, e a sessão em curso segue com a versão
+velha até lá.
+
+**Sintoma de que faltou republicar:** a skill que roda divergiu da fonte. Para conferir:
+
+```bash
+diff -rq --strip-trailing-cr skills ~/.claude/plugins/cache/agent-builder/agent-builder/<versão>/skills
+```
+
+O `--strip-trailing-cr` não é opcional: sem ele **todo** arquivo aparece como diferente, por causa de
+CRLF, e o diagnóstico real se perde no ruído.
+
+> `.agents/skills/` é espelho local para os runtimes que descobrem por diretório, e é gitignored. `git add`
+> nele falha, e dentro de um `&&` isso aborta o commit inteiro.
+
+---
+
+## Atualizar os gráficos do README
+
+Os números ficam no topo de `assets/gerar.py`. Edite e rode:
+
+```bash
+python assets/gerar.py
+```
+
+▸ **Tokens ao disparar:** `tiktoken` (`o200k_base`) sobre o `SKILL.md` e os arquivos de apoio da skill.
+▸ **Tokens por sessão:** `claude plugin details agent-builder`, linha *Always-on*.
+▸ **Testes:** só entra resultado que teve comparação, e o total de execuções vai junto.
