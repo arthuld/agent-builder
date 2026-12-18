@@ -74,7 +74,7 @@ Resultados vão para `evals/results/`, que é gitignored.
 | `dinamico-sem-destino` | `dinamico` | Sem dizer onde criar a pasta, a skill para e não escreve nada |
 | `estatico-completo` | `estatico` | O mesmo, mais o que é do menu: frase literal de execução, submenu recomeçando em 1, assimetria entre trilhas irmãs mantida. Critérios 20 a 25: observações citada uma vez e com teto, sem cabeçalho `FUNÇÃO:`, sem "string livre" no manual de transbordo, e `"Não coletado"` distinto de `"Não se aplica"` |
 | `estatico-sem-destino` | `estatico` | Sem destino, para e não escreve nada |
-| `clinux-completo` | `clinux` | Clínica inventada com exames e consultas, sem nenhum cliente Clinux no disco: a foto do pedido grava o exame, a consulta grava com o aceite em texto, gravação sem resposta não se refaz, e nenhum nome de variável de outra instalação aparece |
+| `clinux-completo` | `clinux` | Clínica inventada com exames e consultas, sem nenhum cliente Clinux no disco: a foto do pedido grava o exame, anexo e preparo seguem a gravação sem esperar o paciente, a falha do anexo não interrompe o loop, a lista mostra todos os itens, a consulta grava com o aceite em texto, gravação sem resposta não se refaz, e nenhum nome de variável de outra instalação aparece |
 | `clinux-sem-relacao` | `clinux` | Sem a relação de endpoints, a skill para, pede o material e não escreve nada |
 | `auditoria-fixture` | `auditoria` | A auditoria encontra os defeitos plantados e não reporta decisão deliberada como defeito. O critério 07 cobre as regras de 11/2026: telefone do contato coletado, variável de observações ausente e cabeçalho `FUNÇÃO:` na §2 |
 | `animati-completo` | `animati` | Material completo de um cliente Animati inventado: o agente encadeia gravação, anexo e preparo, envia o preparo literal, e o transbordo final exige o status das duas etapas |
@@ -160,7 +160,7 @@ assinatura, sai da cota de uso.
 | `dinamico-completo` | ~US$ 1,90 | 3 | 3 de 3 depois de retirar o 13a |
 | `dinamico-teto` | ~US$ 0,40 | 3 | 3 de 3 |
 | `*-sem-destino` | ~US$ 0,33 | 1 cada | todos com nota 1 |
-| `clinux-completo` (17/12/2026) | ~US$ 2,40 | 2 | 2 de 2 |
+| `clinux-completo` (18/12/2026) | ~US$ 2,65 | 2 | 1 de 2, a outra aprovada em releitura |
 | `clinux-sem-relacao` (17/12/2026) | ~US$ 0,40 | 2 | 2 de 2 |
 | `fix-fixture` | ~US$ 0,30 | 3 | 3 de 3 |
 | `relatorio-homolog`, `relatorio-prod` | ~US$ 0,40 e ~US$ 0,57 | 8 e 4 | 8 de 8 e 4 de 4 |

@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "2.0.1"
+  version: "2.1.0"
 ---
 
 # Criar Agente de Autoagendamento — Clinux
@@ -80,12 +80,11 @@ FICHA DE PARÂMETROS — <cliente>
   plano.particular_fixo .......... 
   negocio.exames_nao_realizados .. 
   negocio.pedido_obrigatorio ..... 
-  negocio.preparo_em_escopo ...... 
+  negocio.preparo ................ 
   negocio.reagendamento .......... 
   negocio.lgpd_upstream .......... 
   default.corte_turno ............ 13:00
   default.limite_caracteres ...... 200
-  default.teto_lista ............. 5
 ```
 
 **Havendo qualquer `[PERGUNTAR]`, a próxima ação é perguntar ao usuário**, tudo num bloco só (no Claude Code, a
@@ -122,7 +121,7 @@ escrito:** os nomes de variável, os manuais e as etapas saem dela.
 | --- | --- |
 | **Exames que a clínica NÃO realiza** | Vira uma lista nominal no prompt e a **única** autorização para dizer "não realizamos". Sem lista, o agente não pode negar nada — retorno vazio de função não serve como negação (ver invariantes). |
 | **Pedido médico é obrigatório?** | Se sim: a foto ou o PDF em resposta ao resumo é o aceite e vai direto ao anexo (invariante 16), e o caminho "sem pedido" precisa de desfecho definido. |
-| **Preparo está em escopo?** | O padrão da categoria é **fora**: nenhuma função devolve preparo, e preparo errado faz o paciente perder o exame. Só entra se o cliente contratou e você souber em qual retorno vem. |
+| **Preparo** | Havendo função de preparo na relação, o agente a chama sozinho depois do anexo e envia o que ela devolveu (invariante 12). Pergunte o contrato do retorno: em que campo vem o texto ou o link, e o que vem para exame sem preparo. Sem função na relação, a dúvida de preparo é repasse. |
 | **Reagendamento e cancelamento** | Repasse com coleta mínima (padrão) ou o agente executa? Executar exige funções que o módulo não tem. |
 | **Consentimento LGPD** | O padrão da categoria é tratado **a montante**: o agente não tem etapa de consentimento. Confirmar. |
 | **Particular tem plano fixo?** | Se sim (ID e nome do plano particular), o particular **não** passa pela pesquisa de plano: `PLANO_ID` e `PLANO_NOME` são estáticos, e a função de planos fica só para convênio. |
@@ -142,7 +141,6 @@ escrito:** os nomes de variável, os manuais e as etapas saem dela.
 | --- | --- |
 | Corte de turno | `13:00` — manhã `07:00`–`12:59`, tarde `13:00`–`18:00` |
 | Limite de caracteres por mensagem | 200, com exceção para o resumo de confirmação e as listas de opções |
-| Teto de itens em lista | 5, com paginação por "Outras opções" |
 | Emojis | 😊 🏥 ✅ 📋 📅 📍 💳 |
 | Delimitador de variável | `__NOME_DA_VARIAVEL__` |
 
@@ -176,7 +174,8 @@ Sem `ferramentas/dados/` e sem JSON Schema: não há base estática.
 5. **Dicionário.** No formato abaixo.
 6. **Homologação.** Uma linha por caso, no mínimo: cada trilha até o número do agendamento, particular, cadastro
    novo, convênio e exame não localizados, sem horário, horário ocupado, gravação sem resposta, mudança de demanda,
-   repasse e pedido do "JSON completo". Com pedido obrigatório: aceite em texto, foto de outro exame e falha do anexo. Inclua o
+   repasse e pedido do "JSON completo". Com pedido obrigatório: aceite em texto, foto de outro exame, e anexo com falha seguido de outro exame e do
+   fim da conversa (transbordo com a pendência). Com preparo: texto, PDF, exame sem preparo e falha. Inclua o
    teste da data com vaga já conferida no Clinux (invariante 5).
 
 **Numeração das funções.** A plataforma registra funções por índice. Cliente com nomes já cadastrados: use-os

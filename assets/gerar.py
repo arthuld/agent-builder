@@ -28,8 +28,8 @@ TESTES = [
 
 # (skill, tokens hoje, tokens antes ou None): SKILL.md + arquivos de apoio, tiktoken o200k_base
 CUSTO = [
-    ("novo-clinux", 18628, None), ("novo-dinamico", 16479, None), ("novo-estatico", 16312, None),
-    ("novo-animati", 11238, None), ("auditoria", 3668, 7600), 
+    ("novo-clinux", 19540, None), ("novo-dinamico", 16479, None), ("novo-estatico", 16312, None),
+    ("novo-animati", 11208, None), ("auditoria", 3668, 7600), 
     ("relatorio-homolog", 3416, None), ("fix", 1186, 2800),
 ]
 

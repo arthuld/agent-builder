@@ -1,5 +1,6 @@
 # Changelog — agv-novo-animati
 
+- **1.8.2** — Os invariantes 9 e 11 deixam de dizer "diferente da Clinux": a skill da Clinux passou a seguir a mesma sequência pós-gravação e a mesma regra de preparo. Nenhuma regra muda aqui.
 - **1.8.1** — **Uso no Antigravity e no opencode.** Aviso no topo: usar o nome do cliente que veio no pedido quando a variável não for preenchida e, se o texto chegar cortado, ler o resto do arquivo antes de tudo. Motivo: o Antigravity entrega só os primeiros 24.000 bytes da skill e não troca `$ARGUMENTS`.
 - **1.8.0** — **Sem `## Valores longos`.** Regex, e enum com mais de 5 valores, deixam o campo Valor: o `Tipo` vira `string`, a célula diz `—`, e os valores aceitos vão por extenso na `Descrição`, com as sentinelas. O dicionário volta a ter duas partes, `## Cadastro` e `## Regras`.
 - **1.7.0** — **Descrição com o valor.** A coluna `Descrição` do cadastro passa a dizer, além do que o campo é, o valor que ele recebe: em `enum`, os valores reais, sem as sentinelas; com regex, o formato em palavras (ex.: 11 dígitos, apenas números). Os exemplos do template foram atualizados.

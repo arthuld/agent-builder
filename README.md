@@ -110,7 +110,7 @@ você escolher, então confira o resultado com o `verificar.py`.
 |---|---|---|---|
 | **Criar** | `/agv-novo-dinamico` | o usuário escreve livremente | Agente de **conversa livre** |
 | | `/agv-novo-estatico` | o usuário escolhe opções numeradas | Agente de **menus**, que também responde pergunta fora do menu |
-| | `/agv-novo-clinux` | a clínica usa o clinux-genesis | Agente que **agenda direto** no sistema, exames e consultas |
+| | `/agv-novo-clinux` | a clínica usa o clinux-genesis | Agente que **agenda direto** no sistema, exames e consultas, anexa o pedido e envia o preparo |
 | | `/agv-novo-animati` | a clínica usa o Animati (netpacs) | Agente que **agenda direto**, anexa o pedido e envia o preparo |
 | **Auditar** | `/agv-auditoria` | algo está errado, ou antes de mexer | **Plano de correção** item a item. Não aplica nada |
 | **Corrigir** | `/agv-fix` | você já aprovou o plano | A configuração corrigida, **só com os itens aprovados** |
@@ -229,8 +229,8 @@ Outra conferência procura contradição entre as skills: as regras que se repet
 |---|---|---|
 | `agv-novo-dinamico` | 2.9.1 | Nota máxima no caso completo (3 de 3 na 2.2.0); mudanças seguintes com teste do trecho alterado |
 | `agv-novo-estatico` | 3.9.1 | Nota máxima em 4 de 5 na 3.2.0; uma execução parou sem escrever, sem causa encontrada |
-| `agv-novo-clinux` | 2.0.1 | 2 de 2 no caso completo e 2 de 2 parando quando falta a relação de endpoints |
-| `agv-novo-animati` | 1.8.1 | 2 de 2 no fluxo do pedido (1.6.0); falta testar no sistema da clínica |
+| `agv-novo-clinux` | 2.1.0 | 1 de 2 no caso completo pelo juiz, a outra aprovada em releitura; 2 de 2 parando quando falta a relação de endpoints |
+| `agv-novo-animati` | 1.8.2 | 2 de 2 no fluxo do pedido (1.6.0); falta testar no sistema da clínica |
 | `agv-auditoria` | 4.0.1 | 3 de 3: achou todos os defeitos plantados, sem falso positivo |
 | `agv-fix` | 2.0.1 | 2 de 2 em cada um dos dois casos |
 | `agv-relatorio-homolog` | 4.0.0 | 2 de 2 em cada versão com os dados, e 4 de 4 perguntando quando faltam |
@@ -243,7 +243,7 @@ veja [evals/README.md](evals/README.md).
 ## Custo
 
 <p align="center">
-  <img src="assets/custo.svg" width="880" alt="Tokens lidos quando cada skill dispara: clinux 18,6 mil, dinamico 16,5 mil, estatico 16,3 mil, animati 11,2 mil, auditoria 3,7 mil, antes 7,6 mil, relatórios 3,4 mil e fix 1,2 mil, antes 2,8 mil.">
+  <img src="assets/custo.svg" width="880" alt="Tokens lidos quando cada skill dispara: clinux 19,5 mil, dinamico 16,5 mil, estatico 16,3 mil, animati 11,2 mil, auditoria 3,7 mil, antes 7,6 mil, relatórios 3,4 mil e fix 1,2 mil, antes 2,8 mil.">
 </p>
 
 Este é o custo na **sua sessão**, não o do agente gerado. O agente roda em `gpt-5.4-nano` na plataforma do cliente e

@@ -121,7 +121,7 @@ função que produziu o defeito mais visível em produção.
 | **1 item, sem busca por texto** (a clínica tem uma unidade só) | Não há escolha a fazer: informar e **emendar a próxima pergunta na mesma mensagem**. Proibido numerar, proibido perguntar "qual você prefere?", proibido pedir OK. |
 | **1 item, exato** (o nome retornado é o que o paciente pediu) | Informar pelo nome e pedir **só a confirmação**. Proibido numerar. |
 | **1 item, apenas aproximado** (a busca não achou o pedido, mas trouxe algo parecido) | Dizer que é aproximado, com todas as letras: *"Não encontrei exatamente [X], mas encontrei [Y]. É esse mesmo?"*. Nunca apresentar o aproximado como se fosse o pedido. |
-| **2 ou mais** | Lista numerada, uma por linha, teto de 5, excedente em "Outras opções". |
+| **2 ou mais** | Lista numerada, uma por linha, com todos os itens devolvidos. |
 | **0 itens** | Ver *Retorno vazio não é falha, e não é negação*. |
 | **Item já informado pelo paciente**, retorno com 1 correspondente | Não perguntar de novo. |
 | **Paciente rejeita o aproximado, ou repete o mesmo termo** | Não repetir a busca nem oferecer outro aproximado. Perguntar se ele quer um atendente humano para verificar melhor; com o sim, transbordo. |
@@ -129,6 +129,10 @@ função que produziu o defeito mais visível em produção.
 **Por que numerar um item é errado:** numerar uma lista de um item e perguntar a preferência quando não há
 alternativa é a inconsistência que os clientes reportam. Vem de escrever "1 ou mais itens → apresente
 numerado" num manual e "confirme o item" no fluxo — duas instruções para o mesmo passo.
+
+**Por que todos os itens:** o teto de 5 com paginação usava o rótulo "Outras opções", o mesmo do item que a
+plataforma põe na lista e que nunca se mostra — duas regras opostas para a mesma palavra. No Animati, cortar a
+lista já tinha escondido do paciente a opção que ele procurava.
 
 **Por que separar exato de aproximado:** a tolerância fuzzy da busca devolve o vizinho mais próximo mesmo
 quando não achou o pedido. Apresentá-lo como *"Localizei [Y]"* faz o paciente aceitar um exame que não é o
@@ -287,13 +291,25 @@ longo, com o mesmo comportamento em teste na plataforma (12/2026).
 
 ---
 
-## 12. Preparo do exame: fora de escopo por padrão
+## 12. Preparo do exame: o agente envia o que a função devolveu
 
-Nenhuma função devolve preparo. O agente **não responde** preparo: a dúvida é demanda de repasse.
+O clinux-genesis tem função de preparo por atendimento (`clinuxUtil/tomadaDecisao/preparo/?atendimentos=
+__ATENDIMENTO_ID__`, em PDF). Havendo ela na relação, o agente a chama **sozinho**, no turno da gravação, depois
+do anexo e antes da confirmação (invariante 15), e envia **exatamente** o que ela devolveu:
 
-**Por que o padrão é o seguro:** preparo errado faz o paciente perder o exame. Proibido redigir, deduzir ou
-repetir de memória orientação de jejum, medicação ou bexiga cheia. Só entra em escopo se o cliente contratou
-e você souber em **qual retorno** o texto vem — e então é repassado **literalmente**.
+| Retorno da função de preparo | O que o paciente recebe |
+| --- | --- |
+| Texto | O texto devolvido, literal, na confirmação |
+| Link de PDF | *"segue na próxima mensagem."* na confirmação, e em seguida uma mensagem só com o link |
+| Exame sem preparo (o valor do contrato) | Frase fixa: *"este exame não tem preparo cadastrado."* |
+| Erro ou sem resposta, depois de 1 nova tentativa | Frase fixa: *"a equipe vai enviar o preparo por aqui."* — o preparo fica pendente |
+
+Sem a função na relação, o agente **não responde** preparo: a dúvida é demanda de repasse.
+
+**Por quê:** preparo errado faz o paciente perder o exame. Proibido redigir, deduzir, resumir ou repetir de
+memória orientação de jejum, medicação ou bexiga cheia. O contrato do retorno (campo do texto ou do link, valor
+de exame sem preparo) é pergunta da ficha: sem ele, a linha da tabela é chute. Até 12/2026 o preparo era fora
+de escopo por padrão no Clinux e etapa do agente no Animati; as duas categorias foram alinhadas pelo Animati.
 
 ---
 
@@ -344,7 +360,7 @@ da função só lista os valores e aponta para ela pelo nome:
 
 | Resultado | Fazer | Proibido |
 | --- | --- | --- |
-| `SUCESSO` | número = `atendimento_id` → anexar o pedido → confirmação com número, exame, data, hora e unidade, já com *"Quer agendar mais algum exame?"* → tag | transbordar (salvo pedido não anexado); gravar de novo o mesmo exame |
+| `SUCESSO` | número = `atendimento_id` → no mesmo turno, sem esperar o paciente: anexar o pedido → buscar o preparo → confirmação com número, exame, data, hora, unidade e preparo, já com *"Quer agendar mais algum exame?"* → tag | transbordar neste turno; gravar de novo o mesmo exame |
 | `FALHA - HORARIO OCUPADO` | informar e perguntar: outro horário ou atendente? Outro → nova consulta de disponibilidade com os mesmos critérios, nova escolha, novo resumo. Atendente → transbordo | repetir o mesmo horário; transbordar sem perguntar; tag |
 | `FALHA` | oferecer nova tentativa (com aceite) ou atendente; 3ª seguida → transbordo | tag |
 | Sem resposta | informar instabilidade sem confirmar nem negar, transbordar pedindo para conferir se gravou | refazer a chamada, inclusive em silêncio |
@@ -358,9 +374,15 @@ da função só lista os valores e aponta para ela pelo nome:
 - O anexo usa o `atendimento_id` que **esta** gravação devolveu, repassado pelo agente, nunca um valor de turno
   anterior. Num agente da mesma plataforma, o código mandado à função seguinte foi um valor que o agente pôs nas
   variáveis turnos antes, e o retorno era o atendimento de outro paciente.
-- Falha no anexo **não** desfaz o agendamento: confirmação **sem** a pergunta do loop → tag → transbordo
-  com frase neutra ao paciente, sem citar anexo. Manuais da tag, do anexo e do transbordo têm de dizer o
-  mesmo — na referência os três divergiam.
+- Falha no anexo ou no preparo **não** desfaz o agendamento nem para a sequência: refazer 1× em silêncio;
+  persistindo, a etapa fica **pendente**, o preparo é buscado mesmo com o anexo falho, e a confirmação sai
+  igual, com a pergunta do loop. Ao paciente, nada sobre anexo. Quando o paciente não quer mais nada e há
+  pendência em algum exame, o fim é o **transbordo**, no lugar do encerramento, com os números e o que ficou
+  pendente no `RESUMO`: é por ele que a equipe sabe que precisa anexar ou enviar. Manuais do anexo, do preparo,
+  da tag, do encerramento e do transbordo têm de dizer o mesmo — na referência três deles divergiam.
+- *Motivo da mudança (12/2026):* antes, anexo falho transbordava na hora, sem oferecer outro exame, e o
+  Animati fazia o contrário. Alinhado ao Animati: o paciente termina o que veio fazer, e a pendência chega à
+  equipe no fim.
 
 ---
 
@@ -384,7 +406,7 @@ acontecem **no turno em que o arquivo chega**:
 - Pedido enviado antes do resumo serve para ler o exame; no resumo, pedir que venha de novo. O mesmo vale para
   cada exame do loop.
 - Imagem que não é pedido, ilegível ou de outro exame: não grava.
-- Sem foto ou PDF na mensagem do turno, o anexo não é chamado e vale o desfecho de pedido não anexado
+- Sem foto ou PDF na mensagem do turno, o anexo não é chamado e o pedido fica pendente
   (invariante 15).
 - Pedido dispensado pela plataforma, ou não obrigatório por decisão do cliente: aceite em texto grava, e não
   há anexo.
@@ -407,8 +429,8 @@ com `valor` (rótulo) e `variaveis` (campos). O manual de cada função diz em q
 **Por quê:**
 - O `valor` de fora **não** é a quantidade: num retorno real de unidades ele valia `2` com três unidades
   listadas. Contar por ele quebra a Regra Geral de Retorno — o caso de um item vira lista, ou o contrário.
-- A plataforma inclui um item *"Outras opções"* na própria lista. Ele não é resultado e não entra na contagem;
-  contado, uma unidade única vira escolha entre duas.
+- A plataforma inclui um item *"Outras opções"* na própria lista. Ele não é resultado, nunca é mostrado e não
+  entra na contagem; contado, uma unidade única vira escolha entre duas.
 - Sem dizer onde ler, o modelo olha o objeto externo, que nunca está vazio — e o retorno vazio, canal único de
   erro do Clinux, deixa de ser reconhecido.
 

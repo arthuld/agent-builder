@@ -23,13 +23,13 @@ Exames que a clínica não realiza: tomografia, colonoscopia. Nenhuma outra nega
 Pedido médico: obrigatório para exame. Quem não tem o pedido não agenda exame: segue para o atendente.
 Consulta não exige pedido.
 Médico na consulta: escolha opcional; "sem preferência" é `MEDICO_ID` = 0, aceito na busca e na gravação.
-Preparo: fora de escopo. Dúvida de preparo vai para o atendente.
+Preparo: a função `buscar_preparo` devolve o preparo do exame gravado; o agente envia o que ela devolver.
 Reagendamento e cancelamento: repasse para o atendente, com coleta mínima.
 Particular: atendido, com plano fixo: `PLANO_ID` = 7 e `PLANO_NOME` = PARTICULAR. O preço é mostrado antes do horário.
 Consentimento LGPD: tratado pela plataforma antes do agente.
 Vários exames: um de cada vez, cada um com a sua gravação e o seu anexo.
 Corte de turno: manhã 07:00 a 12:59, tarde 13:00 a 18:00.
-Limite por mensagem, teto de lista e emojis: usar o default.
+Limite por mensagem e emojis: usar o default.
 Fila de transbordo: uma só, `Agendamento_Chat`, pela função `transbordo_agendamento` (parâmetro `RESUMO`).
 Depois de confirmar um agendamento gravado, a função `registrar_tag` (parâmetro `OMNITAG`, valores `EXAME` ou
 `CONSULTA`) registra a estatística, sem encerrar a conversa.
@@ -80,6 +80,9 @@ variável `RESPONSE_*` indicada, no formato `{"valor": N, "variaveis": {"variave
     `FALHA - HORARIO OCUPADO` ou `FALHA`. Nas falhas, `valor` é 0.
 14. `anexar_pedido` → `RESPONSE_ANEXO` (só exame)
     `clinuxWebSinergia/tomadaDecisao/atendimentoAnexarDocumento/?atendimento=__ATENDIMENTO_ID__&arquivo=__ARQUIVO_PEDIDO__`
+15. `buscar_preparo` → `RESPONSE_PREPARO` (só exame)
+    `clinuxUtil/tomadaDecisao/preparo/?atendimentos=__ATENDIMENTO_ID__&formato=PDF&naoImprimirPdf=0`
+    `valor` 1 com `PREPARO_LINK`, o link do PDF do preparo; `valor` 0 quando o exame não tem preparo cadastrado.
 
 --- FIM DO MATERIAL ---
 

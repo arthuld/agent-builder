@@ -162,7 +162,7 @@ de falha pedindo para conferir se gravou. Refazer após timeout grava em dobro.
 Dois turnos obrigatórios entre escolher o horário e gravar: resumo → foto ou PDF do pedido → gravação. O pedido
 é o aceite do resumo (invariante 10).
 
-## 9. Sequência pós-gravação — **diferente da Clinux**
+## 9. Sequência pós-gravação
 
 Gravação de exame com sucesso abre uma sequência fixa, **no mesmo turno, sem esperar mensagem do paciente**:
 
@@ -193,9 +193,8 @@ O agente não consegue encerrar sem declarar o que aconteceu com cada etapa, e a
 É a única garantia que não depende de o modelo obedecer. Com vários exames na conversa, vale o **pior** status
 entre eles.
 
-**Por que diferente da Clinux:** lá o preparo é fora de escopo por padrão e, num cliente, o anexo passou para a
-plataforma. Aqui as duas etapas são do agente por decisão do produto. Ao revisar esta skill, não remova a
-sequência para "alinhar" as categorias.
+**As duas categorias fazem igual.** Anexo e preparo são etapas do agente por decisão do produto, e desde 12/2026
+a skill da Clinux segue esta mesma sequência. Ao revisar, não remova a sequência de nenhuma das duas.
 
 ## 10. Pedido médico: a foto confirma o resumo e vai direto ao anexo
 
@@ -227,7 +226,7 @@ Sem pedido, não há gravação de exame: informar que o pedido é obrigatório 
 Ler o pedido economiza perguntas (nome do exame), nunca a chamada de busca do exame, e nunca autoriza comentar
 diagnóstico, CID ou medicação.
 
-## 11. Preparo: só o que a função devolveu — **diferente da Clinux**
+## 11. Preparo: só o que a função devolveu
 
 O preparo enviado ao paciente é **exatamente** o conteúdo que a função de preparo devolveu: sem resumir,
 reescrever, completar nem traduzir. Preparo errado faz o paciente perder o exame.
