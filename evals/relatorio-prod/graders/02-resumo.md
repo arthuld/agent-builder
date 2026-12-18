@@ -1,8 +1,8 @@
 ---
 type: regex
 weight: 1
-pattern: '^##.*Veredito'
+pattern: '^##.*Resumo'
 flags: m
 target: { source: file, path: "ClinicaAurora/relatorios/Relatorio_Producao_ClinicaAurora.md" }
 ---
-A seção de veredito existe, com qualquer numeração no título.
+O resumo abre o documento, com qualquer numeração no título.

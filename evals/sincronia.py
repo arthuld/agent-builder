@@ -74,7 +74,7 @@ for arquivos, frase, o_que in PROIBE:
         if frase in ler(p):
             falhas.append("SOBROU  %-45s %s" % (p, o_que))
 
-for script, minimo in (("verificar.py", 6), ("relatorio_html.py", 2)):
+for script, minimo in (("verificar.py", 6), ("relatorio_html.py", 1)):
     copias = sorted(os.path.join("skills", s, script) for s in os.listdir("skills")
                     if os.path.isfile(os.path.join("skills", s, script)))
     hashes = {p: hashlib.md5(open(p, "rb").read().replace(b"\r\n", b"\n")).hexdigest() for p in copias}

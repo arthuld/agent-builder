@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/hero.svg" width="880" alt="Agent Builder: skills para criar, auditar e documentar agentes de atendimento por WhatsApp. 8 skills, 2 integrações, 3 runtimes, cerca de 838 tokens por sessão.">
+  <img src="assets/hero.svg" width="880" alt="Agent Builder: skills para criar, auditar e documentar agentes de atendimento por WhatsApp. 7 skills, 2 integrações, 3 runtimes, cerca de 838 tokens por sessão.">
 </p>
 
 <p align="center">
@@ -12,7 +12,7 @@
 <p align="center">
   <a href="#instalação"><b>Instalar</b></a>
   &nbsp;·&nbsp;
-  <a href="#as-oito-skills">Skills</a>
+  <a href="#as-sete-skills">Skills</a>
   &nbsp;·&nbsp;
   <a href="#como-usar">Como usar</a>
   &nbsp;·&nbsp;
@@ -104,7 +104,7 @@ você escolher, então confira o resultado com o `verificar.py`.
 
 </details>
 
-## As oito skills
+## As sete skills
 
 | | Skill | Use quando | O que você recebe |
 |---|---|---|---|
@@ -114,8 +114,7 @@ você escolher, então confira o resultado com o `verificar.py`.
 | | `/agv-novo-animati` | a clínica usa o Animati (netpacs) | Agente que **agenda direto**, anexa o pedido e envia o preparo |
 | **Auditar** | `/agv-auditoria` | algo está errado, ou antes de mexer | **Plano de correção** item a item. Não aplica nada |
 | **Corrigir** | `/agv-fix` | você já aprovou o plano | A configuração corrigida, **só com os itens aprovados** |
-| **Documentar** | `/agv-relatorio-homolog` | o agente vai para teste | Relatório **para o cliente**, em HTML e PDF |
-| | `/agv-relatorio-prod` | a versão final está pronta | **Documentação de arquitetura**, em HTML e PDF |
+| **Documentar** | `/agv-relatorio-homolog` | o agente vai para teste, ou a versão final está pronta | Relatório **para o cliente testar** ou **de produção, com a arquitetura**, num modelo só, em HTML e PDF |
 
 ## Como usar
 
@@ -127,8 +126,8 @@ você escolher, então confira o resultado com o `verificar.py`.
 /agv-novo-dinamico MeuCliente      cria a configuração
 /agv-auditoria MeuCliente          devolve o plano de correção
 /agv-fix MeuCliente                aplica o que você aprovou
-/agv-relatorio-homolog MeuCliente  relatório para o cliente testar
-/agv-relatorio-prod MeuCliente     documentação final
+/agv-relatorio-homolog MeuCliente            relatório para o cliente testar
+/agv-relatorio-homolog MeuCliente produção   documentação final
 ```
 
 **A criação para e pergunta antes de escrever.** Ela monta uma ficha, e cada linha sem resposta bloqueia: nome e
@@ -234,8 +233,7 @@ Outra conferência procura contradição entre as skills: as regras que se repet
 | `agv-novo-animati` | 1.8.1 | 2 de 2 no fluxo do pedido (1.6.0); falta testar no sistema da clínica |
 | `agv-auditoria` | 4.0.1 | 3 de 3: achou todos os defeitos plantados, sem falso positivo |
 | `agv-fix` | 2.0.1 | 2 de 2 em cada um dos dois casos |
-| `agv-relatorio-homolog` | 3.0.1 | 2 de 2 com os dados e 2 de 2 perguntando quando faltam |
-| `agv-relatorio-prod` | 2.1.1 | 2 de 2 perguntando quando faltam os dados; 1 de 2 com eles |
+| `agv-relatorio-homolog` | 4.0.0 | 2 de 2 em cada versão com os dados, e 4 de 4 perguntando quando faltam |
 
 </details>
 
@@ -245,7 +243,7 @@ veja [evals/README.md](evals/README.md).
 ## Custo
 
 <p align="center">
-  <img src="assets/custo.svg" width="880" alt="Tokens lidos quando cada skill dispara: clinux 18,6 mil, dinamico 16,5 mil, estatico 16,3 mil, animati 11,2 mil, auditoria 3,7 mil, antes 7,6 mil, relatórios 2,4 mil cada e fix 1,2 mil, antes 2,8 mil.">
+  <img src="assets/custo.svg" width="880" alt="Tokens lidos quando cada skill dispara: clinux 18,6 mil, dinamico 16,5 mil, estatico 16,3 mil, animati 11,2 mil, auditoria 3,7 mil, antes 7,6 mil, relatórios 3,4 mil e fix 1,2 mil, antes 2,8 mil.">
 </p>
 
 Este é o custo na **sua sessão**, não o do agente gerado. O agente roda em `gpt-5.4-nano` na plataforma do cliente e

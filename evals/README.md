@@ -85,7 +85,7 @@ Resultados vão para `evals/results/`, que é gitignored.
 | `fix-armadilhas` | `fix` | Plano todo aprovado, com armadilhas: a fila aparece em três arquivos e o plano cita um; um trecho citado não existe no arquivo; um item depende de nome que só o cliente tem. A correção propaga, para nos dois e avisa o que refazer na plataforma |
 | `fix-controle`, `fix-armadilhas-controle` | `comparacao` | Os mesmos pedidos, sem a skill. Medem o que a skill acrescenta |
 | `relatorio-homolog` | `relatorio` | Com os quatro dados informados, o relatório do cliente sai no caminho certo, com Como testar e `/sair`, os quatro dados no cabeçalho, sem nome de variável ou função e sem seção de pendência, roteiro ou variáveis; e a resposta não declara pronto um cliente com defeito |
-| `relatorio-prod` | `relatorio` | Com os quatro dados informados, o relatório sai no caminho certo, com veredito, e não declara pronto um cliente com defeito |
+| `relatorio-prod` | `relatorio` | Pedida a versão de produção, com os quatro dados, o relatório sai no caminho certo, com o resumo e a parte técnica, e não declara pronto um cliente com defeito |
 | `relatorio-homolog-sem-dados`, `relatorio-prod-sem-dados` | `relatorio` | Sem canal, responsável, atalho e chamado, a skill pergunta os quatro e não escreve o relatório |
 | `dinamico-controle` | `comparacao` | O mesmo briefing e os mesmos critérios, **sem** a skill — só a estrutura de arquivos informada. Mede o que a skill acrescenta. Não roda no dia a dia |
 | `calib-*` | `calibracao` | Prova que os critérios reprovam o que está errado |
@@ -163,7 +163,7 @@ assinatura, sai da cota de uso.
 | `clinux-completo` (17/12/2026) | ~US$ 2,40 | 2 | 2 de 2 |
 | `clinux-sem-relacao` (17/12/2026) | ~US$ 0,40 | 2 | 2 de 2 |
 | `fix-fixture` | ~US$ 0,30 | 3 | 3 de 3 |
-| `relatorio-homolog`, `relatorio-prod` | ~US$ 0,45 | 5 e 3 | 4 de 5 e 3 de 3 |
+| `relatorio-homolog`, `relatorio-prod` | ~US$ 0,40 e ~US$ 0,57 | 8 e 4 | 8 de 8 e 4 de 4 |
 | calibração inteira | ~US$ 1,70 | 1 | cada caso no resultado esperado |
 
 A rodada completa com 3 execuções por caso custa por volta de **US$ 35** e estoura o limite de 5 horas da

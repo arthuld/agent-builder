@@ -3,7 +3,7 @@
   "name": "agent-builder",
   "displayName": "Agent Builder",
   "description": "Cria, audita, corrige e documenta agentes virtuais de atendimento por WhatsApp (OpenAI Function Calling).",
-  "version": "2.18.0",
+  "version": "2.19.0",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
     "/agv-novo-dinamico MeuCliente",

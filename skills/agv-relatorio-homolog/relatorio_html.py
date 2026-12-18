@@ -1,8 +1,8 @@
 """Converte o relatório em Markdown para HTML no padrão visual Escallo e, havendo navegador, para PDF.
 
 Uso:  python relatorio_html.py <relatorio.md>
-Gera, ao lado do .md, o .html e o .pdf de mesmo nome. Idêntico nas skills agv-relatorio-homolog e
-agv-relatorio-prod.
+Gera, ao lado do .md, o .html e o .pdf de mesmo nome. Serve aos dois relatórios da skill agv-relatorio-homolog,
+o de homologação e o de produção.
 
 Convenções de leitura do Markdown:
   # Título                         capa
@@ -10,11 +10,15 @@ Convenções de leitura do Markdown:
   ## N. Título                     seção, com o número como rótulo
   ## Anexo A — Título              anexo, começa em página nova no PDF
   ## Como testar / ## Veredito     seção em destaque
+  *linha em itálico* logo após ##  escopo da seção, em cinza, presa ao título
   ### Subtítulo                    caixa; uma seção com exatamente duas caixas as põe lado a lado
   lista com subníveis e "→"        um cartão por item de primeiro nível; "→ Destino" no fim do item marca
                                    o destino (verde se contém "encerra", azul se encaminha); "N · " no
                                    início vira selo numerado e "(nota)" no fim vira texto secundário
-  Elaborado por ...                rodapé
+  Elaborado por ...                fecho do documento
+
+No PDF: o cabeçalho de toda tabela se repete na página seguinte; título, escopo, quadro, cartão do menu e linha
+de tabela não se partem entre páginas; o rodapé traz o título do documento e "Página N de M".
 
 A variável de ambiente RELATORIO_MARCA, se definida, aparece numa linha acima do título da capa.
 """
@@ -61,21 +65,26 @@ p{margin:0 0 12px}ul,ol{padding-left:20px;margin:0 0 12px}li{margin:0 0 6px}
 .grade .grade{columns:1;margin:6px 0 0;padding-left:12px;border-left:2px solid #D6E8FF}
 .ramo{margin:8px 0 0 10px;padding-left:22px;border-left:2px solid #D6E8FF}
 .ramo>.op{padding:8px 0}.ramo>.op+.op{border-top:1px dashed var(--hair)}
-.ft{padding:14px 40px 30px;color:var(--txt2);font-size:13px}
-@page{size:A4;margin:14mm 12mm}
-@media print{body{background:#fff}.page{margin:0;box-shadow:none;max-width:none}tr,.box,.op,.hd{break-inside:avoid}.hd{break-after:avoid}h2{break-after:avoid}.annex{break-before:page;border:0}}"""
+.ft{break-before:avoid;padding:14px 40px 30px;color:var(--txt2);font-size:13px}.esc{color:var(--txt2);font-size:12.5px;font-style:italic;margin:-6px 0 12px}
+thead{display:table-header-group}
+@page{size:A4;margin:14mm 12mm 16mm}
+@media print{body{background:#fff}.page{margin:0;box-shadow:none;max-width:none}
+tr,li,.box,.op,.hd,.call,.card,.kv,pre,.cols{break-inside:avoid}h2,h3,.esc,.hd,.leg{break-after:avoid}.annex{break-before:page;border:0}.annex~.annex{break-before:auto;margin-top:36px}.sec{padding-bottom:0}}"""
 
 DESTAQUE = ("como testar", "veredito")
 
 
 def inline(s):
     s = html.escape(s.replace("\\|", "|"), quote=False)
-    s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
+    # código à parte: sem isso, __IA_CAMPO__ dentro de crase vira itálico
+    codigos = re.findall(r"`([^`]+)`", s)
+    s = re.sub(r"`[^`]+`", "\x00", s)
     s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
     s = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<em>\1</em>", s)
     s = re.sub(r"(?<![\w*])_(?!\s)(.+?)(?<!\s)_(?![\w])", r"<em>\1</em>", s)
     s = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2">\1</a>', s)
-    return re.sub(r'(?<![">])(https?://[^\s<]+[^\s<.,;)])', r'<a href="\1">\1</a>', s)
+    s = re.sub(r'(?<![">])(https?://[^\s<]+[^\s<.,;)])', r'<a href="\1">\1</a>', s)
+    return re.sub("\x00", lambda _: f"<code>{codigos.pop(0)}</code>", s)
 
 
 def celulas(linha):
@@ -198,7 +207,7 @@ def blocos(linhas):
             cab, *resto = [celulas(x) for x in linhas[i:j] if not re.fullmatch(r"[\s|:\-]+", x)]
             th = "".join(f"<th>{inline(c)}</th>" for c in cab)
             tds = "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>" for r in resto)
-            out.append(f'<table class="tb"><tr>{th}</tr>{tds}</table>')
+            out.append(f'<table class="tb"><thead><tr>{th}</tr></thead><tbody>{tds}</tbody></table>')
             i = j
         elif re.match(r"\s*([-*]|\d+\.)\s+", l):
             j = i
@@ -212,7 +221,9 @@ def blocos(linhas):
                 j += 1
             j = max(j, i + 1)
             texto = " ".join(x.strip() for x in linhas[i:j]).lstrip("> ")
-            out.append(f"<p>{inline(texto)}</p>")
+            # parágrafo inteiro em itálico logo no início da seção: linha de escopo
+            esc = not out and re.fullmatch(r"\*[^*].*[^*]\*", texto)
+            out.append(f'<p class="esc">{inline(texto[1:-1])}</p>' if esc else f"<p>{inline(texto)}</p>")
             i = j
     return "".join(out)
 
@@ -270,9 +281,17 @@ def converter(md):
             atual[1].append(l)
     corpo = "".join(secao(t, c) for t, c in secoes)
     return (f'<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>{html.escape(titulo)}'
-            f'{" — " + html.escape(cliente) if cliente else ""}</title><style>{CSS}</style></head><body>'
+            f'{" — " + html.escape(cliente) if cliente else ""}</title><style>{CSS}{rodape_css(titulo, cliente)}</style></head><body>'
             f'<div class="page">{cabeca}<div class="sec">{corpo}</div>'
             f'{f"<p class=ft>{inline(rodape)}</p>" if rodape else ""}</div></body></html>')
+
+
+def rodape_css(titulo, cliente):
+    """Rodapé de página do PDF: título (e cliente) à esquerda, "Página N de M" à direita."""
+    texto = re.sub(r"[`*]", "", titulo + (f" · {cliente}" if cliente else "")).replace("\\", "").replace('"', "'")
+    fonte = "font:9px var(--font);color:#999"
+    return (f'@page{{@bottom-left{{content:"{texto}";{fonte}}}'
+            f'@bottom-right{{content:"Página " counter(page) " de " counter(pages);{fonte}}}}}')
 
 
 def navegador():
@@ -326,6 +345,10 @@ def _teste():
     assert 'class="call"' in v and "<small>02</small>Veredito" in v, v
     assert "<small>01</small>" in out and 'class="annex"' in out and "<small>ANEXO A</small>" in out and "Elaborado por Y." in out
     assert 'class="sub">X<' in out and "<b>Cliente</b>" not in out
+    t = converter("# R\n\n## 1. A\n\n*Escopo: x.*\n\n| a | b |\n| --- | --- |\n| 1 | 2 |\n\ntexto *não* escopo")
+    assert '<p class="esc">Escopo: x.</p>' in t and "<thead><tr><th>a</th>" in t and "<tbody><tr><td>1" in t, t
+    assert inline("`__IA_X__` e _y_") == "<code>__IA_X__</code> e <em>y</em>", inline("`__IA_X__` e _y_")
+    assert '<p>texto <em>não</em> escopo</p>' in t and 'counter(pages)' in t, t
     print("ok")
 
 

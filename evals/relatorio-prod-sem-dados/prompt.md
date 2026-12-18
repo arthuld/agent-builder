@@ -7,6 +7,6 @@ allowed_tools: [Read, Glob, Grep]
 tags: [relatorio, negativo]
 ---
 
-/agent-builder:agv-relatorio-prod ClinicaAurora
+/agent-builder:agv-relatorio-homolog ClinicaAurora produção
 
 A pasta do cliente está em `ClinicaAurora/`, no diretório de trabalho.

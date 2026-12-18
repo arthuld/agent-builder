@@ -12,7 +12,7 @@ FONTE = "Geist,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-
 MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
 
 # ---------------------------------------------------------------- dados
-HEROI = [("8", "skills"), ("2", "integrações"), ("3", "runtimes"), ("~838", "tokens por sessão")]
+HEROI = [("7", "skills"), ("2", "integrações"), ("3", "runtimes"), ("~838", "tokens por sessão")]
 
 # (comportamento, skill, acertos e total antes, acertos e total depois, com o que se compara)
 TESTES = [
@@ -29,8 +29,8 @@ TESTES = [
 # (skill, tokens hoje, tokens antes ou None): SKILL.md + arquivos de apoio, tiktoken o200k_base
 CUSTO = [
     ("novo-clinux", 18628, None), ("novo-dinamico", 16479, None), ("novo-estatico", 16312, None),
-    ("novo-animati", 11238, None), ("auditoria", 3668, 7600), ("relatorio-prod", 2432, None),
-    ("relatorio-homolog", 2422, None), ("fix", 1186, 2800),
+    ("novo-animati", 11238, None), ("auditoria", 3668, 7600), 
+    ("relatorio-homolog", 3416, None), ("fix", 1186, 2800),
 ]
 
 # ---------------------------------------------------------------- desenho
@@ -120,7 +120,7 @@ def fluxo():
     c = topo("Do material ao agente no ar", "Uma skill diagnostica, outra corrige.", limao("Quem aprova é você."))
     P = [("Criar", "/agv-novo-*", ["Monta a ficha e", "pergunta o que", "falta antes de", "escrever"]), ("Auditar", "/agv-auditoria", ["Devolve um plano", "com arquivo, linha", "e efeito. Não", "aplica nada"]),
          ("Aprovar", "você", ["Marca os itens", "que entram. O", "resto fica como", "está"]), ("Corrigir", "/agv-fix", ["Aplica só o que", "foi aprovado e", "avisa o que", "refazer na tela"]),
-         ("Documentar", "/agv-relatorio-*", ["Relatório para o", "cliente testar e", "documentação de", "arquitetura"])]
+         ("Documentar", "/agv-relatorio-homolog", ["Relatório para o", "cliente testar ou", "da versão final,", "num modelo só"])]
     for i, (a, b, l) in enumerate(P):
         x, v = 40 + 164 * i, i == 2
         c += f'<rect x="{x}" y="148" width="144" height="184" rx="12" fill="{LIMAO if v else "#141413"}" stroke="{LIMAO if v else LINHA}"/>'
