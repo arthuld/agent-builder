@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "2.0.1"
+  version: "2.0.2"
 ---
 
 # Aplicar Correções em Agente Virtual

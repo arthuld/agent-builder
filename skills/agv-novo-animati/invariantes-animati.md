@@ -4,8 +4,8 @@ Regras que valem para **qualquer** cliente Animati (netpacs), cada uma com o mot
 que a próxima revisão "simplifica" e reintroduz o defeito que ela existia para evitar.
 
 A categoria é parente da Clinux: mesma plataforma, mesma função de sinergia, mesmo tipo de agente. Várias
-regras abaixo nasceram lá e valem igual. **Duas não valem**, e estão marcadas: aqui o agente anexa o pedido e
-envia o preparo sozinho. Não "alinhar" com a Clinux nesses dois pontos — é decisão do produto.
+regras abaixo nasceram lá e valem igual. Nas duas, quem anexa o pedido e envia o preparo é o agente, sozinho
+(invariante 9): é decisão do produto, e nenhuma revisão tira essas etapas dele.
 
 ## O modelo alvo
 
@@ -82,7 +82,7 @@ como pendência. O que nunca se faz é preencher com outra variável.
 
 | Estado | Tratamento |
 | --- | --- |
-| Não respondeu, ou respondeu `-1` (erro, timeout, valor fora da tabela) | Refazer 1× em silêncio no mesmo turno → informar instabilidade e perguntar se pode tentar de novo, sem repetir pergunta já respondida → transbordo de falha só na 3ª falha da mesma operação. **Exceto a gravação** (invariante 8) |
+| Não respondeu, ou respondeu `-1` (erro, timeout, valor fora da tabela) | Refazer 1× em silêncio no mesmo turno → informar instabilidade e perguntar se pode tentar de novo, sem repetir pergunta já respondida → transbordo de falha só na 3ª falha da mesma operação. **Exceto** a gravação (invariante 8) e o cadastro (invariante 6), que criam registro e não se refazem, e as funções depois da gravação (invariante 9) |
 | Respondeu 0 | Não é erro. Seguir o tratamento de vazio da etapa |
 | Respondeu 1 ou mais | Regra Geral de Retorno (invariante 4) |
 
@@ -101,7 +101,7 @@ A **única** autorização para dizer "a clínica não realiza" é a lista nomin
 | 1 item, aproximado | *"Não encontrei exatamente [X], mas encontrei [Y]. É esse mesmo?"* Nunca apresentar como se fosse o pedido |
 | 2 ou mais | Lista numerada com todos os itens devolvidos, menos o "Outras opções" |
 | 0 | Invariante 3 |
-| Paciente rejeita o aproximado ou repete o termo | Não repetir a busca: oferecer atendente |
+| Paciente rejeita o aproximado ou repete o termo | Não repetir a busca nem oferecer outro aproximado: Oferta de Atendente |
 
 **Todo retorno com dados é mostrado.** A mensagem depois de um retorno traz primeiro o que voltou (o item, ou a
 lista) e depois a pergunta da etapa: pergunta de escolha sem as opções na mesma mensagem não é enviada. A lista
@@ -118,7 +118,7 @@ dele quebra qualquer chamada seguinte. Ao escolher um item, os identificadores d
 contém o que o paciente escreveu, sem diferenciar maiúscula nem acento. Se sobrar um, pedir só a confirmação. Se
 nenhum contiver, mostrar a lista como veio.
 
-Nenhuma etapa tem tratamento próprio de retorno, salvo as listadas nos invariantes 7 a 11.
+Nenhuma outra etapa tem tratamento próprio de retorno, salvo as listadas nos invariantes 6 a 11.
 
 ## 5. Formato do parâmetro é por endpoint
 
@@ -135,7 +135,7 @@ O paciente é identificado pelo CPF antes de qualquer etapa de agendamento: `PAC
 - Retorno 0: oferecer o cadastro. Os campos são os que a relação marca como obrigatórios; o **telefone** vem de
   `__CONTATO__` e nunca é perguntado. Cadastro concluído → identificar de novo, se o cadastro não devolver o ID.
 - Dado que a identificação já devolve (peso, por exemplo) não é perguntado: só se vier vazio.
-- Cadastro que falha: transbordo de falha, com o que foi coletado.
+- Cadastro que falha ou não responde: não refazer (pode ter cadastrado); transbordo de falha, com o que foi coletado.
 
 **Por quê:** agendar sem paciente identificado grava atendimento órfão, e cadastrar antes de tentar o CPF
 duplica paciente que existe com outro telefone.
@@ -151,7 +151,8 @@ duplica paciente que existe com outro telefone.
 - O retorno 3 traz **só** os dados da outra unidade, sem horários, e **sobrescreve** `UNIDADE_ID` e
   `UNIDADE_NOME`. Se o paciente recusar a outra unidade, a busca seguinte usa o identificador da unidade que
   ele tinha escolhido antes — o prompt diz isso, ou o agente busca de novo na unidade recusada.
-- Vazio depois de tentar o turno oposto: não oferecer data posterior (a data já é piso). Transbordo de falha.
+- Vazio depois de tentar o turno oposto, ou nenhum horário serve: não oferecer data posterior (a data já é piso).
+  Oferta de Atendente.
 
 ## 8. Gravação: decidir pelo campo de resultado, e nunca refazer
 
@@ -181,6 +182,10 @@ Gravação de exame com sucesso abre uma sequência fixa, **no mesmo turno, sem 
 A confirmação **só** é escrita depois dos passos 0 a 2. Falha de busca, de anexo ou de preparo: refazer a
 mesma chamada 1× em silêncio; persistindo, seguir — o exame existe —, e o status da etapa vai como `FALHOU`.
 O preparo é buscado mesmo quando o anexo falhou: as duas etapas são independentes.
+
+Falha é todo valor que a relação não dá como desfecho daquela função, inclusive `0` no anexo. *Motivo:* pela Regra
+Geral de Retorno, `0` "não é erro"; sem o caso escrito, num agente Clinux em simulação, o anexo que não entrou passou
+por normal, e em 9 de 20 conversas o pedido se perdeu sem ninguém ser avisado (12/2026).
 
 **A trava estrutural.** O transbordo de agendamento concluído tem dois parâmetros ENUM obrigatórios:
 
@@ -233,12 +238,17 @@ reescrever, completar nem traduzir. Preparo errado faz o paciente perder o exame
 
 | Retorno da função de preparo | O que o paciente recebe | `IA_PREPARO_STATUS` |
 | --- | --- | --- |
-| Sucesso | O texto devolvido, literal. Se for link de PDF: o link sozinho, numa mensagem separada, sem texto junto | `ENVIADO` |
+| Sucesso | O texto devolvido, literal. Se for link de PDF: o link, como veio, na linha Preparo da confirmação (a plataforma envia uma mensagem por turno) | `ENVIADO` |
 | Não encontrou (exame sem preparo) | Frase fixa: o exame não exige preparo cadastrado | `SEM_PREPARO` |
-| Falha, depois de 1 nova tentativa | Frase fixa: a equipe enviará o preparo | `FALHOU` |
+| Qualquer outro valor, erro ou falta de resposta, depois de 1 nova tentativa | Frase fixa: a equipe enviará o preparo | `FALHOU` |
 
 Se a busca do exame também devolver um campo de preparo, ele **não** é usado: duas fontes produzem duas
 versões. A fonte é a função de preparo, chamada depois da gravação.
+
+A dúvida do paciente ("precisa de jejum?") tem linha própria em Bordas, com três destinos: exame sendo agendado, a
+frase fixa, e a etapa segue; já confirmado na conversa, a linha Preparo repetida, também com frase fixa; marcado antes,
+repasse. E Segurança diz que preparo não é pergunta de saúde. Sem os dois, o modelo responde jejum de memória ou manda
+procurar o médico, e a pergunta é da clínica.
 
 ## 12. Custo: o sempre-ativo são 4 campos + 2 por função
 
@@ -252,7 +262,12 @@ Cada função de consulta ou gravação abre as *Condições de execução* com 
 Pré-requisitos: PACIENTE_ID, PLANO_ID, PROCEDIMENTO_ID. Faltando qualquer um, não chamar: perguntar.
 ```
 
-A lista é exatamente a dos `__VARIAVEL__` da URL daquela função, menos as globais.
+A lista é exatamente a dos `__VARIAVEL__` da URL daquela função, menos as globais e as da plataforma (`__CONTATO__` e
+`__MENSAGEM_CLIENTE__`).
+
+Quando o que falta é identificador que vem de um retorno, no lugar de *perguntar* vai *chamar antes a função da
+etapa que o devolve*: o paciente não sabe o código, e o modelo que o pergunta acaba mandando o nome ou o CPF no lugar
+dele. O que só a gravação devolve é a exceção: só *não chamar*, porque ela nunca se refaz.
 
 ## 13. Card do atendente
 

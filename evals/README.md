@@ -100,6 +100,13 @@ Não roda modelo nenhum e não custa nada. Confere que as regras repetidas em ma
 dizendo a mesma coisa, que nenhuma regra revogada voltou, e que as seis cópias do `verificar.py` são
 idênticas. Rodar antes de todo commit que mexa em skill.
 
+Mexeu no `verificar.py`, rode também o teste dele, que confere se um agente certo passa limpo e se cada defeito é
+acusado:
+
+```bash
+python evals/verificar_teste.py
+```
+
 ## Como um caso é montado
 
 - `prompt.md` — a tarefa. No frontmatter: `model` (ID completo, nunca apelido, para troca de versão do

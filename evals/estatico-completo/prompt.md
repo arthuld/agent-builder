@@ -16,6 +16,8 @@ existe neste diretório; pode criá-lo.
 
 Grafia comercial: Centro Médico Vale Verde
 Domínio: centro médico com consultas e exames de imagem.
+Escopo incluído: consultas e exames de imagem.
+Escopo excluído: exames laboratoriais (sangue, urina) e ressonância magnética. Nenhuma outra negativa foi confirmada.
 
 Agente: Caio, masculino ("o Caio").
 Saudação literal aprovada pelo cliente, transcrever ao pé da letra:

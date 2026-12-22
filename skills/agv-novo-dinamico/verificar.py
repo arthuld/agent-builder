@@ -24,6 +24,7 @@ DESPEDIDA = re.compile(
     r"(vou|irei) (te |lhe )?(transferir|encaminhar)|estou (te |lhe )?encaminhando|transferindo (você|voce)"
     r"|vou encerrar|até logo|ate logo|tenha um (ótimo|bom) dia", re.I)
 FRASE_EXECUCAO = "Executar a função é uma ação"
+FRASE_RECUSA = "Posso ajudar apenas com o atendimento"
 TETO_SECAO1 = 950
 
 CAMPOS_TELA = ("Nome", "Tipo", "Valor (Regex | Enum)", "Obrigatório", "Descrição")
@@ -117,6 +118,29 @@ def tokens(texto):
     return len(tiktoken.get_encoding("o200k_base").encode(" ".join(texto.split())))
 
 
+def esquema(texto, cadastro):
+    """{função: JSON dos parâmetros}, pela coluna `Funções` do dicionário e pelos campos da tela."""
+    props, obrig, cab = {}, {}, None
+    for l in texto.split("\n"):
+        c = celulas(l) if l.startswith("|") else []
+        if "Funções" in c:
+            cab = c
+        elif not c:
+            cab = None
+        elif cab and len(c) == len(cab) and c[0].strip("`_ ") in cadastro:
+            nome = c[0].strip("`_ ")
+            campos = {k: v.strip("` ") for k, v in cadastro[nome].items()}
+            for f, p in re.findall(r"`(\w+)`(?:\s*→\s*`(\w+)`)?", c[cab.index("Funções")]):
+                d = {"type": "number" if campos.get("Tipo") == "number" else "string", "description": campos.get("Descrição", "")}
+                if campos.get("Tipo") == "enum":
+                    d["enum"] = [v.strip("` ") for v in campos.get("Valor (Regex | Enum)", "").split(",")]
+                props.setdefault(f, {})[p or nome] = d
+                if campos.get("Obrigatório") == "Sim":
+                    obrig.setdefault(f, []).append(p or nome)
+    return {f: json.dumps({"type": "function", "name": f, "parameters": {"type": "object", "properties": ps, "required": obrig.get(f, [])}},
+                          ensure_ascii=False, separators=(",", ":")) for f, ps in props.items()}
+
+
 def main(cli):
     agente_p = os.path.join(cli, "config", "agente.md")
     if not os.path.isfile(agente_p):
@@ -134,7 +158,7 @@ def main(cli):
     n = len([s for s in sec if re.match(r"\d\.", s)])
     reg("OK" if n == 4 else "FALHA", "agente.md tem %d seções numeradas `##` (esperado 4)" % n)
     inicio = agente[:agente.find(corpo)].count("\n")
-    linhas = [(inicio + i + 1, l) for i, l in enumerate(corpo.split("\n")) if "**" in l]
+    linhas = [(inicio + i + 1, l) for i, l in enumerate(corpo.split("\n")) if re.search(r"(?<!\*)\*\*(?!\*)", l)]  # `***` é máscara de CPF
     # instrução que ENSINA o `**` (ex.: "destaque com **negrito**"), não o `**` usado na própria redação
     instrui = [n for n, l in linhas if re.search(r"`\*\*[^`]*\*\*`|\*\*(negrito|texto|destaque)\*\*", l, re.I) and not re.search(r"\bnunca\b|\bjamais\b|\bnão use\b", l, re.I)]
     if instrui:
@@ -148,27 +172,38 @@ def main(cli):
     m = re.search(r"</?[a-zA-Z_][a-zA-Z0-9_-]*>", corpo)
     reg("FALHA" if m else "OK", "tag XML estruturando o prompt" + (": %s" % m.group(0) if m else ""))
 
+    # no Integrado, bloco ausente é INFO: há agente no formato anterior a eles, e a ausência se julga lendo
+    ausente = "FALHA" if base else "INFO"
+    diretrizes = next((v for k, v in sec.items() if k.startswith("2.")), "")
+    primeiro = re.search(r"^###\s*(.+)$", diretrizes, re.M)
+    if primeiro and "Regras Críticas" in primeiro.group(1):
+        bloco = re.split(r"^###", diretrizes[primeiro.end():], flags=re.M)[0]
+        itens = len(re.findall(r"^\s*(?:[-*]|\d+\.)\s", bloco, re.M))
+        reg("OK" if 3 <= itens <= 5 else "FALHA", "Regras Críticas abre as Diretrizes com %d itens (esperado 3 a 5)" % itens)
+    else:
+        reg(ausente, "Regras Críticas não é o primeiro bloco das Diretrizes de Atendimento")
+    reg("OK" if FRASE_EXECUCAO in corpo else ausente, "formulação literal de execução " + ("do transbordo" if base else "da função"))
+    reg("OK" if re.search(r"^###.*Bordas", corpo, re.M) else ausente, "bloco Bordas")
+    reg("OK" if "Formato da Resposta" in corpo else ausente, "bloco Formato da Resposta")
+    reg("OK" if FRASE_RECUSA in corpo else "FALHA", "Proteção contra Manipulação com a frase literal de recusa")
     if base:
-        diretrizes = next((v for k, v in sec.items() if k.startswith("2.")), "")
-        primeiro = re.search(r"^###\s*(.+)$", diretrizes, re.M)
-        if primeiro and "Regras Críticas" in primeiro.group(1):
-            bloco = re.split(r"^###", diretrizes[primeiro.end():], flags=re.M)[0]
-            itens = len(re.findall(r"^\s*(?:[-*]|\d+\.)\s", bloco, re.M))
-            reg("OK" if 3 <= itens <= 5 else "FALHA", "Regras Críticas abre as Diretrizes com %d itens (esperado 3 a 5)" % itens)
-        else:
-            reg("FALHA", "Regras Críticas não é o primeiro bloco das Diretrizes de Atendimento")
-        reg("OK" if FRASE_EXECUCAO in corpo else "FALHA", "formulação literal de execução do transbordo")
-        reg("OK" if re.search(r"^###.*Bordas", corpo, re.M) else "FALHA", "bloco Bordas")
-        reg("OK" if "Formato da Resposta" in corpo else "FALHA", "bloco Formato da Resposta")
         obs = corpo.count("__IA_OBSERVACOES__")
         reg("OK" if obs == 1 else "FALHA", "__IA_OBSERVACOES__ citada %d vez(es) no prompt (esperado 1)" % obs)
+    else:
+        def afirma(padrao):  # a linha que proíbe não conta: "sem teto de 5 itens", "nunca em mensagem separada"
+            return next((m for m in re.finditer(padrao, corpo, re.I) if not re.search(r"\b(nunca|jamais|sem|n[ãa]o)\b[^.;:\n]{0,20}$", corpo[:m.start(1)], re.I)), None)
+        m = afirma(r"(até 5 (?:itens|opções|exames|horários|resultados|médicos)|teto de \d+ (?:itens|opções)|lista numerada, até \d+)")
+        reg("FALHA" if m else "OK", "lista de retorno cortada (o padrão é mostrar todos os itens)" + (": \"%s\"" % m.group(0) if m else ""))
+        m = afirma(r"(?:preparo|link|PDF)[^\n]{0,80}?(próxima mensagem|mensagem seguinte|mensagem separada)")
+        reg("FALHA" if m else "OK", "preparo em mensagem separada (a plataforma envia uma por turno)" + (": \"%s\"" % m.group(0) if m else ""))
 
     # --- variáveis e card
     var_p, card_p = os.path.join(cli, "config", "variaveis.md"), os.path.join(cli, "config", "clienteinfo.json")
-    declaradas, cadastro = set(), {}
+    declaradas, cadastro, funcoes = set(), {}, {}
     if os.path.isfile(var_p):
         variaveis = ler(var_p)
         declaradas, cadastro, formato = variaveis_declaradas(variaveis)
+        funcoes = esquema(variaveis, cadastro)
         longos = dict(re.findall(r"^\*\*`?_{0,2}([A-Z][A-Z0-9_]+?)_{0,2}`?\*\*\s*\n+```[^\n]*\n(.*?)\n```", variaveis, re.M | re.S))
         for nome, campos in cadastro.items():
             falta = [c for c in CAMPOS_TELA if c not in campos]
@@ -192,7 +227,7 @@ def main(cli):
             reg("INFO", "dicionário em blocos (formato de 27/11 a 08/12/2026); o atual é tabela com os campos da tela")
         elif formato == "antiga":
             reg("INFO", "dicionário em tabela de quatro colunas (formato até 27/11/2026); o atual é tabela com os campos da tela")
-        tel = [l.strip()[:90] for l in (corpo + "\n" + variaveis).split("\n") if re.search(r"telefone|celular", l, re.I) and not re.search(r"\bnunca\b|\bjamais\b|\bnão use\b", l, re.I)]
+        tel = [l.strip()[:90] for l in (corpo + "\n" + variaveis).split("\n") if re.search(r"telefone|celular", l, re.I) and not re.search(r"\bnunca\b|\bjamais\b|\bnão use\b|CONTATO", l, re.I)]
         if tel:
             reg("INFO", "menção a telefone — o do contato vem em __CONTATO__; confira se é outro: %s" % tel[:3])
     else:
@@ -210,8 +245,8 @@ def main(cli):
             sem_decl = sorted(no_card - declaradas - {"CONTATO"})
             reg("FALHA" if sem_decl else "OK", "token do card sem variável declarada" + (": %s" % sem_decl if sem_decl else ""))
             fora = sorted(declaradas - no_card)
-            if fora:
-                reg("FALHA" if base else "INFO", "variável declarada e ausente do card: %s" % fora)
+            if fora and base:
+                reg("FALHA", "variável declarada e ausente do card: %s" % fora)
         except ValueError as e:
             reg("FALHA", "clienteinfo.json inválido: %s" % e)
 
@@ -244,7 +279,14 @@ def main(cli):
             reg("INFO", "%s: §2 sem a linha `Pré-requisitos:` (obrigatória em função com endpoint)" % f)
         sempre_ativo.append("\n".join(s.values()))
 
-    # --- Animati: sequência pós-gravação (anexo e preparo são etapas obrigatórias do agente)
+    # --- sobra de modelo: marca que só existe enquanto o agente está sendo escrito
+    sobra = r"«|»|\[PERGUNTAR\]" + ("" if base else r"|\{(?!\")")
+    for f, t in [("agente.md", corpo)] + [(f, ler(os.path.join(man_dir, f))) for f in manuais]:
+        m = re.search(r"[^\n]{0,30}(%s)[^\n]{0,30}" % sobra, t)
+        if m:
+            reg("FALHA", "%s: marca do modelo que ficou no texto: \"%s\"" % (f, m.group(0).strip()))
+
+    # --- sequência pós-gravação: no Animati, anexo e preparo são etapas obrigatórias do agente
     end_dir = os.path.join(cli, "ferramentas", "endpoints")
     endpoints = " ".join(ler(os.path.join(end_dir, f)) for f in os.listdir(end_dir)) if os.path.isdir(end_dir) else ""
     if "netpacs" in endpoints:
@@ -255,7 +297,11 @@ def main(cli):
         for etapa in ("anexar", "preparo"):
             achou = any(etapa in f.lower() for f in manuais)
             reg("OK" if achou else "FALHA", "manual da função de %s existe" % etapa)
-        sequencia = re.search(r"anexar[^\n]{0,200}preparo", corpo, re.I)
+    elif "clinux" in endpoints.lower():
+        print("Integração: Clinux")
+    preparo = [re.escape(f[:-3]) for f in manuais if "preparo" in f.lower()]
+    if endpoints and preparo and any("anex" in f.lower() for f in manuais):
+        sequencia = re.search(r"anex(ar|a_|o_)[^\n]{0,250}(%s|função de (buscar o )?preparo|buscar o preparo|→ (buscar )?(o )?preparo)" % "|".join(preparo), corpo, re.I)
         reg("OK" if sequencia else "FALHA", "prompt manda anexar e depois buscar o preparo, após a gravação")
 
     # --- dados
@@ -286,7 +332,7 @@ def main(cli):
                 if variantes:
                     reg("INFO", "fila \"%s\" aparece com outra grafia (pode ser palavra comum): %s" % (fila, variantes[:5]))
 
-    neg = re.findall(r"[^\n]*n[ãa]o (realiza|atende|oferece)[^\n]*", corpo, re.I)
+    neg = [l for l in corpo.split("\n") if re.search(r"n[ãa]o (realiza|atende|oferece)", l, re.I) and not re.search(r"\b(nunca|jamais)\b", l, re.I)]
     if neg:
         reg("INFO", "%d negativa(s) no prompt — cada uma precisa de lista de exclusão do cliente" % len(neg))
 
@@ -295,6 +341,10 @@ def main(cli):
     n = tokens("\n".join(sempre_ativo))
     print("Sempre-ativo (4 campos + 2 seções de %d manual(is), sem o schema): %s"
           % (len(manuais), "%d tokens o200k_base" % n if n is not None else "não medido (tiktoken ausente)"))
+    if n is not None and funcoes:
+        print("Total por turno, com os parâmetros de %d função(ões) pelo dicionário: %d tokens" % (len(funcoes), n + sum(map(tokens, funcoes.values()))))
+    elif n is not None:
+        print("Total por turno: não medido, porque o dicionário não liga os campos da tela às funções")
     return 1 if any(n == "FALHA" for n, _ in resultados) else 0
 
 

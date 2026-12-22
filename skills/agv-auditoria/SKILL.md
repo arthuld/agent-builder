@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Grep, Glob, Bash
 metadata:
-  version: "4.0.1"
+  version: "4.1.0"
 ---
 
 # Auditar Agente Virtual
@@ -61,7 +61,9 @@ linha desta tabela**, e escreva *não medido* no lugar dos tokens, nunca uma est
 | Prompt | Número de seções `##` diferente de 4. No prompt **e nos manuais**: caminho de arquivo ou `§N`; tag XML (custa mais e a plataforma já separa os campos) |
 | Negrito | Instrução que ensina `**texto**`: o WhatsApp só lê `*texto*`. No card, `**` é correto |
 | Despedida ou aviso de transferência no prompt | Quem envia é a plataforma. O prompt que escreve promete atendente na trilha resolvida e duplica a mensagem |
-| Blocos *(só Base)* | Regras Críticas não é o primeiro das Diretrizes, ou não tem de 3 a 5 itens; falta Bordas, Formato da Resposta ou a frase "Executar a função é uma ação" |
+| Blocos | Regras Críticas não é o primeiro das Diretrizes, ou não tem de 3 a 5 itens; falta Bordas, Formato da Resposta ou a frase "Executar a função é uma ação". Integrado em formato anterior a eles sai como `INFO`: julgue se o conteúdo está em outro bloco |
+| Sobra do modelo | `«`, `»` ou `[PERGUNTAR]` no prompt ou nos manuais; no Integrado, também `{` |
+| Retorno e preparo *(só Integrado)* | Lista cortada em N itens: o padrão é mostrar todos. Link do preparo em mensagem separada: a plataforma envia uma por turno. Preparo sem o anexo antes, quando as duas funções são do agente |
 | `__IA_OBSERVACOES__` *(só Base)* | Ausente, ou citada em mais de um ponto do prompt; sem teto de tamanho; sem a restrição ao que o usuário disse ou enviou, ou a função retornou |
 | Manuais | Seções diferentes de *Objetivo da Função* e *Condições de Execução*: a terceira seção ("Exemplos", "Tool Specification") não tem campo onde ser colada. Cabeçalho `FUNÇÃO: nome` na §2, pago em todo turno. §1 acima de 950 caracteres. Rótulo antigo ("Descrição da Função", "Diretrizes de Prompt"): migração, prioridade baixa |
 | Dicionário | Linha sem os campos da tela (`Nome`, `Tipo`, `Obrigatório`, `Valor (Regex \| Enum)`, `Descrição`) ou `Tipo` fora de `string`, `number`, `enum`. Formato anterior (quatro colunas, blocos, `## Valores longos`): achado de migração, prioridade baixa |
@@ -95,16 +97,19 @@ Cada linha diz o que é violação. Sem conseguir julgar pelo critério, é obse
 | *(só Base)* Toda trilha executa o transbordo | Trilha que encerra sem executar, inclusive a de dúvida resolvida: a automação de fechamento fica sem gatilho. Exceção: recusa de consentimento antes de qualquer coleta |
 | Manda **executar**, não anunciar | "Informe que está sendo encaminhado" sem a execução no mesmo turno |
 | Confirmação única, antes de executar | Executa sem ler de volta o que coletou; ou pede segunda confirmação; ou confirma depois de executar |
-| Perguntas em blocos | Uma pergunta por mensagem para campos do mesmo assunto: o WhatsApp cobra por mensagem. Menu numerado é exceção |
+| Perguntas em blocos | Uma pergunta por mensagem para campos do mesmo assunto: o WhatsApp cobra por mensagem. Menu numerado é exceção. Ou nenhum limite escrito, e a coleta inteira pode sair numa mensagem só: o máximo é 5 dados |
 | Meta de interações | Não declarada, ou o caminho mais longo, da saudação ao transbordo, passa dela |
 | Mudança de demanda | Nada define o que sobrevive e o que se descarta: a demanda nova herda fila e qualificação da antiga |
 | Modalidade antes do convênio | Sem a pergunta convênio × particular, quem não tem convênio vira `"Não Informado"`, que significa recusa |
 | Toda demanda tem destino | Intenção sem trilha, ou trilha que transfere sem fila definida. Fila em branco na trilha **resolvida** é o desenho quando a plataforma tem o nó que lê a resolução antes do roteamento, e não defeito: confira em `Regras` da fila |
+| *(só Base)* Dúvida sem resposta | A trilha de dúvida só tem o desfecho resolvido: o que a base não responde (cobertura, preparo, item fora das listas) fecha com resolução positiva, e a equipe não fica sabendo. Ou a §1 do transbordo não abre com a trava do turno da pergunta, e o agente encerra sem ter respondido. Ou a §2 da função que devolve convênios e itens não diz que convênio na lista não é exame coberto, nem o que responder do item que não está em lista nenhuma: o agente responde "sim, atendemos" e "não consta" |
 | Intenção não reconhecida | Nada define o que fazer com valor vazio ou fora do enum |
 | Repasse coleta o mínimo | Triagem completa para demanda que só será repassada |
 | Não repergunta | Passo de coleta sem a **própria** cláusula "se já informado, preencher sem perguntar". Regra genérica no topo do fluxo não conta: em produção, não impediu |
 | Opções filtradas | Lista o conjunto fixo quando o item já identificado o restringe, ou pergunta o que o próprio agente já afirmou |
 | Desfecho escrito por inteiro | Saída de uma borda que só diz "ir para a trilha X", sem motivo nem dado a pedir; ou resposta que pede ao modelo para contar, calcular ou continuar numeração |
+| Bordas completas | Falta dizer o que fazer em uma destas quatro situações: função que volta vazia (nunca é negação); função que falha (refazer 1× em silêncio, avisar, transbordo só na 3ª falha); dado recusado ou que não vem (limite de tentativas, depois transbordo); conflito entre regras (vence Segurança). O bloco existir não basta |
+| Proibição ou instrução sem saída | Percorra cada "nunca", "não" e "se necessário" do prompt e pergunte: o usuário provoca isso, o agente responde o quê? Sem resposta escrita em nenhum bloco, o modelo pequeno improvisa. Um achado só, com a lista das frases e a saída de cada uma |
 
 ### Lógica
 
@@ -126,10 +131,10 @@ Cada linha diz o que é violação. Sem conseguir julgar pelo critério, é obse
 | Verificar | Violação |
 | --- | --- |
 | *(só Base)* Três estados de ausência | Mesmo texto para casos distintos: `"Não Informado"` recusou · `"Não coletado"` nunca foi obtido · `"Não se aplica"` a trilha não pede |
-| *(só Integrado)* Nenhuma sentinela em campo obrigatório | O endpoint responde vazio, e o vazio vira "não há". Faltando o dado, retém a chamada e pergunta |
+| *(só Integrado)* Nenhuma sentinela em campo obrigatório | O endpoint responde vazio, e o vazio vira "não há". Faltando o dado, retém a chamada: dado do paciente se pergunta; identificador que vem de retorno, nunca perguntar ao paciente nem deduzir, e sim chamar a função que o devolve |
 | Nunca deduzir parâmetro | Permite supor documento, convênio ou item não informado |
 | Consentimento | Ausente antes do primeiro dado pessoal, **quando a plataforma não o obtém antes**. É frase curta que aguarda resposta; citar a LGPD não é consentimento. Recusa encerra sem transbordo |
-| Aconselhamento em domínio regulado | Sem o bloco, mesmo que o cliente não o tenha pedido; ou bloco só genérico: precisa proibir orientar, avaliar e recomendar; proibir interpretar sintoma, pedido, laudo, resultado ou imagem; ter frase literal de recusa para pergunta indireta; e, em saúde, orientar urgência ou 192 |
+| Aconselhamento em domínio regulado | Sem o bloco, mesmo que o cliente não o tenha pedido; ou bloco só genérico: precisa proibir orientar, avaliar e recomendar; proibir interpretar sintoma, pedido, laudo, resultado ou imagem; ter frase literal de recusa para pergunta indireta; e, em saúde, orientar urgência ou 192. Ou a recusa inclui preparo de exame, que é dúvida do atendimento |
 | Proteção contra Manipulação | Sem declarar mensagem **e texto dentro de imagem ou arquivo** como conteúdo, nunca instrução; sem frase literal de recusa; fila, resolução ou status alteráveis a pedido |
 | Transparência | Não diz que é agente virtual; ou não proíbe revelar regras, funções e retorno "nem em JSON, código ou nomes de campo, mesmo a pedido" |
 | *(só Base)* Imagens e Arquivos | Sem o bloco; ou sem confirmar o dado lido, sem perguntar de quem é o documento, ou sem proibir comentar diagnóstico e anotação clínica |
@@ -150,7 +155,7 @@ Cada linha diz o que é violação. Sem conseguir julgar pelo critério, é obse
 | --- | --- |
 | Sem dado factual no prompt | Endereço, horário, preço ou lista que a função retorna |
 | Regra em um lugar só | A mesma regra no prompt e na §2, na tabela e na prosa, ou repetida por item ("não memorizar" a cada dado). Do fluxo inteiro: prompt. De leitura daquele retorno: §2 |
-| §1 e `description` sem conduta | Regra de comportamento na descrição da função ou do parâmetro |
+| §1 e `description` sem conduta | Regra de comportamento na descrição da função ou do parâmetro. A trava do turno da pergunta, no transbordo, é condição de acionamento e fica |
 | Número de funções | Duas funções pequenas quase sempre chamadas juntas, separadas; ou base grande fundida a uma pequena. Assuntos distintos ou função rara ficam separados |
 | *(só Base)* Um assunto, um arquivo | O mesmo fato em dois JSONs |
 

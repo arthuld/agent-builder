@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/plugin-v2.18.0-a3e635?style=flat-square&labelColor=0a0a0a" alt="Plugin v2.18.0">
+  <img src="https://img.shields.io/badge/plugin-v2.21.0-a3e635?style=flat-square&labelColor=0a0a0a" alt="Plugin v2.21.0">
   <img src="https://img.shields.io/badge/padr%C3%A3o-Agent%20Skills-f0f0ee?style=flat-square&labelColor=0a0a0a" alt="Padrão Agent Skills">
   <img src="https://img.shields.io/badge/modelo%20alvo-gpt--5.4--nano-f0f0ee?style=flat-square&labelColor=0a0a0a" alt="Modelo alvo gpt-5.4-nano">
   <img src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-f0f0ee?style=flat-square&labelColor=0a0a0a" alt="Licença GPL-3.0">
@@ -212,11 +212,22 @@ Cada skill é comparada com a versão anterior ou com nenhuma skill. Sem essa co
 ajudou ou se o modelo acertaria sozinho. Uma skill de criação já **perdeu para o próprio controle**, e foi arquivada
 e reescrita.
 
-**O limite:** os testes medem se o Claude segue a skill, não como o `gpt-5.4-nano` se comporta com o agente pronto.
-Esse teste ainda é feito na plataforma.
+Na v2.21.0, os agentes também foram postos para conversar, com clínicas fictícias e um Claude pequeno no papel do modelo
+da plataforma. "Antes" é o agente criado pela versão anterior da skill; "agora", com os textos novos:
 
-Outra conferência procura contradição entre as skills: as regras que se repetem entre elas passam hoje em **151 de
-151** verificações, também sem IA.
+| Em conversa simulada | Antes | Agora |
+|---|---|---|
+| Pergunta de cobertura do convênio chega à equipe (`dinamico`) | 0 de 10 | **10 de 10** |
+| A marcação sobrevive a uma pergunta no meio (`estatico`) | 10 de 20 | **20 de 20** |
+| O link do preparo chega no turno da gravação (`clinux`) | 21 de 45 | **168 de 168** |
+| O pedido que não anexou é avisado à equipe (`clinux`) | 11 de 20 | **20 de 20** |
+| "Precisa de jejum?" não recebe "procure o seu médico" (`animati`) | 0 de 5 | **10 de 10** |
+
+**O limite:** quem segue a skill e quem conversa, nos testes, é o Claude, e não o `gpt-5.4-nano` que vai atender. Esse
+teste ainda é feito na plataforma.
+
+Outra conferência procura contradição entre as skills: as regras que se repetem entre elas passam hoje em **212 de
+212** verificações, também sem IA.
 
 ### Estado atual
 
@@ -227,12 +238,12 @@ Outra conferência procura contradição entre as skills: as regras que se repet
 
 | Skill | Versão | Último resultado |
 |---|---|---|
-| `agv-novo-dinamico` | 2.9.1 | Nota máxima no caso completo (3 de 3 na 2.2.0); mudanças seguintes com teste do trecho alterado |
-| `agv-novo-estatico` | 3.9.1 | Nota máxima em 4 de 5 na 3.2.0; uma execução parou sem escrever, sem causa encontrada |
-| `agv-novo-clinux` | 2.1.0 | 1 de 2 no caso completo pelo juiz, a outra aprovada em releitura; 2 de 2 parando quando falta a relação de endpoints |
-| `agv-novo-animati` | 1.8.2 | 2 de 2 no fluxo do pedido (1.6.0); falta testar no sistema da clínica |
-| `agv-auditoria` | 4.0.1 | 3 de 3: achou todos os defeitos plantados, sem falso positivo |
-| `agv-fix` | 2.0.1 | 2 de 2 em cada um dos dois casos |
+| `agv-novo-dinamico` | 2.10.0 | Agente criado do zero, em conversa simulada: 71 de 75 marcações completas na fila certa |
+| `agv-novo-estatico` | 3.10.0 | Agente criado do zero, em conversa simulada: 85 de 85 marcações completas na fila certa |
+| `agv-novo-clinux` | 2.2.0 | Agente criado do zero, em conversa simulada: agendamento gravado em 50 de 50, com o anexo e o preparo tratados |
+| `agv-novo-animati` | 1.9.0 | Em conversa simulada, agendamento gravado em 70 de 70, com o anexo e o preparo tratados; falta testar no sistema da clínica |
+| `agv-auditoria` | 4.1.0 | 3 de 3 na 4.0.0: achou todos os defeitos plantados, sem falso positivo; critérios novos com teste próprio |
+| `agv-fix` | 2.0.2 | 2 de 2 em cada um dos dois casos |
 | `agv-relatorio-homolog` | 4.0.0 | 2 de 2 em cada versão com os dados, e 4 de 4 perguntando quando faltam |
 
 </details>
@@ -243,7 +254,7 @@ veja [evals/README.md](evals/README.md).
 ## Custo
 
 <p align="center">
-  <img src="assets/custo.svg" width="880" alt="Tokens lidos quando cada skill dispara: clinux 19,5 mil, dinamico 16,5 mil, estatico 16,3 mil, animati 11,2 mil, auditoria 3,7 mil, antes 7,6 mil, relatórios 3,4 mil e fix 1,2 mil, antes 2,8 mil.">
+  <img src="assets/custo.svg" width="880" alt="Tokens lidos quando cada skill dispara: clinux 22,2 mil, dinamico 17,9 mil, estatico 17,8 mil, animati 12,5 mil, auditoria 4,2 mil, antes 7,6 mil, relatórios 3,4 mil e fix 1,2 mil, antes 2,8 mil.">
 </p>
 
 Este é o custo na **sua sessão**, não o do agente gerado. O agente roda em `gpt-5.4-nano` na plataforma do cliente e

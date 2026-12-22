@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
 ---
 
 # Criar Agente de Autoagendamento — Clinux
@@ -77,6 +77,7 @@ FICHA DE PARÂMETROS — <cliente>
   consulta.medico ................ 
   gravacao.contrato_retorno ...... 
   plataforma.encerramento ........ 
+  plataforma.anexo_e_preparo ..... 
   plano.particular_fixo .......... 
   negocio.exames_nao_realizados .. 
   negocio.pedido_obrigatorio ..... 
@@ -120,8 +121,9 @@ escrito:** os nomes de variável, os manuais e as etapas saem dela.
 | Pergunta | Efeito no prompt |
 | --- | --- |
 | **Exames que a clínica NÃO realiza** | Vira uma lista nominal no prompt e a **única** autorização para dizer "não realizamos". Sem lista, o agente não pode negar nada — retorno vazio de função não serve como negação (ver invariantes). |
+| **Quem anexa o pedido e envia o preparo** | O padrão é o agente, por duas funções dele, cada uma ligada à função de sinergia do endpoint: só assim o retorno volta à conversa (invariante 16). Pergunte o que cada uma devolve no sucesso e na falha. Se hoje quem faz é o fluxo da plataforma, depois que o agente sai, criar as duas funções **e** desligar aquela etapa vão como ação de plataforma: com os dois ligados, o paciente recebe em dobro. Se o cliente mantiver fora, ver *Anexo e preparo fora do agente*, no Passo 1. |
 | **Pedido médico é obrigatório?** | Se sim: a foto ou o PDF em resposta ao resumo é o aceite e vai direto ao anexo (invariante 16), e o caminho "sem pedido" precisa de desfecho definido. |
-| **Preparo** | Havendo função de preparo na relação, o agente a chama sozinho depois do anexo e envia o que ela devolveu (invariante 12). Pergunte o contrato do retorno: em que campo vem o texto ou o link, e o que vem para exame sem preparo. Sem função na relação, a dúvida de preparo é repasse. |
+| **Preparo** | Havendo função de preparo na relação, o agente a chama sozinho depois do anexo e envia o que ela devolveu (invariante 12). Pergunte o contrato do retorno: em que campo vem o texto ou o link, e o que vem para exame sem preparo. Sem função na relação, vale a frase da linha de preparo, em Bordas. |
 | **Reagendamento e cancelamento** | Repasse com coleta mínima (padrão) ou o agente executa? Executar exige funções que o módulo não tem. |
 | **Consentimento LGPD** | O padrão da categoria é tratado **a montante**: o agente não tem etapa de consentimento. Confirmar. |
 | **Particular tem plano fixo?** | Se sim (ID e nome do plano particular), o particular **não** passa pela pesquisa de plano: `PLANO_ID` e `PLANO_NOME` são estáticos, e a função de planos fica só para convênio. |
@@ -164,7 +166,7 @@ escrito:** os nomes de variável, os manuais e as etapas saem dela.
 
 Sem `ferramentas/dados/` e sem JSON Schema: não há base estática.
 
-1. **Endpoints.** Um JSON por endpoint em `ferramentas/endpoints/`: `nome`, `metodo`, `url` exatamente como veio,
+1. **Endpoints.** Um JSON por endpoint em `ferramentas/endpoints/`: `nome`, `metodo`, `url` como veio na relação,
    `retorno` (a `RESPONSE_*`) e `parametros` — **só** os `__VARIAVEL__` da URL.
 2. **Nomes.** Para cada `NOME_DE_VARIAVEL` do modelo, o nome na relação deste cliente. Sem correspondente na URL, a
    linha ou o parâmetro sai.
@@ -186,12 +188,35 @@ nunca o prefixo solto (`` `7_` ``): referência curta sobrevive à renumeração
 etapas com o mesmo endpoint e os mesmos parâmetros usam **uma** função: cada função é paga em todo turno.
 
 **Pedido médico.** O modelo vê a imagem, não o link dela (invariante 16). Na URL do anexo, o token do arquivo é
-trocado por `__MENSAGEM_CLIENTE__`: no JSON do endpoint, guarde a URL da relação e a URL a cadastrar, e leve a troca
-ao relatório como ação de plataforma. O arquivo não é parâmetro do agente.
+trocado por `__MENSAGEM_CLIENTE__`: no JSON do endpoint, guarde a URL da relação em `url` e a nova em `url_a_cadastrar`,
+e leve a troca ao relatório como ação de plataforma. O arquivo não é parâmetro do agente: `ARQUIVO_PEDIDO` fica em
+`## Globais e plataforma`.
+
+**Anexo e preparo fora do agente**, só por decisão do cliente. `«pedido»`, `«preparo»` e `«pós»` não valem, e o exame é
+gravado com o aceite em texto. Quem passa a conversa ao fluxo da plataforma é o encerramento, no turno da última
+gravação com sucesso: esperando a resposta do paciente, a etapa de fora não começa, e o pedido nunca é anexado. O
+modelo muda nestes pontos, com este texto:
+
+| Onde | Texto |
+| --- | --- |
+| Regra Crítica 3, no fim | …no mesmo turno, sem esperar o paciente, na ordem escrita nela. |
+| Classificação da demanda | Nunca pedir a foto ou o PDF do pedido médico para gravar: a plataforma pede depois. {regra do cliente para quem diz que não tem o pedido} |
+| Linha de sucesso da gravação | …nesta ordem: {tag}; ainda falta um agendamento pedido na conversa: só a confirmação ao paciente, sem {encerramento}; era o último: {encerramento}, sem escrever nada, porque quem envia a confirmação é a plataforma. Nunca gravar de novo. Transbordar neste turno, só se {encerramento} falhar 2× |
+| Título da confirmação | Confirmação, só quando ainda falta um agendamento pedido na conversa, neste modelo e só com dados devolvidos: |
+| Última linha dela | Vamos ao próximo: [NOME DO PRÓXIMO]? |
+| Abaixo dela | Nunca perguntar se quer agendar mais. |
+| RESUMO, no fim | Com agendamento já gravado na conversa, o número dele entra e, se for exame, que faltam o pedido e o preparo. |
+| Manual da tag, no fim | Depois: a confirmação, se ainda falta um agendamento pedido na conversa; senão, {encerramento}, sem escrever nada. |
+| Manual do transbordo, no fim | …no turno da gravação com sucesso, salvo falha de {encerramento}. |
+| Manual do encerramento, §1 | Encerra a participação do agente, com pelo menos um agendamento gravado. Acionada no turno da última gravação com sucesso, ou quando o paciente não quer mais nada. |
+
+A confirmação final da plataforma, com as variáveis já preenchidas, vai como ação de plataforma no relatório. Se o
+cliente quiser que o agente a escreva, a chegada dela é teste da homologação: em simulação, a função saiu antes da
+confirmação em 96 de 135 conversas, com cinco redações diferentes.
 
 **Formato do `variaveis.md`.** Depois das notas de sistema, as variáveis em seções, cada uma com uma tabela:
 
-- `## Coletadas pelo agente`, `## Repassadas de um retorno` e `## Controle`: uma linha para **toda variável que é parâmetro de alguma função** — todo `__VARIAVEL__` de URL que não é global. Um ID devolvido por uma função e
+- `## Coletadas pelo agente`, `## Repassadas de um retorno` e `## Controle`: uma linha para **toda variável que é parâmetro de alguma função** — todo `__VARIAVEL__` de URL que não é global, e `CONTATO` na busca pelo contato, que o agente envia sem o 55 do país. Um ID devolvido por uma função e
   enviado à seguinte é parâmetro dela: numa lista, só o agente sabe qual item o paciente escolheu. Os cinco
   campos da tela de cadastro como colunas — `Nome`, `Tipo`, `Obrigatório`, `Valor (Regex | Enum)`, `Descrição` —, sem crase, para copiar um a um. Regex, e enum com mais de 5 valores, não vão no campo Valor: o `Tipo` é `string`, a célula diz `—`, e os valores aceitos vão por extenso na `Descrição`, com as sentinelas que o campo aceita. `Funções` e `Origem` ficam numa tabela interna, `## Funções e origem`, depois das seções; não se colam. Pipe dentro de célula vai escapado como `\|`:
 
@@ -208,9 +233,9 @@ ao relatório como ação de plataforma. O arquivo não é parâmetro do agente.
   ```
 
   `Tipo` é `string`, `number` ou `enum` — a tela só aceita esses três. `enum` lista os valores separados por
-  vírgula, na grafia exata; `string` com formato leva o regex; sem restrição, `—`. `Obrigatório: Sim` quando o
+  vírgula, na grafia exata; nos outros, `—`. `Obrigatório: Sim` quando o
   endpoint não funciona sem o valor. `Descrição` é uma frase com o que o campo é e o valor que recebe — em `enum`, os valores reais, sem as
-  sentinelas; com regex, o formato em palavras — e vai ao modelo em todo turno: nada de regra de conduta. O nome é o da relação de endpoints, sem os `__`.
+  sentinelas; com formato fixo (CPF, data, hora), o formato em palavras, mesmo quando o valor vem de um retorno (a data do horário escolhido: `DD/MM/AAAA`, sem a hora) — e vai ao modelo em todo turno: nada de regra de conduta. O nome é o da relação de endpoints, sem os `__`.
 - `## Só exibição` e `## Globais e plataforma`: o que uma função devolve e nenhuma recebe (nome para o paciente,
   campo do card), e o que a plataforma já tem. Não se cadastram. Uma linha por variável:
   `` - `PROCEDIMENTO_NOME` — retorno de [função] → card ``.
@@ -228,12 +253,13 @@ terminal, ou sem `tiktoken`, faça à mão e escreva *não medido* no relatório
 
 À mão, sempre:
 
-1. Nenhum `«`, `{` ou nome de variável fora da relação sobrou em `config/` e nos manuais.
+1. Nenhum `«` nem espaço `{…}` do modelo sobrou em `config/agente.md` e nos manuais (no `clienteinfo.json`,
+   chave é sintaxe), e nenhum nome de variável fora da relação em `config/` e nos manuais.
 2. Toda função citada tem manual, todo manual é citado, e nenhuma referência usa só o prefixo `N_`.
-3. Todo `__VARIAVEL__` de cada URL está no dicionário e no manual da função; todo `RESPONSE_*`, no manual da que o
-   devolve.
-4. A linha `Pré-requisitos:` de cada manual lista os parâmetros obrigatórios da URL, e só eles; os opcionais, na
-   linha própria (invariante 18).
+3. Todo `__VARIAVEL__` de cada URL está no dicionário, e os que o agente preenche, no manual da função; todo
+   `RESPONSE_*`, no manual da que o devolve.
+4. A linha `Pré-requisitos:` de cada manual lista os parâmetros obrigatórios da URL que o agente preenche, e só eles
+   (sem globais nem o arquivo do pedido); os opcionais, na linha própria (invariante 18).
 5. Todo token do `clienteinfo.json` está declarado, e os dois arrays têm o mesmo tamanho.
 6. Cada "não realiza" do prompt está ligado à lista de exclusão ou à proibição do retorno vazio. Serviço que a
    clínica presta não aparece na lista.
@@ -249,7 +275,7 @@ regra repetida; abaixo, regra perdida. O corte, se houver, é em prosa, nunca em
 1. **Tree criada**, com contagem de funções e de variáveis, e o sempre-ativo medido.
 2. **Ficha preenchida**, com a origem de cada valor: informado, lido de `origem/` ou default.
 3. **Pendências, por quem resolve:** as que *bloqueiam a homologação*, com o que não pode ser validado sem elas;
-   *ação de plataforma* (variáveis a criar, `__MENSAGEM_CLIENTE__` na URL do anexo, parâmetros obrigatórios no
+   *ação de plataforma* (variáveis a criar, as funções de anexo e de preparo ligadas ao agente, `__MENSAGEM_CLIENTE__` na URL do anexo, parâmetros obrigatórios no
    cadastro, permissão WEB no Clinux — o que não está liberado não retorna); e a *dúvida que não bloqueia*.
 4. **Decisões que alguém vai questionar depois:** escopo, desfecho de quem não tem pedido, a foto como aceite do
    resumo, preparo dentro ou fora, e exame fora da lista de exclusão.

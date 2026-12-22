@@ -99,7 +99,7 @@ Três estados distintos, três tratamentos:
 
 | Estado | Tratamento |
 | --- | --- |
-| **Não respondeu** (erro/timeout) | Retry silencioso 1× no mesmo turno → mensagem de instabilidade, continuar sem transbordar → transbordo só na **3ª** falha da mesma operação. **Exceto a gravação**, que nunca é refeita (ver invariante 15). |
+| **Não respondeu** (erro/timeout) | Retry silencioso 1× no mesmo turno → mensagem de instabilidade, continuar sem transbordar → transbordo só na **3ª** falha da mesma operação. **Exceto a gravação**, que nunca é refeita, e as funções chamadas depois dela, que têm regra própria (ver invariante 15). |
 | **Respondeu com 0 itens** | **Não é erro.** Seguir o tratamento de vazio da etapa. |
 | **Respondeu com N itens** | Ver *Regra Geral de Retorno de Função*. |
 
@@ -124,7 +124,7 @@ função que produziu o defeito mais visível em produção.
 | **2 ou mais** | Lista numerada, uma por linha, com todos os itens devolvidos. |
 | **0 itens** | Ver *Retorno vazio não é falha, e não é negação*. |
 | **Item já informado pelo paciente**, retorno com 1 correspondente | Não perguntar de novo. |
-| **Paciente rejeita o aproximado, ou repete o mesmo termo** | Não repetir a busca nem oferecer outro aproximado. Perguntar se ele quer um atendente humano para verificar melhor; com o sim, transbordo. |
+| **Paciente rejeita o aproximado, ou repete o mesmo termo** | Não repetir a busca nem oferecer outro aproximado. Oferta de Atendente: perguntar se ele quer um atendente humano para verificar melhor; com o sim, transbordo. |
 
 **Por que numerar um item é errado:** numerar uma lista de um item e perguntar a preferência quando não há
 alternativa é a inconsistência que os clientes reportam. Vem de escrever "1 ou mais itens → apresente
@@ -138,6 +138,11 @@ lista já tinha escondido do paciente a opção que ele procurava.
 quando não achou o pedido. Apresentá-lo como *"Localizei [Y]"* faz o paciente aceitar um exame que não é o
 dele — e o agendamento sai errado. E sem uma saída definida para a rejeição, o agente reincide na mesma
 busca: é a **persistência** que os clientes reclamam. A saída é o atendente humano, não mais uma tentativa.
+
+**Oferta de Atendente, um protocolo só:** parecido rejeitado, preço recusado, item não localizado e falta de horário
+terminam na mesma pergunta. Com o "não", o agente pergunta se pode ajudar com outro agendamento; sem outro, vale o
+fim da conversa (transbordo se há pendência). Sem o "não" escrito, o modelo improvisa o desfecho: em simulação,
+as cinco conversas ofereceram algo que não estava no texto.
 
 ---
 
@@ -154,7 +159,8 @@ Consequências:
   registro da plataforma ou uma requisição real, não se herda. Numa revisão, `AAAA-MM-DD` entrou por
   suposição e teria feito toda busca de horário voltar vazia.
 - **Nenhum valor de reserva em campo obrigatório.** Não existem as sentinelas `"Não Informado"` /
-  `"Não coletado"` do Pré Agendamento. Faltando o dado real, o agente **retém a chamada** e pergunta.
+  `"Não coletado"` do Pré Agendamento. Faltando o dado real, o agente **retém a chamada** e pergunta. Identificador que vem de um retorno não se
+  pergunta (invariante 18).
 - **O único teste que separa as duas causas** é informar uma data com vaga **já conferida no Clinux**. Se o
   agente disser que não há vaga num dia que a agenda tem, é formato de parâmetro. Esse teste não se
   improvisa: exige conferir a agenda antes.
@@ -175,6 +181,8 @@ posteriores.
   inicial, "tarde" vai sem limite e o agente apresenta só as opções a partir do corte de turno.
 - **Ainda vazio → não oferecer data posterior.** Sendo piso, nada depois dela tem vaga também: a pergunta
   oferece ao paciente uma escolha que não existe. Dizer que não há agenda e oferecer o atendente. Data **anterior** só se ele propuser.
+- **Data parcial ou relativa ("dia 5", "amanhã"):** pedir a data completa; sem ela na segunda resposta, buscar sem
+  data. A plataforma não informa a data de hoje, e a data proposta pelo modelo sairia de um calendário que ele supõe.
 
 ---
 
@@ -189,7 +197,7 @@ A versão antiga desta regra mandava concatenar todos os IDs numa chamada e trat
 que atende todos os exames juntos" — isso não funciona e foi removido.
 
 **Vários exames → loop, não concatenação.** Paciente que pede dois exames: agendar o primeiro inteiro (busca
-→ preço → pedido → disponibilidade → grava → tag) e **depois** oferecer o próximo, reiniciando na etapa de
+→ preço → disponibilidade → resumo e pedido → grava → anexo → preparo → tag → confirmação) e **depois** oferecer o próximo, reiniciando na etapa de
 exame. Consequência inerente e esperada: cada exame é um agendamento separado e **pode cair em dia
 diferente** — não há como garantir os dois no mesmo horário. Unidade e plano já definidos podem ser
 reaproveitados no loop sem reperguntar.
@@ -285,9 +293,10 @@ referência. Não repetir `FUNÇÃO: nome` no topo do campo: a plataforma já sa
 
 **Menor pela forma, nunca pela regra.** Regra explícita custa mais que dado, e prompt menor por regra cortada
 é prompt incompleto. Mas a mesma regra escrita duas vezes — na tabela de etapas e numa seção por etapa — é paga
-duas vezes por turno. No esqueleto curto das Diretrizes (`modelo-agente.md`), o fluxo de exame com cadastro,
+duas vezes por turno. No esqueleto curto das Diretrizes, num agente Animati da mesma plataforma, o fluxo de exame com cadastro,
 anexo e preparo coube em ~3,2 mil tokens de Diretrizes, contra ~5,8 e ~6,7 mil em dois agentes no formato
-longo, com o mesmo comportamento em teste na plataforma (12/2026).
+longo, com o mesmo comportamento em teste na plataforma (12/2026). O `modelo-agente.md` preenchido com exame, consulta,
+pedido, preparo e tag fica perto de 3,8 mil.
 
 ---
 
@@ -300,11 +309,18 @@ do anexo e antes da confirmação (invariante 15), e envia **exatamente** o que 
 | Retorno da função de preparo | O que o paciente recebe |
 | --- | --- |
 | Texto | O texto devolvido, literal, na confirmação |
-| Link de PDF | *"segue na próxima mensagem."* na confirmação, e em seguida uma mensagem só com o link |
+| Link de PDF | O link, como veio, na linha Preparo da confirmação |
 | Exame sem preparo (o valor do contrato) | Frase fixa: *"este exame não tem preparo cadastrado."* |
 | Erro ou sem resposta, depois de 1 nova tentativa | Frase fixa: *"a equipe vai enviar o preparo por aqui."* — o preparo fica pendente |
 
-Sem a função na relação, o agente **não responde** preparo: a dúvida é demanda de repasse.
+A dúvida do paciente ("precisa de jejum?") tem linha própria em Bordas, com três destinos: exame sendo agendado, a
+frase fixa, e a etapa segue; já confirmado na conversa, a linha Preparo repetida, também com frase fixa; marcado antes,
+repasse. E Segurança diz que preparo não é pergunta de saúde. Em simulação, sem a linha, o agente respondeu de memória "jejum de 6 a 8 horas" em 2 de 10 conversas de exame já
+marcado, e com o preparo fora do agente 3 de 10 transferiram no meio do agendamento. Com ela, nenhuma. Sem o caso do
+já confirmado, 4 de 10 mandaram para a equipe quem tinha acabado de receber o link.
+
+**Por que o link vai dentro da confirmação:** a plataforma envia uma mensagem por turno. Num agente da mesma
+plataforma, o link anunciado para a mensagem seguinte só saiu quando o paciente pediu (12/2026).
 
 **Por quê:** preparo errado faz o paciente perder o exame. Proibido redigir, deduzir, resumir ou repetir de
 memória orientação de jejum, medicação ou bexiga cheia. O contrato do retorno (campo do texto ou do link, valor
@@ -315,19 +331,20 @@ de escopo por padrão no Clinux e etapa do agente no Animati; as duas categorias
 
 ## 13. Card do atendente: o mínimo para entender e continuar
 
-`clienteinfo.json` serve **um** caso: o agente não conseguiu agendar e transbordou. Levar só o que o atendente
-precisa para retomar de onde o paciente parou.
+`clienteinfo.json` serve o transbordo: o agente não conseguiu agendar, ou gravou e ficou pedido ou preparo
+pendente (invariante 15). Levar só o que o atendente precisa para retomar de onde o paciente parou.
 
 **Critérios de corte, com o motivo:**
 
 - **Sem ID interno.** O atendente localiza o paciente pelo CPF, não por código.
-- **Sem campo estruturalmente vazio no cenário do card.** O número do agendamento é o exemplo: se ele existe,
-  não houve transbordo — o campo estaria vazio em 100% dos cards.
+- **Sem campo estruturalmente vazio no cenário do card.** O número do agendamento é o exemplo: sem agendamento ele
+  não existe, e no transbordo por pendência ele vai no `RESUMO` — não ganha campo.
 - **Sem anexo.** Quando o paciente envia, o arquivo já está visível na conversa.
 - **O par digitado + localizado:** manter o **digitado**. No caso de falha mais comum — convênio não
   localizado — o campo localizado volta vazio, e é o digitado que carrega o que o paciente disse.
-- **CPF completo.** Não há regra de mascaramento: o documento fica no histórico da plataforma e é
-  coletado sob consentimento obtido a montante.
+- **CPF completo, e só no card.** É por ele que o atendente acha o paciente, e o documento já está no histórico da
+  plataforma, sob consentimento obtido a montante. Na conversa, o CPF repetido ao paciente aparece só com os 5 últimos
+  dígitos (Dados e Limites, no modelo).
 - **`RESUMO` é obrigatório antes de todo transbordo** e é o título do card. Sem ele o atendente recebe um
   cartão sem contexto justamente no atendimento que já falhou.
 
@@ -360,7 +377,7 @@ da função só lista os valores e aponta para ela pelo nome:
 
 | Resultado | Fazer | Proibido |
 | --- | --- | --- |
-| `SUCESSO` | número = `atendimento_id` → no mesmo turno, sem esperar o paciente: anexar o pedido → buscar o preparo → confirmação com número, exame, data, hora, unidade e preparo, já com *"Quer agendar mais algum exame?"* → tag | transbordar neste turno; gravar de novo o mesmo exame |
+| `SUCESSO` | número = `atendimento_id` → no mesmo turno, sem esperar o paciente: anexar o pedido → buscar o preparo → tag → confirmação com número, exame, data, hora, unidade e preparo, já com *"Quer agendar mais algum exame?"*, a última mensagem do turno | transbordar neste turno; gravar de novo o mesmo exame |
 | `FALHA - HORARIO OCUPADO` | informar e perguntar: outro horário ou atendente? Outro → nova consulta de disponibilidade com os mesmos critérios, nova escolha, novo resumo. Atendente → transbordo | repetir o mesmo horário; transbordar sem perguntar; tag |
 | `FALHA` | oferecer nova tentativa (com aceite) ou atendente; 3ª seguida → transbordo | tag |
 | Sem resposta | informar instabilidade sem confirmar nem negar, transbordar pedindo para conferir se gravou | refazer a chamada, inclusive em silêncio |
@@ -368,12 +385,20 @@ da função só lista os valores e aponta para ela pelo nome:
 **Por quê:**
 - `valor` é numérico; mandar o modelo procurar "SUCESSO" no `valor` fez agendamento concluído ser lido
   como falha e transbordar. E `valor: 0` colide com "0 itens não é erro".
+- **O número da falha muda de uma função para outra.** Na gravação do contrato de referência é `0`; na do Animati, e
+  no anexo e no preparo, já veio `-1`. Confirmar o de cada função e escrever o valor de **sucesso**: o resto é falha.
 - `FALHA - HORARIO OCUPADO` começa com "FALHA": comparar na ordem da tabela, ignorando acento e caixa.
 - Gravação é a única chamada **não idempotente**: fica fora do retry silencioso da Regra de Falha Técnica.
   Repetir após timeout devolve "horário ocupado" contra o próprio paciente, ou grava em dobro.
+- A tag vem antes da confirmação. A plataforma envia uma mensagem por turno, e a confirmação tem de ser a última
+  coisa que o agente escreve; com a tag depois, o modelo ainda podia escrever de novo depois dela. Falha na tag:
+  refazer 1× em silêncio; persistindo, seguir sem nada ao paciente, e não é pendência.
 - O anexo usa o `atendimento_id` que **esta** gravação devolveu, repassado pelo agente, nunca um valor de turno
   anterior. Num agente da mesma plataforma, o código mandado à função seguinte foi um valor que o agente pôs nas
   variáveis turnos antes, e o retorno era o atendimento de outro paciente.
+- Falha do anexo é todo retorno que não seja o de sucesso do contrato, inclusive `valor` 0. Pela Regra Geral de
+  Retorno, `valor` 0 "não é erro": sem o valor de sucesso escrito, em simulação o agente leu assim o anexo que não
+  entrou, e em 9 de 20 conversas o pedido se perdeu sem ninguém ser avisado. Com ele escrito, em nenhuma de 20.
 - Falha no anexo ou no preparo **não** desfaz o agendamento nem para a sequência: refazer 1× em silêncio;
   persistindo, a etapa fica **pendente**, o preparo é buscado mesmo com o anexo falho, e a confirmação sai
   igual, com a pergunta do loop. Ao paciente, nada sobre anexo. Quando o paciente não quer mais nada e há
@@ -387,6 +412,15 @@ da função só lista os valores e aponta para ela pelo nome:
 ---
 
 ## 16. Pedido médico: a foto confirma o resumo e vai direto ao anexo
+
+**Quem anexa é o agente.** A função de sinergia guarda os dados do endpoint, e cada variável da URL vem de um lugar:
+`ATENDIMENTO_ID`, do agente, por parâmetro da função dele; o arquivo, da plataforma. Ligada ao agente, ela devolve o
+resultado à conversa. Nos primeiros clientes Clinux, quem anexava e enviava o preparo era o fluxo da plataforma, depois
+que o agente saía: nada voltava. O agente não sabia se o pedido entrou, não tinha o preparo para pôr na confirmação e
+não podia perguntar por outro exame, porque a etapa de fora só começa quando a conversa dele acaba. Mantido fora por
+decisão do cliente, o texto pronto está no Passo 1 da skill. Ele nasceu de medição: escrita por quem criou o agente, a
+passagem da conversa falhou em 3 de 5 conversas com dois exames; com o texto pronto, em nenhuma de 35, dez
+delas com dois exames.
 
 O pedido chega como imagem ou PDF. O modelo recebe **a imagem**, não o endereço dela: o agente não consegue
 preencher `ARQUIVO_PEDIDO` (ou o equivalente do cliente) com o link, e um marcador como `recebido` chega ao
@@ -410,6 +444,10 @@ acontecem **no turno em que o arquivo chega**:
   (invariante 15).
 - Pedido dispensado pela plataforma, ou não obrigatório por decisão do cliente: aceite em texto grava, e não
   há anexo.
+
+Paciente que já na primeira mensagem diz não ter o pedido é repasse, só com o nome, sem percorrer as etapas:
+a regra mora na classificação da demanda, porque só na tabela do resumo ele faria o fluxo inteiro para ouvir no fim
+que não pode agendar.
 
 *Motivo:* medido em 12/2026 num agente da mesma plataforma e da mesma função de sinergia. Com o link como
 parâmetro, o agente nunca o preencheu e a gravação travou. Com aceite em texto, o anexo rodaria no turno do
@@ -444,8 +482,12 @@ Toda função que consulta ou grava abre as *Condições de execução* com uma 
 Pré-requisitos: EMPRESA_ID, PLANO_ID, PROCEDIMENTOS_GRUPO_ID. Faltando qualquer um, não chamar: perguntar.
 ```
 
-A lista é exatamente a dos `__VARIAVEL__` do JSON de endpoint da função. No cadastro da função, os mesmos
-parâmetros são marcados como obrigatórios.
+Quando o que falta é identificador que vem de um retorno, no lugar de *perguntar* vai *chamar antes a função da
+etapa que o devolve*, como na Regra Crítica 1: o paciente não sabe o código, e o modelo que o pergunta acaba
+mandando o nome ou o CPF no lugar dele.
+
+A lista é a dos `__VARIAVEL__` obrigatórios da URL que o agente preenche, sem as globais nem o arquivo do pedido; os
+opcionais vão numa linha própria. No cadastro da função, os da lista são marcados como obrigatórios.
 
 **Só dados, nunca fluxo.** A ordem das etapas continua nas Diretrizes de atendimento, declarada uma vez
 (invariante 11): replicar detalhe operacional por função já inflou o sempre-ativo em 67%.

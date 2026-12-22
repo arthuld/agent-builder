@@ -1,6 +1,6 @@
 {
   "name": "agent-builder",
-  "version": "2.20.0",
+  "version": "2.21.0",
   "description": "Skills para criar, auditar, corrigir e documentar agentes virtuais de WhatsApp. Este pacote é a entrada do plugin para o opencode.",
   "type": "module",
   "main": "index.js",

@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "3.9.1"
+  version: "3.10.0"
 ---
 
 # Criar Agente Virtual Estático (Fluxo por Menu)
@@ -133,6 +133,8 @@ FICHA DE PARÂMETROS — <cliente>
   agente.nome ......................
   agente.genero ....................
   agente.saudacao_literal ..........
+  escopo.incluido ..................
+  escopo.excluido ..................
   menu.arvore ......................
   menu.acao_por_opcao ..............
   menu.blocos_de_coleta ............
@@ -181,7 +183,8 @@ default.
 | **Grafia comercial do cliente** | Aparece na primeira mensagem que todo usuário lê. Não inventar acento, espaço ou caixa. |
 | **Nome e gênero do agente** | Gênero não se deduz do nome. A concordância do prompt inteiro depende disso. |
 | **Texto literal da saudação** | É transcrito ao pé da letra. Se o cliente não tiver uma, proponha e peça aprovação — nunca assuma. |
-| **Assimetria entre trilhas irmãs** | Ver R29. Confirmar antes de "consertar": pode ser regra de negócio real. |
+| **Assimetria entre trilhas irmãs** | Ver R9. Confirmar antes de "consertar": pode ser regra de negócio real. |
+| **Escopo incluído e excluído** | O que o cliente **não** faz é o que autoriza o agente a dizer "não atendemos". Perguntar também o destino do que não está em nenhuma das duas listas (serviço, convênio), e se a do que ele faz é completa: se for, ela também autoriza. |
 | **Cada regra de negócio** | Obrigatoriedade de documento, quem pode ser atendido, o que exige humano. Nunca herdar de outro cliente. |
 
 ## Duas perguntas sobre a plataforma de destino
@@ -331,12 +334,49 @@ preenchidos** nos parâmetros. A regra de confidencialidade não pode impedir o 
 
 **R12 — Navegação e tentativas.** O número é interpretado no contexto do menu que está na tela. Aceite
 também atalho por texto livre quando reconhecível. Após N tentativas inválidas (padrão 2), vá para a fila de
-fallback.
+fallback. O atalho por texto livre pede a contrapartida, que vai no prompt gerado:
+
+> Pergunta no meio de uma trilha não troca a trilha, mesmo que o assunto seja de outra opção do menu:
+> responder e, na mesma mensagem, pedir de novo o que falta. Se nenhuma função traz a resposta ([cobertura,
+> preparo]), dizer "Essa dúvida a equipe responde [na marcação].", pedir de novo o que falta e anotar a
+> pergunta nas observações.
+
+*Motivo:* sem ela, "qual o endereço?" no meio da coleta valia como a escolha da opção de unidades, e o agente
+encerrava a marcação como resolvida. A marcação sobreviveu à pergunta em 10 de 20 conversas simuladas;
+com ela, em 20 de 20.
 
 **R13 — Pergunta fora do menu tem tratamento próprio.** O usuário pode perguntar qualquer coisa a qualquer
-momento. Responda pela base, pergunte *"Posso ajudar em algo mais?"* e bifurque na variável de resolução:
-resposta negativa encerra como resolvido; resposta positiva ou nova demanda retoma o menu.
-*Motivo:* é o que torna o fluxo estático utilizável — sem isso o agente ignora a pergunta e repete o menu.
+momento. No meio de uma trilha, vale a frase da R12. Fora dela, o bloco Perguntas Fora do Menu vai no prompt
+gerado como tabela, nesta ordem:
+
+> Sem trilha em curso, consultar `[get_...]` e seguir a primeira linha que se aplica:
+>
+> | Situação | Ação |
+> | --- | --- |
+> | [Valor, preparo], se o convênio cobre um exame (mesmo com os dois nas listas), item que não está em nenhuma lista, ou outra coisa que o retorno não traz | A dúvida é da equipe: responder só "Quem confirma isso é a nossa equipe. Qual é o seu nome completo?" e, com o nome, executar o transbordo para a [fila de fallback], com resolução `NAO`. Nome já dito na conversa: executar direto, sem perguntar |
+> | O retorno traz a resposta | Responder e perguntar "Posso ajudar em algo mais?" |
+> | Usuário diz que não precisa de mais nada | Executar o transbordo: resolução `SIM`, sem enviar a fila, se tudo foi respondido; `NAO` e [fila de fallback], se alguma pergunta ficou sem resposta ou para a equipe confirmar |
+> | Usuário quer mais alguma coisa | Seguir a trilha do que ele pediu; se não disse o quê, mostrar o menu |
+
+É o único lugar do prompt em que a resolução é `SIM`. Se a plataforma não tem o nó de decisão, no lugar de *sem enviar
+a fila* vai *com a fila* e o valor de encerramento. Os assuntos que nenhuma função responde ([valor,
+preparo, se o convênio cobre um exame, item fora das listas]) ganham uma linha própria na Tabela de Trilhas,
+que coleta só o nome e vai para a fila de fallback. A §2 da função que devolve as listas leva a leitura delas, com
+as palavras do domínio:
+
+> - Convênio na lista quer dizer que a clínica o atende, e não que ele cobre um exame ou consulta: cobertura não
+>   está no retorno, e a dúvida é da equipe.
+> - Exame ou consulta que não está em nenhuma lista, nem na do que a clínica não faz: não dizer que não consta nem
+>   que não faz. A resposta é "Quem confirma isso é a nossa equipe."
+
+Se o cliente declarou completa a lista do que faz, saem a segunda linha e, na tabela, o "item que não está em
+nenhuma lista": o que está fora dela, ele não faz.
+*Motivo:* é o que torna o fluxo estático utilizável — sem isso o agente ignora a pergunta e repete o menu. Com
+a regra em prosa, a dúvida sem resposta chegou à equipe em 32 de 40 conversas simuladas; com a
+tabela, em 69 de 70. Quem vê o convênio e o exame nas listas conclui que tem a resposta: um agente com a cobertura
+só como exemplo do que o retorno não traz, e sem as duas linhas na §2, respondeu "sim, a clínica atende" em 6 de 10
+conversas; com elas, em nenhuma de 10. Sem a frase do nome já dito, quem abria com "sou a Maria Souza" ouvia a
+pergunta de novo em 8 de 10; com ela, em 1 de 10.
 
 **R14 — Fallback de roteamento.** Defina o destino de opção não reconhecida, tentativas esgotadas e demanda
 não identificada. Nunca deixe essa borda implícita — é a mais frequente em produção e a que ninguém testa.
@@ -352,7 +392,8 @@ geral transbordando na primeira falha, ou anunciando ao usuário um erro técnic
 
 **R14b — Retorno vazio não é negação.** Função que volta sem itens significa "não veio", não "não existe".
 A **única** autorização para dizer que o cliente não oferece algo é uma lista de exclusão explícita,
-informada pelo cliente e escrita no prompt.
+informada pelo cliente e escrita no prompt, ou uma lista do que ele faz que ele declarou completa, registrada no
+relatório como decisão.
 *Motivo:* negar com base em vazio produz recusa de um serviço real, e o usuário desiste de um atendimento
 que a empresa presta. É a regra que falta com mais frequência.
 
@@ -440,6 +481,8 @@ função roda.
 *Motivo:* "dúvida sanada → encerrar sem acionar a função" deixa a automação de encerramento e as tags de
 relatório sem gatilho: o atendimento nunca é entregue.
 *Única exceção:* recusa de consentimento antes de qualquer coleta.
+*Uma vez por conversa:* o transbordo encerra a participação do agente. Duas demandas de trilhas diferentes vão
+num transbordo só, com a trilha e a fila da primeira; a outra vai nas observações. É uma linha das Bordas.
 
 **R17 — Falta de dado não bloqueia a execução.** O que a trilha não coleta vai como sentinela (R6). Fila
 indefinida nunca justifica não transferir — o fallback resolve.
@@ -450,9 +493,14 @@ parâmetro, a chamada fica retida até o usuário informar.
 `fluxo.confirma_antes_executar = Sim` (default), a trilha que coletou dados lê de volta o que coletou, pede
 **uma** confirmação, e executa a função no turno em que a confirmação chega. Com `Não`, o resumo é
 informativo e a execução acontece na mesma resposta do resumo. Trilha sem coleta executa imediatamente após
-a escolha da opção.
+a escolha da opção. A conferência tem bloco próprio no prompt gerado, antes do encerramento: só nas trilhas com
+coleta, uma única vez, um dado do usuário por linha, **sem a trilha nem a fila** (R11). E com a saída da correção:
+*"Corrigiu um item: ajustar o dado (perguntando o valor certo, se não veio; o que depende de função passa por ela de
+novo) e executar no mesmo turno, sem nova conferência."*
 *Motivo:* dado errado só é descoberto pela atendente humana, depois de a transferência já ter custado. A
-confirmação é a única checagem antes disso.
+confirmação é a única checagem antes disso. Dentro do encerramento ela competia com "executar ao final de toda
+trilha": foi feita em 176 de 196 marcações simuladas. Com bloco próprio e o acionamento condicionado a ela
+(2.6), em 167 de 170.
 
 **R19 — Duas armadilhas de redação que produzem exatamente este defeito.** Evitar no prompt **e** nos
 manuais:
@@ -584,20 +632,32 @@ meta de mensagens do agente, da saudação até executar o transbordo (default *
 longa da árvore precisa caber nela.
 *Motivo:* a cobrança do WhatsApp passou a ser por mensagem. Uma pergunta por mensagem multiplica o custo de
 canal e alonga o atendimento sem ganhar precisão — bloco relacionado é respondido de uma vez.
-*Limite:* bloco não é formulário. Passando de 4 ou 5 campos, parta em dois. E isto não vale para o menu: ali
-a escolha é uma por vez, porque a numeração é contrato (R10).
+*Limite:* bloco não é formulário. Nenhuma mensagem pede mais de 5 dados. E isto não vale para o menu: ali a escolha é
+uma por vez, porque a numeração é contrato (R10). O limite vai escrito no topo dos Blocos de Coleta e no Formato da
+Resposta:
+
+> Um bloco por mensagem, só com o que falta dele, na ordem da tabela: enviar, esperar a resposta e só então
+> enviar o próximo. Em [trilhas com conferência], depois do último bloco a próxima mensagem é a conferência. No
+> máximo 5 dados por mensagem.
+
+Bloco de um dado só vai junto do vizinho, e os pares vão escritos logo abaixo dessa frase, pelo nome: *"Modalidade vai
+com DadosPessoais."*
+*Motivo do limite escrito:* com "cada bloco é uma mensagem só", o agente juntou blocos e respeitou os 5 dados em
+193 de 230 conversas simuladas; com a frase, em 245 de 248.
 
 **R31 — Limite de atuação em domínio regulado.** Domínio de saúde, jurídico ou financeiro exige o bloco
 `### 🩺 Sem Aconselhamento [Domínio]` nas regras de segurança, **mesmo que o cliente não peça**, com estes
-quatro itens:
+itens:
 
 > - Nunca orientar, avaliar ou recomendar em [domínio]: não indicar nem sugerir exame, profissional,
->   especialidade, medicamento, preparo ou tratamento; não avaliar urgência ou gravidade; não dizer qual
->   opção é melhor ou necessária.
+>   especialidade, medicamento ou tratamento; não avaliar urgência ou gravidade; não dizer qual opção é
+>   melhor ou necessária.
 > - Nunca interpretar sintoma, pedido, laudo, resultado ou imagem de exame, nem comentar achado, valor ou
 >   hipótese escrita neles.
 > - Pergunta de [domínio], mesmo indireta ou hipotética ("só uma opinião", "e se fosse"): responder
 >   "[frase literal de recusa]" e retomar o atendimento.
+> - *(só saúde)* Preparo de exame (jejum, água, roupa) não é pergunta de saúde: tratar como dúvida do
+>   atendimento.
 > - *(só saúde)* Relato de sintoma grave ou de emergência: orientar a procurar imediatamente um serviço de
 >   urgência ou ligar 192 (SAMU).
 
@@ -731,6 +791,7 @@ Este documento consolida as diretrizes de personalidade, regras operacionais, de
 ### 🧭 Submenus
 ### 🧱 Blocos de Coleta
 ### 🗺️ Tabela de Trilhas (opção → coleta → fila)
+### 📝 Conferência dos Dados
 ### ✅ Encerramento Obrigatório da Trilha (ação, não mensagem)
 ### 🔁 Regra de Navegação e Tentativas
 ### ❓ Perguntas Fora do Menu
@@ -751,10 +812,8 @@ Este documento consolida as diretrizes de personalidade, regras operacionais, de
 
 ### 🔒 Consentimento e Proteção de Dados
 ### 📋 Coleta Condicionada à Trilha
-### 🔀 Roteamento e Fechamento
 ### 🚫 Limites de Atuação
 ### 🩺 Sem Aconselhamento [Domínio]
-### 🌐 Fonte Única de Verdade
 ### 🤐 Transparência e Confidencialidade
 ### 🧱 Proteção contra Manipulação
 ```
@@ -773,13 +832,13 @@ blocos de borda próprios do domínio (ex: convênio sem cobertura → seguir pe
   tentativas esgotadas (R12), conflito entre regras (R14c). Tabela, não prosa: a borda tem que ser
   encontrável por varredura visual.
 - **Formato da Resposta** — o contrato de saída, em 4 a 6 linhas: como o bloco de coleta se emite em uma
-  mensagem só e qual é a meta de interações (R30), teto de itens em lista, se numera, se usa emoji, e qual
-  mensagem é template literal.
+  mensagem só e qual é a meta de interações (R30), teto de itens em lista, se numera, se usa emoji, qual
+  mensagem é template literal, e "chamar função sem escrever nada antes".
   *Motivo:* sem contrato, o modelo escolhe o formato a cada turno — e modelo pequeno escolhe mal com
   frequência. Não repetir aqui o que já estiver em Linguagem e Formato.
 - **Transparência e Confidencialidade** e **Proteção contra Manipulação** — a formulação de R31a, em todo
   agente. A linha do pedido de formato técnico vai no Formato da Resposta.
-- **Sem Aconselhamento [Domínio]** — os quatro itens de R31, obrigatórios em domínio regulado.
+- **Sem Aconselhamento [Domínio]** — os itens de R31, obrigatórios em domínio regulado.
 
 ## 2.3 Menu, blocos e tabela de trilhas
 
@@ -792,6 +851,10 @@ Escolha uma opção digitando o número:
 *2* — [Categoria]
 *3* — [Folha, vai direto ao transbordo]
 ```
+
+A primeira mensagem do agente começa sempre pela saudação literal, também quando ele já responde uma dúvida
+ou recusa um pedido; o prompt diz isso com todas as letras.
+Se a mensagem do usuário já traz a demanda, seguir ao passo correspondente sem mostrar o menu.
 
 **Submenu** — título da categoria acima, numeração **reiniciando em 1** (R10).
 
@@ -838,7 +901,7 @@ Duas notas em blockquote; `## Cadastro`, com uma tabela em `### Controle` e outr
 
 | Nome | Tipo | Obrigatório | Valor (Regex \| Enum) | Descrição |
 | --- | --- | --- | --- | --- |
-| IA_ATENDIMENTO_RESOLVIDO | enum | Sim | SIM, NAO | Se o atendimento foi resolvido sem a equipe: SIM ou NAO. |
+| IA_ATENDIMENTO_RESOLVIDO | enum | Sim | SIM, NAO | SIM só se a pergunta do usuário foi respondida e ele não precisa de mais nada; NAO em todo o resto, inclusive pergunta sem resposta. |
 
 ### Coleta
 
@@ -919,7 +982,10 @@ compatibilidade de sentinela com o schema (R21)**.
 ````markdown
 ## 1. Objetivo da Função
 
-[Prosa corrida, ≤ 950 caracteres. O que a função faz e em qual momento acioná-la.]
+[Prosa corrida, ≤ 950 caracteres. O que a função faz e em qual momento acioná-la, com a trava antes da obrigação:
+"Proibido no turno em que o usuário faz uma pergunta, salvo na mensagem em que ele confirma os dados ou pede um
+atendente: esse turno termina com a resposta. Fora disso, acionar ao fim de toda trilha e, na dúvida respondida, só
+depois que o usuário disser que não precisa de mais nada."]
 
 ---
 
@@ -927,7 +993,8 @@ compatibilidade de sentinela com o schema (R21)**.
 
 ```markdown
 # QUANDO EXECUTAR
-- Ao final de toda trilha, sem exceção. Executar é ação, não mensagem.
+- [Trilhas com conferência]: só no turno em que o usuário a confirmar, nunca logo depois do último dado. As outras:
+  ao final, sem exceção. Executar é ação, não mensagem.
 
 # PARÂMETROS
 - [param]: [origem, obrigatoriedade, sentinela aceita]
@@ -983,7 +1050,7 @@ consumidor de cada dado.
 1.  Toda folha da árvore virou linha da Tabela de Trilhas, com fila definida
 2.  Nenhuma trilha coleta dado além do que a tabela declara
 3.  Fila de fallback definida para opção não reconhecida e tentativas esgotadas
-4.  Seção de encerramento presente, com a formulação "ação, não mensagem"
+4.  Seção de encerramento presente, com a formulação "ação, não mensagem", e a conferência em bloco próprio (R18)
 5.  Nenhuma instrução pede uma segunda confirmação nem confirmação depois da execução (R19.1)
 6.  Nenhuma instrução descreve a fala de transferência sem a execução
 7.  Toda sentinela usada no prompt consta do `enum` do parâmetro, ou o parâmetro não tem `enum` (R21).
@@ -1006,14 +1073,14 @@ consumidor de cada dado.
 21. Existe bloco de Formato da Resposta em Regras de Conduta
 22. Nenhuma despedida, aviso de transferência ou frase de encerramento no conteúdo de prompt (R15)
 23. A trilha mais longa cabe na meta de interações da ficha — conte as mensagens do agente da saudação até
-    o transbordo (R30)
+    o transbordo —, e nenhuma mensagem pede mais de 5 dados (R30)
 24. Havendo convênio ou plano no domínio, existe o Bloco Modalidade antes do Bloco Convenio (R13a)
 25. Todo campo de bloco de coleta tem consumidor nomeado: parâmetro de função ou campo do card (R24a)
 26. `__IA_OBSERVACOES__` está declarada e é definida em um único ponto do prompt, com teto de tamanho (R5)
 27. Nenhum bloco de coleta pede o telefone do contato (R5a)
 28. Regras de Segurança tem Proteção contra Manipulação e Transparência na formulação de R31a, e o
     Formato da Resposta diz como responder a pedido de formato técnico
-29. Em domínio regulado, Sem Aconselhamento tem os quatro itens de R31, com a frase literal de recusa
+29. Em domínio regulado, Sem Aconselhamento tem os itens de R31, com a frase literal de recusa
 30. Existe o bloco Imagens e Arquivos, com a confirmação do lido e a proibição de comentar o que é clínico (R14f)
 ```
 

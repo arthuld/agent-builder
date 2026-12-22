@@ -13,6 +13,9 @@ Editar skill é editar `skills/<nome>/SKILL.md` **neste repositório**. Uma cóp
 | `.antigravity-plugin/plugin.json` | Antigravity (`agy plugin validate .` confere) |
 | `package.json` | opencode, que entra pelo `index.js` e registra cada `skills/agv-*` como skill e como comando |
 
+O `verificar.py` é o mesmo arquivo em seis skills: mexeu numa cópia, copie para as outras e rode
+`python evals/verificar_teste.py`.
+
 O `agy` carrega só os primeiros 24.000 bytes de uma skill. O aviso no topo de cada `SKILL.md` manda ler o resto, então
 não o remova. Para testar o `index.js`: `node evals/opencode.mjs`.
 
@@ -59,5 +62,5 @@ python assets/gerar.py
 - **Tokens ao disparar:** `tiktoken` (`o200k_base`) sobre o `SKILL.md` e os arquivos de apoio da skill.
 - **Tokens por sessão:** `claude plugin details agent-builder`, linha *Always-on*.
 - **Verificador:** o trecho é gerado da saída real. Se o texto do `verificar.py` mudar, o script avisa.
-- **Sincronia:** o total de verificações está escrito em "Resultados", no README. Muda quando a tabela de `evals/sincronia.py` muda.
+- **Sincronia:** o total em "Resultados", no README, é o número que `python evals/sincronia.py` imprime.
 - **Testes:** só entra resultado que teve comparação, e o total de execuções vai junto.
