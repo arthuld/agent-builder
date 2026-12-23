@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "2.2.0"
+  version: "2.2.1"
 ---
 
 # Criar Agente de Autoagendamento — Clinux

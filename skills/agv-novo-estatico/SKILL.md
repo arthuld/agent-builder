@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "3.10.0"
+  version: "3.10.1"
 ---
 
 # Criar Agente Virtual Estático (Fluxo por Menu)

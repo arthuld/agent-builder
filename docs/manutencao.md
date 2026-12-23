@@ -14,7 +14,7 @@ Editar skill é editar `skills/<nome>/SKILL.md` **neste repositório**. Uma cóp
 | `package.json` | opencode, que entra pelo `index.js` e registra cada `skills/agv-*` como skill e como comando |
 
 O `verificar.py` é o mesmo arquivo em seis skills: mexeu numa cópia, copie para as outras e rode
-`python evals/verificar_teste.py`.
+`python evals/verificar_teste.py` e `python evals/simular_teste.py`: o simulador lê os parâmetros das funções por ele.
 
 O `agy` carrega só os primeiros 24.000 bytes de uma skill. O aviso no topo de cada `SKILL.md` manda ler o resto, então
 não o remova. Para testar o `index.js`: `node evals/opencode.mjs`.

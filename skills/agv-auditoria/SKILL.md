@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Grep, Glob, Bash
 metadata:
-  version: "4.2.0"
+  version: "4.3.0"
 ---
 
 # Auditar Agente Virtual
@@ -60,23 +60,28 @@ linha desta tabela**, e escreva *não medido* no lugar dos tokens, nunca uma est
 | --- | --- |
 | Prompt | Número de seções `##` diferente de 4. No prompt **e nos manuais**: caminho de arquivo ou `§N`; tag XML (custa mais e a plataforma já separa os campos) |
 | Negrito | Instrução que ensina `**texto**`: o WhatsApp só lê `*texto*`. No card, `**` é correto |
-| Despedida ou aviso de transferência no prompt | Quem envia é a plataforma. O prompt que escreve promete atendente na trilha resolvida e duplica a mensagem |
+| Despedida ou aviso de transferência, no prompt e nos manuais | Quem envia é a plataforma: "vou transferir você", "um atendente dará continuidade", "a equipe entrará em contato". O texto que escreve promete atendente na trilha resolvida e duplica a mensagem |
 | Blocos | Regras Críticas não é o primeiro das Diretrizes, ou não tem de 3 a 5 itens; falta Bordas, Formato da Resposta ou a frase "Executar a função é uma ação". Integrado em formato anterior a eles sai como `INFO`: julgue se o conteúdo está em outro bloco |
 | Sobra do modelo | `«`, `»` ou `[PERGUNTAR]` no prompt ou nos manuais; no Integrado, também `{` |
 | Retorno e preparo *(só Integrado)* | Lista cortada em N itens: o padrão é mostrar todos. Link do preparo em mensagem separada: a plataforma envia uma por turno. Preparo sem o anexo antes, quando as duas funções são do agente |
 | `__IA_OBSERVACOES__` *(só Base)* | Ausente, ou citada em mais de um ponto do prompt; sem teto de tamanho; sem a restrição ao que o usuário disse ou enviou, ou a função retornou |
-| Manuais | Seções diferentes de *Objetivo da Função* e *Condições de Execução*: a terceira seção ("Exemplos", "Tool Specification") não tem campo onde ser colada. Cabeçalho `FUNÇÃO: nome` na §2, pago em todo turno. §1 acima de 950 caracteres. Rótulo antigo ("Descrição da Função", "Diretrizes de Prompt"): migração, prioridade baixa |
-| Dicionário | Linha sem os campos da tela (`Nome`, `Tipo`, `Obrigatório`, `Valor (Regex \| Enum)`, `Descrição`) ou `Tipo` fora de `string`, `number`, `enum`. Formato anterior (quatro colunas, blocos, `## Valores longos`): achado de migração, prioridade baixa |
-| Card | JSON inválido; rótulos e tokens em quantidade diferente; token sem variável declarada, ou variável ausente do card |
-| Dados *(só Base)* | `[]` ou `null`: o modelo lê "nenhum" onde o sentido é "todos". Usar sentinela explícita |
+| Manuais | Seções diferentes de *Objetivo da Função* e *Condições de Execução*: a terceira seção ("Exemplos", "Tool Specification") não tem campo onde ser colada. Cabeçalho `FUNÇÃO: nome` na §2, pago em todo turno. §1 acima de 950 caracteres. Função citada no prompt sem manual com esse nome. Rótulo antigo ("Descrição da Função", "Diretrizes de Prompt"): migração, prioridade baixa |
+| Dicionário | Linha sem os campos da tela (`Nome`, `Tipo`, `Obrigatório`, `Valor (Regex \| Enum)`, `Descrição`) ou partida por pipe sem escape (`\|`), ou `Tipo` fora de `string`, `number`, `enum`. Formato anterior (quatro colunas, blocos, `## Valores longos`): achado de migração, prioridade baixa |
+| Card | Arquivo ausente ou JSON inválido; rótulos e tokens em quantidade diferente; token sem variável declarada; *(só Base)* dado coletado que não está no card, porque a atendente não o vê. Fila, resolução, `__CONTATO__` e o que só função de consulta à integração recebe não precisam estar nele |
+| Dados *(só Base)* | `[]`, `null` ou `""`: o modelo lê "nenhum" onde o sentido é "todos" ou "não informado". Usar sentinela explícita, ou tirar a chave |
 | Telefone do contato | Coletado ou declarado: a plataforma já o entrega em `__CONTATO__`. Telefone de terceiro por regra de negócio registrada não é violação |
 | Fila | A mesma fila com grafia diferente entre os arquivos do cliente. Nunca comparar com lista padrão |
 
 ## Passo 2 — Declarar a categoria
 
+O `verificar.py` a imprime no topo da saída. Sem terminal, decida nesta ordem, na primeira que valer:
+
+1. Tem `ferramentas/dados/*.json`: **Base de conhecimento**.
+2. A única função é a que transfere para a equipe: **Base de conhecimento**. Transferir não é integração.
+3. Tem função que busca, cadastra ou marca no sistema do cliente: **Integrado**. Costuma ter `ferramentas/endpoints/`.
+
 | | **Base de conhecimento** | **Integrado** |
 |---|---|---|
-| Sinal | tem `ferramentas/dados/*.json` | não tem; costuma ter `ferramentas/endpoints/` |
 | Variáveis | `__IA_CAMPO__` | nome do endpoint; no Animati, o coletado pelo agente vira `IA_`, então o prefixo não é sinal |
 | Sentinela de ausência | três estados obrigatórios | **proibida** em campo obrigatório |
 | Fim do caminho feliz | transbordo | **gravação** |

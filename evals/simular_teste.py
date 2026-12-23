@@ -94,6 +94,12 @@ with cliente(BASE) as (d, _):
     fs = {f["name"]: f["inputSchema"] for f in S.funcoes(d)}
 assert not fs["get_exames"]["properties"], "leitura de base não é parâmetro: %s" % fs
 assert set(fs["transferir_atendimento"]["properties"]) == {"resolvido", "fila"} and fs["transferir_atendimento"]["required"] == ["resolvido"], fs
+M = "ferramentas/manuais/transferir_atendimento.md"
+with cliente(dict(BASE, **{M: BASE[M] + "\n## 3. Exemplos Práticos de Diálogos\nPaciente: quero marcar.\n"})) as (d, _):
+    assert "quero marcar" not in json.dumps(S.funcoes(d), ensure_ascii=False), "a seção de exemplos não se cola: o agente na plataforma não a recebe"
+with cliente({k: v for k, v in BASE.items() if "get_exames" not in k}) as (d, _):
+    ft = {f["name"]: f["inputSchema"] for f in S.funcoes(d)}
+assert set(ft["transferir_atendimento"]["properties"]) == {"resolvido", "fila"}, "pré-atendimento sem função de consulta não é integrado: %s" % ft
 with cliente(INTEGRADO) as (d, _):
     fi = {f["name"]: f["inputSchema"] for f in S.funcoes(d)}
 assert set(fi["horarios"]["properties"]) == set(fi["gravar"]["properties"]) == {"PACIENTE_ID", "DATA"}, "célula com várias funções: %s" % fi
@@ -102,13 +108,19 @@ assert fi["gravar"]["required"] == ["PACIENTE_ID"], fi
 outro_nome = INTEGRADO["config/variaveis.md"].replace("| Nome | Funções | Origem |", "| Nome | Parâmetro | Regras |")
 with cliente(dict(INTEGRADO, **{"config/variaveis.md": outro_nome})) as (d, _):
     assert {f["name"]: f["inputSchema"] for f in S.funcoes(d)} == fi, "a coluna Funções também se chama Parâmetro"
+curinga = INTEGRADO["config/variaveis.md"].replace("`horarios`, `gravar` → `data`", "`hora*`, `gravar` → `data`")
+with cliente(dict(INTEGRADO, **{"config/variaveis.md": curinga})) as (d, _):
+    assert {f["name"]: f["inputSchema"] for f in S.funcoes(d)} == fi, "`hora*` vale por todas as funções que começam assim"
 assert all(map(S.FINAL.search, ("17_finalizar_atendimento_sem_agendamento", "12_encaminha_atendimento_fila", "set_transbordo_geral")))
 assert not any(map(S.FINAL.search, ("10_realizar_agendamento_exames", "anexar_encaminhamento", "finalizar_agendamento"))), "encaminhamento é pedido médico"
 longo = BASE["config/variaveis.md"].replace("| Exames, Central |", "| ver Valores longos |")
 with cliente(dict(BASE, **{"config/variaveis.md": longo})) as (d, _):
     fv = {f["name"]: f["inputSchema"] for f in S.funcoes(d)}["transferir_atendimento"]
-assert S.defeitos(fv, {"resolvido": "SIM", "fila": "Exames"}) == [], "a lista está noutra seção do dicionário: não dá para conferir o valor"
-sem_ligacao = dict(BASE, **{"config/variaveis.md": BASE["config/variaveis.md"].split("## Regras")[0]})
+assert S.defeitos(fv, {"resolvido": "SIM", "fila": "Exames"}) == [], "sem o bloco da lista, não dá para conferir o valor"
+with cliente(dict(BASE, **{"config/variaveis.md": longo + "\n## Valores longos\n\n**IA_FILA**\n\n```\nExames, Central\n```\n"})) as (d, _):
+    fv = {f["name"]: f["inputSchema"] for f in S.funcoes(d)}["transferir_atendimento"]
+assert fv["properties"]["fila"]["enum"] == ["Exames", "Central"], "a lista do bloco Valores longos vale como enum: %s" % fv
+sem_ligacao = dict(BASE, **{"config/variaveis.md": BASE["config/variaveis.md"].split("## Regras")[0] + "\n- `__CONTATO__` — número de quem está na conversa.\n"})
 with cliente(sem_ligacao) as (d, _):
     fl = {f["name"]: f["inputSchema"] for f in S.funcoes(d)}
 assert set(fl["transferir_atendimento"]["properties"]) == {"IA_RESOLVIDO", "IA_FILA"}, "sem ligação escrita, as variáveis são da transferência: %s" % fl

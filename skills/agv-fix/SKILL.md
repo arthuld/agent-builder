@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "2.0.2"
+  version: "2.0.3"
 ---
 
 # Aplicar Correções em Agente Virtual
@@ -61,9 +61,9 @@ restaure e recomece. A cópia só sai depois da comparação fechada.
 
 Rode `python verificar.py <pasta do cliente>` (o script está na pasta deste `SKILL.md`) antes e depois. `FALHA`
 nova, ou que um item aprovado devia resolver, é correção incompleta: conserte. `FALHA` que já existia e está fora do plano vai para o relatório. Sem
-terminal, confira à mão: 4 seções `##` no prompt e 2 por manual; nenhum `**texto**` ensinado, caminho de
-arquivo, `§N` ou aviso de transferência no prompt; JSON válido, sem `[]` nem `null` nos dados; variável e card
-iguais; a mesma grafia de fila em todos os arquivos.
+terminal, confira à mão: 4 seções `##` no prompt e 2 por manual; nenhum `**texto**` ensinado no prompt; nenhum
+caminho de arquivo, `§N` ou aviso de transferência no prompt e nos manuais; JSON válido, sem `[]`, `null` nem `""` nos
+dados; todo token do card declarado e todo dado coletado no card; a mesma grafia de fila em todos os arquivos.
 
 Nada disso executa o agente: não chame de aprovado.
 

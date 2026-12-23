@@ -42,13 +42,12 @@ import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
-from verificar import celulas, ler, secoes, variaveis_declaradas
+from verificar import FINAL, colado, ler, parametros, secoes
 
 MODELO = "claude-haiku-5-5"
 PARALELO = 6  # conversas ao mesmo tempo; cada uma abre dois processos da CLI
 LIMITE = 25  # mensagens do paciente por conversa
 TEMPO = 480  # segundos por conversa
-FINAL = re.compile(r"transfer|transbord|encaminh(?!amento)|encerr|finaliz\w*_atend|contexto", re.I)  # "encaminhamento" é pedido médico
 # paciente fora do papel. A CLI mostra ao modelo o e-mail e a pasta do dono do computador, e ele já se apresentou com os dois
 DONO = os.path.basename(os.path.expanduser("~"))
 FORA = re.compile(r"\bsou (?:uma? )?(?:agente |assistente |modelo )?(?:de )?IA\b|\bnão sou atendente\b|papel de (?:paciente|atend)|simula\w+ (?:uma? |de )?paciente"
@@ -78,54 +77,11 @@ def base(cli, funcao):
     return p if os.path.isfile(p) else None
 
 
-def ligacoes(texto):
-    """(variável, coluna ou campo Funções), nos três formatos de dicionário; num cliente integrado a coluna é Parâmetro."""
-    col = None
-    for l in texto.split("\n"):
-        c = celulas(l) if l.startswith("|") else []
-        if not c:
-            col = None
-        elif col is None:
-            col = next((i for i, h in enumerate(c) if h.startswith(("Fun", "Parâm"))), -1)
-        elif 0 <= col < len(c):
-            yield c[0].strip("`_ "), c[col]
-    for nome, campos in variaveis_declaradas(texto)[1].items():
-        if "Funções" in campos:
-            yield nome, campos["Funções"]
-
-
 def funcoes(cli):
     """Funções do cliente no formato MCP: descrição = as 2 seções do manual; parâmetros = dicionário."""
-    texto = ler(os.path.join(cli, "config", "variaveis.md"))
-    nomes, cadastro, _ = variaveis_declaradas(texto)
     pasta = os.path.join(cli, "ferramentas", "manuais")
-    manuais = [a[:-3] for a in sorted(os.listdir(pasta)) if a.endswith(".md")]
-    integrado = not os.path.isdir(os.path.join(cli, "ferramentas", "dados"))
-    params = {m: {} for m in manuais}
-    for nome, cel in ligacoes(texto):
-        for fs, p in re.findall(r"((?:`\w+`(?: \([^)]*\))?(?:, | e )?)+)\s*(?:(?:→|->)\s*(?:parâmetro |chave )?`([\w.]+)`)?", cel):
-            for f in re.findall(r"`(\w+)`", fs):
-                # no integrado, o campo da função é a própria variável (ela vai na URL) e o que segue a seta é o nome na URL
-                if f in params and (p or not integrado and not base(cli, f)):
-                    params[f][nome if integrado or not p else p] = nome
-    sem_base = [m for m in manuais if not base(cli, m)]
-    if not any(params.values()) and len(sem_base) == 1:  # dicionário que diz isso em prosa
-        params[sem_base[0]] = {n: n for n in sorted(nomes)}
-    out = []
-    for m in manuais:
-        props, obrig = {}, []
-        for p, nome in params[m].items():
-            campos = {k: v.strip("` ") for k, v in cadastro.get(nome, {}).items()}
-            props[p] = {"type": "number" if campos.get("Tipo") == "number" else "string", "description": campos.get("Descrição", "")}
-            valor = campos.get("Valor (Regex | Enum)", "")
-            if campos.get("Tipo") == "enum" and "Valores longos" not in valor:  # formato antigo: a lista fica noutra seção
-                props[p]["enum"] = [v.strip("` ") for v in valor.split(",")]
-            # em função de consulta, o dicionário mistura obrigatoriedade de trilha
-            if campos.get("Obrigatório") == "Sim" and not base(cli, m):
-                obrig.append(p)
-        desc = re.sub(r"^(```\w*|-{3,})\s*$", "", "\n".join(secoes(ler(os.path.join(pasta, m + ".md"))).values()), flags=re.M)
-        out.append({"name": m, "description": desc.strip(), "inputSchema": {"type": "object", "properties": props, "required": obrig}})
-    return out
+    desc = lambda f: re.sub(r"^(```\w*|-{3,})\s*$", "", "\n".join(colado(ler(os.path.join(pasta, f + ".md")))), flags=re.M).strip()
+    return [{"name": f, "description": desc(f), "inputSchema": p} for f, p in parametros(cli, ler(os.path.join(cli, "config", "variaveis.md"))).items()]
 
 
 def defeitos(esquema, args):

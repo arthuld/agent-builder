@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/plugin-v2.22.0-a3e635?style=flat-square&labelColor=0a0a0a" alt="Plugin v2.22.0">
+  <img src="https://img.shields.io/badge/plugin-v2.23.0-a3e635?style=flat-square&labelColor=0a0a0a" alt="Plugin v2.23.0">
   <img src="https://img.shields.io/badge/padr%C3%A3o-Agent%20Skills-f0f0ee?style=flat-square&labelColor=0a0a0a" alt="Padrão Agent Skills">
   <img src="https://img.shields.io/badge/modelo%20alvo-gpt--5.4--nano-f0f0ee?style=flat-square&labelColor=0a0a0a" alt="Modelo alvo gpt-5.4-nano">
   <img src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-f0f0ee?style=flat-square&labelColor=0a0a0a" alt="Licença GPL-3.0">
@@ -45,7 +45,7 @@ As skills transformam esse acúmulo em processo. **Cada regra vem com o motivo a
 a que a próxima revisão apaga, trazendo o defeito de volta.
 
 <p align="center">
-  <img src="assets/verificador.svg" width="880" alt="Trecho da saída do verificador numa clínica fictícia: quatro itens aprovados, cinco falhas, entre elas aviso de transferência escrito no prompt, e o custo do agente por turno, 1.069 tokens.">
+  <img src="assets/verificador.svg" width="880" alt="Trecho da saída do verificador numa clínica fictícia: quatro itens aprovados, cinco falhas, entre elas aviso de transferência escrito no prompt, e o custo do agente por turno, 931 tokens.">
 </p>
 
 Parte dessa conferência nem precisa de IA. O `verificar.py` acompanha as skills, roda em qualquer configuração pronta e

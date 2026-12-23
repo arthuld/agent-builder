@@ -99,8 +99,9 @@ Não roda modelo nenhum e não custa nada. Confere que as regras repetidas em ma
 dizendo a mesma coisa, que nenhuma regra revogada voltou, e que as seis cópias do `verificar.py` são
 idênticas. Rodar antes de todo commit que mexa em skill.
 
-Mexeu no `verificar.py`, rode também o teste dele, que confere se um agente certo passa limpo e se cada defeito é
-acusado. Mexeu no `simular.py`, rode o dele, que troca o modelo por falas de mentira:
+Mexeu no `verificar.py`, rode os dois: o primeiro confere se um agente certo passa limpo e se cada defeito é acusado, e o
+simulador lê os parâmetros das funções por ele. Mexeu só no `simular.py`, rode o segundo, que troca o modelo por falas de
+mentira:
 
 ```bash
 python evals/verificar_teste.py

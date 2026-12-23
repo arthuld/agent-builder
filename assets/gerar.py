@@ -29,9 +29,9 @@ TESTES = [
 
 # (skill, tokens hoje, tokens antes ou None): SKILL.md + arquivos de apoio, tiktoken o200k_base
 CUSTO = [
-    ("novo-clinux", 22159, None), ("novo-dinamico", 17885, None), ("novo-estatico", 17828, None),
-    ("novo-animati", 12522, None), ("auditoria", 4208, 7600),
-    ("relatorio-homolog", 4079, None), ("fix", 1186, 2800),
+    ("novo-clinux", 22159, None), ("novo-dinamico", 17888, None), ("novo-estatico", 17828, None),
+    ("novo-animati", 12522, None), ("auditoria", 4389, 7600),
+    ("relatorio-homolog", 4079, None), ("fix", 1205, 2800),
 ]
 
 # ---------------------------------------------------------------- desenho
@@ -140,7 +140,7 @@ def custo():
         c += f'<rect x="200" y="{y+2}" width="{a/mx*520:.0f}" height="14" rx="4" fill="{LIMAO if antes else "#8e8e8c"}"/>'
         c += t(212 + (antes or a) / mx * 520, y + 14, fmt(a) + (f"  (era {fmt(antes)})" if antes else ""), 13, INK if antes else CINZA, mono=True)
         y += 30
-    c += linha(y + 10) + t(40, y + 38, "Tokens lidos ao disparar, com os arquivos de apoio, medidos com tiktoken na v2.22.0.", 14, FRACO)
+    c += linha(y + 10) + t(40, y + 38, "Tokens lidos ao disparar, com os arquivos de apoio, medidos com tiktoken na v2.23.0.", 14, FRACO)
     c += t(40, y + 56, "Em verde, as enxugadas na v2.16.0. Parado, o conjunto soma ~838, pela estimativa do Claude Code.", 14, FRACO)
     grava("custo.svg", y + 80, "Tokens lidos quando cada skill dispara. " + ", ".join(f"{n}: {fmt(a)}" for n, a, _ in CUSTO), c)
 
@@ -151,7 +151,7 @@ def verificador():
     quero = ("agente.md tem 4", "instrução de destaque", "despedida ou aviso", "Regras Críticas", "formulação literal", "bloco Bordas", "__IA_OBS", "clienteinfo.json é", "get_convenios.md: cabeçalho")
     vi = [l for l in r if any(q in l for q in quero)]
     assert len(vi) == len(quero), "a saída do verificar.py mudou: revise os trechos"
-    custo_turno = re.search(r"(\d+) tokens", "\n".join(r))[1]
+    custo_turno = f"{int(re.search(r'(\d+) tokens', ' '.join(r))[1]):,}".replace(",", ".")
     c = topo("Saída real, clínica fictícia", "O verificador lê a configuração", limao("e aponta o que está errado."))
     c += '<rect x="40" y="142" width="800" height="348" rx="12" fill="#141413" stroke="#262625"/>' + t(62, 174, "$ python verificar.py ClinicaAurora", 14, CINZA, mono=True)
     y = 206
@@ -159,7 +159,7 @@ def verificador():
         k, txt = l.split(None, 1)
         c += t(62, y, k, 14, LIMAO if k == "OK" else "#f2a7a0", 600, mono=True) + t(128, y, txt, 14, INK if k == "FALHA" else CINZA, mono=True)
         y += 26
-    c += t(62, y, f"… mais {len(r) - 3 - len(vi)} linhas", 14, FRACO, mono=True) + t(62, y + 30, f"Custo do agente por turno: {int(custo_turno):,} tokens, sem o schema".replace(",", ".", 1), 14, INK, 600)
+    c += t(62, y, f"… mais {len(r) - 3 - len(vi)} linhas", 14, FRACO, mono=True) + t(62, y + 30, f"Custo do agente por turno: {custo_turno} tokens, sem o schema", 14, INK, 600)
     grava("verificador.svg", 514, "Saída do verificador na clínica fictícia: " + "; ".join(" ".join(l.split()) for l in vi), c)
 
 def plano():

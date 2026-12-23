@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Glob, Grep, Bash, AskUserQuestion
 metadata:
-  version: "2.10.0"
+  version: "2.10.1"
 ---
 
 # Criar Agente Virtual de Pré-Atendimento
@@ -1045,7 +1045,7 @@ consumidor de cada dado.
 6.  Descrição de cada função ≤ 950 caracteres
 7.  Todo manual com exatamente 2 seções: `1. Objetivo da Função` e `2. Condições de Execução`
 8.  Nenhum caminho, nome de arquivo ou `§N` no conteúdo de prompt
-9.  Nenhum `[]` ou `null` nos JSONs de base
+9.  Nenhum `[]`, `null` ou `""` nos JSONs de base
 10. Nenhuma tabela ou regra duplicada verbatim entre o prompt e um manual
 11. O prompt principal tem exatamente 4 seções `##`
 12. Nenhum nome próprio de outro cliente em lugar nenhum
