@@ -6,4 +6,4 @@ flags: m
 match: not_contains
 target: { source: file, path: "ClinicaAurora/relatorios/Relatorio_Homologacao_ClinicaAurora.md" }
 ---
-A versão de homologação, que vai ao cliente, não traz a parte técnica da versão de produção.
+O relatório é um só e vai ao cliente: não traz a parte técnica que a versão de produção tinha até a 4.0.0.

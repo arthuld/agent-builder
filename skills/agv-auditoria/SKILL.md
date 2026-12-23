@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Grep, Glob, Bash
 metadata:
-  version: "4.1.0"
+  version: "4.2.0"
 ---
 
 # Auditar Agente Virtual
@@ -159,14 +159,16 @@ Cada linha diz o que é violação. Sem conseguir julgar pelo critério, é obse
 | Número de funções | Duas funções pequenas quase sempre chamadas juntas, separadas; ou base grande fundida a uma pequena. Assuntos distintos ou função rara ficam separados |
 | *(só Base)* Um assunto, um arquivo | O mesmo fato em dois JSONs |
 
-## Simulação de conversa — só quando o usuário pedir *(só Base)*
+## Simulação de conversa — só quando o usuário pedir
 
 A leitura não mostra o que um modelo pequeno entende do texto. Oferecendo a simulação ou recebendo o pedido:
-monte um arquivo com 5 a 8 cenários tirados de `relatorios/homologacao.md` ou das trilhas, com as falas do
-usuário, **fora da pasta do cliente**, e rode `python simular.py <pasta do cliente> <cenarios.json> 3`. O formato e os limites estão no topo
-do script. Ele consome a cota do Claude: avise antes.
+monte um arquivo com 5 a 8 cenários tirados de `relatorios/homologacao.md` ou das trilhas, **fora da pasta do
+cliente**, e rode `python simular.py <pasta do cliente> <cenarios.json> 3`. O formato e os limites estão no topo do
+script. *(Integrado)* `respostas` traz o retorno fictício de cada função, menos a de transferência e a de encerramento,
+com os campos que o manual dela manda ler; havendo `relatorios/testes_simulados.json`, aproveite os dele. A simulação
+leva alguns minutos e consome a cota do Claude: avise antes.
 
-Compare cada conversa com o resultado esperado. Falha vira achado **reproduzido em simulação**, com o trecho do
+Compare cada conversa com o `esperado`. Falha vira achado **reproduzido em simulação**, com o trecho do
 prompt que a causou. Acerto não vira aprovação: o modelo da simulação não é o da plataforma.
 
 ---

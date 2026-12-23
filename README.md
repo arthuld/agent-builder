@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/plugin-v2.21.0-a3e635?style=flat-square&labelColor=0a0a0a" alt="Plugin v2.21.0">
+  <img src="https://img.shields.io/badge/plugin-v2.22.0-a3e635?style=flat-square&labelColor=0a0a0a" alt="Plugin v2.22.0">
   <img src="https://img.shields.io/badge/padr%C3%A3o-Agent%20Skills-f0f0ee?style=flat-square&labelColor=0a0a0a" alt="Padrão Agent Skills">
   <img src="https://img.shields.io/badge/modelo%20alvo-gpt--5.4--nano-f0f0ee?style=flat-square&labelColor=0a0a0a" alt="Modelo alvo gpt-5.4-nano">
   <img src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-f0f0ee?style=flat-square&labelColor=0a0a0a" alt="Licença GPL-3.0">
@@ -79,6 +79,8 @@ agy plugin install https://github.com/arthuld/agent-builder
 opencode plugin add github:arthuld/agent-builder
 ```
 
+Se o PowerShell responder que a execução de scripts foi desabilitada, use `opencode.cmd` no lugar de `opencode`.
+
 Instaladas, as skills valem em qualquer projeto, com o mesmo comando nos três: `/agv-auditoria MeuCliente`. Não é
 preciso clonar o repositório.
 
@@ -94,10 +96,12 @@ preciso clonar o repositório.
 | | Claude Code | Antigravity | opencode |
 |---|---|---|---|
 | **Acionar** | `/agv-...` | `/agv-...` | `/agv-...` ou `@agv-...` |
-| **Atualizar** | `claude plugin marketplace update agent-builder` e `claude plugin update agent-builder@agent-builder` | instalar de novo | `opencode plugin update` |
+| **Atualizar** | `claude plugin marketplace update agent-builder` e `claude plugin update agent-builder@agent-builder` | instalar de novo | `opencode plugin update`, duas vezes |
 | **Skill longa** | carrega inteira | carrega só o começo; a skill manda ler o resto | carrega inteira |
 
-No opencode, use o comando na tela do programa: o `opencode run` trata `/agv-...` como texto comum.
+No opencode, use o comando na tela do programa: o `opencode run` trata `/agv-...` como texto comum. Rode a atualização
+duas vezes: na primeira os plugins ainda estão carregando, e ele responde `No plugin updates available` mesmo com versão
+nova. Para conferir, `opencode plugin check` mostra `current` quando o plugin está em dia.
 
 As skills foram escritas e testadas com o Claude. Nos outros dois, a qualidade da configuração depende do modelo que
 você escolher, então confira o resultado com o `verificar.py`.
@@ -114,7 +118,7 @@ você escolher, então confira o resultado com o `verificar.py`.
 | | `/agv-novo-animati` | a clínica usa o Animati (netpacs) | Agente que **agenda direto**, anexa o pedido e envia o preparo |
 | **Auditar** | `/agv-auditoria` | algo está errado, ou antes de mexer | **Plano de correção** item a item. Não aplica nada |
 | **Corrigir** | `/agv-fix` | você já aprovou o plano | A configuração corrigida, **só com os itens aprovados** |
-| **Documentar** | `/agv-relatorio-homolog` | o agente vai para teste, ou a versão final está pronta | Relatório **para o cliente testar** ou **de produção, com a arquitetura**, num modelo só, em HTML e PDF |
+| **Documentar** | `/agv-relatorio-homolog` | o agente vai para o teste do cliente | **Relatório para o cliente**, em HTML e PDF: o que o agente faz, como testar e, no fim, os testes já realizados em conversa simulada |
 
 ## Como usar
 
@@ -126,8 +130,7 @@ você escolher, então confira o resultado com o `verificar.py`.
 /agv-novo-dinamico MeuCliente      cria a configuração
 /agv-auditoria MeuCliente          devolve o plano de correção
 /agv-fix MeuCliente                aplica o que você aprovou
-/agv-relatorio-homolog MeuCliente            relatório para o cliente testar
-/agv-relatorio-homolog MeuCliente produção   documentação final
+/agv-relatorio-homolog MeuCliente  simula as conversas e gera o relatório do cliente
 ```
 
 **A criação para e pergunta antes de escrever.** Ela monta uma ficha, e cada linha sem resposta bloqueia: nome e
@@ -177,9 +180,13 @@ Num agente integrado, as funções são endpoints do sistema da clínica, então
 python skills/agv-auditoria/simular.py <pasta do cliente> <cenarios.json> 3
 ```
 
-Um modelo Claude pequeno recebe só o que a plataforma envia e conversa com as falas que você escreveu, chamando as
-funções contra os JSON do cliente. Mostra regra ambígua e situação não prevista. **Não é o modelo da plataforma**:
-acertar aqui não dispensa o teste lá. Funciona só com agente de base de conhecimento e consome a sua cota do Claude.
+Um modelo Claude pequeno recebe só o que a plataforma envia e atende outro, que faz o paciente que você descreveu. As
+funções devolvem os JSON do cliente ou, no agente que agenda direto, os retornos fictícios que você escreveu, inclusive
+sistema fora do ar. As conversas ficam num arquivo, para você ler: mostram regra ambígua e situação não prevista. **Não
+é o modelo da plataforma**: acertar aqui não dispensa o teste lá. Consome a sua cota do Claude: nas clínicas dos testes,
+60 conversas custam de US$ 0,15 a US$ 0,35.
+
+O relatório de homologação usa este simulador para os testes que vão no fim do documento.
 
 </details>
 
@@ -205,7 +212,7 @@ Elas também reconhecem o tipo do agente antes de julgar, porque o certo em um �
 ## Resultados
 
 <p align="center">
-  <img src="assets/comparativo.svg" width="880" alt="Acertos antes e agora em oito comportamentos. Sete subiram, por exemplo de 0 de 3 para 3 de 3 ao barrar ordem em imagem. Um ficou igual, 3 de 3, com metade do texto.">
+  <img src="assets/comparativo.svg" width="880" alt="Acertos antes e agora em nove comportamentos. Oito subiram, por exemplo de 0 de 3 para 3 de 3 ao barrar ordem em imagem. Um ficou igual, 3 de 3, com metade do texto.">
 </p>
 
 Cada skill é comparada com a versão anterior ou com nenhuma skill. Sem essa comparação, não dá para saber se ela
@@ -242,9 +249,9 @@ Outra conferência procura contradição entre as skills: as regras que se repet
 | `agv-novo-estatico` | 3.10.0 | Agente criado do zero, em conversa simulada: 85 de 85 marcações completas na fila certa |
 | `agv-novo-clinux` | 2.2.0 | Agente criado do zero, em conversa simulada: agendamento gravado em 50 de 50, com o anexo e o preparo tratados |
 | `agv-novo-animati` | 1.9.0 | Em conversa simulada, agendamento gravado em 70 de 70, com o anexo e o preparo tratados; falta testar no sistema da clínica |
-| `agv-auditoria` | 4.1.0 | 3 de 3 na 4.0.0: achou todos os defeitos plantados, sem falso positivo; critérios novos com teste próprio |
+| `agv-auditoria` | 4.2.0 | 3 de 3 na 4.0.0: achou todos os defeitos plantados, sem falso positivo; critérios novos e simulador com teste próprio |
 | `agv-fix` | 2.0.2 | 2 de 2 em cada um dos dois casos |
-| `agv-relatorio-homolog` | 4.0.0 | 2 de 2 em cada versão com os dados, e 4 de 4 perguntando quando faltam |
+| `agv-relatorio-homolog` | 5.0.0 | Testou o agente e pôs o número real no documento em 12 de 12, 9 delas em versões anteriores do texto; sem o simulador, não inventou resultado em 5 de 5; perguntou os dados que faltavam em 4 de 4 |
 
 </details>
 
@@ -254,7 +261,7 @@ veja [evals/README.md](evals/README.md).
 ## Custo
 
 <p align="center">
-  <img src="assets/custo.svg" width="880" alt="Tokens lidos quando cada skill dispara: clinux 22,2 mil, dinamico 17,9 mil, estatico 17,8 mil, animati 12,5 mil, auditoria 4,2 mil, antes 7,6 mil, relatórios 3,4 mil e fix 1,2 mil, antes 2,8 mil.">
+  <img src="assets/custo.svg" width="880" alt="Tokens lidos quando cada skill dispara: clinux 22,2 mil, dinamico 17,9 mil, estatico 17,8 mil, animati 12,5 mil, auditoria 4,2 mil, antes 7,6 mil, relatórios 4,1 mil e fix 1,2 mil, antes 2,8 mil.">
 </p>
 
 Este é o custo na **sua sessão**, não o do agente gerado. O agente roda em `gpt-5.4-nano` na plataforma do cliente e

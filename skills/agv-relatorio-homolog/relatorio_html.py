@@ -1,24 +1,24 @@
 """Converte o relatório em Markdown para HTML no padrão visual Escallo e, havendo navegador, para PDF.
 
 Uso:  python relatorio_html.py <relatorio.md>
-Gera, ao lado do .md, o .html e o .pdf de mesmo nome. Serve aos dois relatórios da skill agv-relatorio-homolog,
-o de homologação e o de produção.
+Gera, ao lado do .md, o .html e o .pdf de mesmo nome, e aponta a linha com termo interno, que o cliente não deve ler.
 
 Convenções de leitura do Markdown:
   # Título                         capa
   tabela "Campo | Conteúdo"        quadro de identificação da capa (a primeira tabela antes do primeiro ##)
   ## N. Título                     seção, com o número como rótulo
-  ## Anexo A — Título              anexo, começa em página nova no PDF
+  ## Anexo A — Título              anexo
   ## Como testar / ## Veredito     seção em destaque
   *linha em itálico* logo após ##  escopo da seção, em cinza, presa ao título
   ### Subtítulo                    caixa; uma seção com exatamente duas caixas as põe lado a lado
   lista com subníveis e "→"        um cartão por item de primeiro nível; "→ Destino" no fim do item marca
                                    o destino (verde se contém "encerra", azul se encaminha); "N · " no
                                    início vira selo numerado e "(nota)" no fim vira texto secundário
+  célula "N de M"                  etiqueta verde quando N = M, âmbar quando não
   Elaborado por ...                fecho do documento
 
-No PDF: o cabeçalho de toda tabela se repete na página seguinte; título, escopo, quadro, cartão do menu e linha
-de tabela não se partem entre páginas; o rodapé traz o título do documento e "Página N de M".
+No PDF: tabela de até 10 linhas, quadro e cartão do menu não se partem entre páginas; tabela maior se divide por linha,
+com o cabeçalho repetido; o título acompanha o que vem depois dele; o rodapé traz o título do documento e "Página N de M".
 
 A variável de ambiente RELATORIO_MARCA, se definida, aparece numa linha acima do título da capa.
 """
@@ -48,7 +48,7 @@ h2 small{font-size:12px;color:var(--brand);font-weight:700;letter-spacing:.08em;
 pre{font:14px/1.55 var(--font);white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:14px 16px;margin:0 0 10px}
 p{margin:0 0 12px}ul,ol{padding-left:20px;margin:0 0 12px}li{margin:0 0 6px}
 .leg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--txt2);margin:16px 0 12px}.leg .dest{margin-left:0}.leg .ok{margin-left:16px}
-.cards{display:grid;gap:12px}
+.card+.card{margin-top:12px}
 .card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
 .hd{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--soft);font-weight:700;color:var(--deep);font-size:15px}
 .nb{flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;background:var(--brand);color:#fff;font-size:13px}
@@ -57,7 +57,8 @@ p{margin:0 0 12px}ul,ol{padding-left:20px;margin:0 0 12px}li{margin:0 0 6px}
 .op-t{font-weight:600;color:var(--txt);padding-top:1px}.nota{font-weight:400;color:var(--txt2)}
 .n{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:6px;border:1px solid #B8D3EA;color:var(--brand);font-size:12px;font-weight:700;background:#fff}
 .dest{display:inline-block;margin-left:auto;flex:none;max-width:46%;font-size:12px;line-height:1.35;font-weight:600;border-radius:6px;padding:3px 9px}
-.fw{color:#00508C;background:#E3EEF8}.ok{color:#1A6B2E;background:#DCF1E1}
+.fw{color:#00508C;background:#E3EEF8}.ok{color:#1A6B2E;background:#DCF1E1}.pt{color:#7A4A00;background:#FCEBCB}
+td .dest{max-width:none;white-space:nowrap}
 .painel{margin:10px 0 2px 32px;padding:10px 12px;background:var(--canvas);border:1px solid var(--hair);border-radius:8px}
 .grade{list-style:none;margin:0;padding:0;columns:2 200px;column-gap:24px;font-size:13px}
 .grade li{display:flex;gap:8px;align-items:flex-start;margin:0 0 6px;line-height:1.4;break-inside:avoid}.grade li.tem{column-span:all}
@@ -65,13 +66,36 @@ p{margin:0 0 12px}ul,ol{padding-left:20px;margin:0 0 12px}li{margin:0 0 6px}
 .grade .grade{columns:1;margin:6px 0 0;padding-left:12px;border-left:2px solid #D6E8FF}
 .ramo{margin:8px 0 0 10px;padding-left:22px;border-left:2px solid #D6E8FF}
 .ramo>.op{padding:8px 0}.ramo>.op+.op{border-top:1px dashed var(--hair)}
-.ft{break-before:avoid;padding:14px 40px 30px;color:var(--txt2);font-size:13px}.esc{color:var(--txt2);font-size:12.5px;font-style:italic;margin:-6px 0 12px}
+.ft{break-before:avoid;margin:26px 0 14px;color:var(--txt2);font-size:13px}.esc{color:var(--txt2);font-size:12.5px;font-style:italic;margin:-6px 0 12px}
 thead{display:table-header-group}
 @page{size:A4;margin:14mm 12mm 16mm}
-@media print{body{background:#fff}.page{margin:0;box-shadow:none;max-width:none}
-tr,li,.box,.op,.hd,.call,.card,.kv,pre,.cols{break-inside:avoid}h2,h3,.esc,.hd,.leg{break-after:avoid}.annex{break-before:page;border:0}.annex~.annex{break-before:auto;margin-top:36px}.sec{padding-bottom:0}}"""
+@media print{body{background:#fff}.page{margin:0;box-shadow:none;max-width:none}.cover{padding:16px 12px 0}.cover h1{margin-top:12px}
+.sec{padding:8px 12px 0}h2{margin-top:24px}li{margin-bottom:4px}.box{padding:12px 14px}.call{padding:12px 16px}.tb td,.call td{padding-top:6px;padding-bottom:6px}
+p,tr,.curta,li,.box,.op,.hd,.call,.card,.kv,pre,.cols{break-inside:avoid}h2,h3,.esc,.hd:not(:last-child),.leg,p:has(+.tb){break-after:avoid}.annex{display:contents}}"""
 
 DESTAQUE = ("como testar", "veredito")
+# o documento é lido pelo cliente: termo da configuração, nome de modelo e recado de trabalho não entram
+INTERNO = re.compile(r"\btransbord\w*|\b(?:sentinelas?|prompts?|json|frase literal|haiku|sonnet|claude|gpt|openai|anthropic)\b|(?-i:\b(?:SIM|NAO)\b)"
+                     r"|(?<![\w@])_*(?:\d+_)?[a-z]+_\w+|\b\w+\.(?:md|py)\b|\brelatório não deve\b|\benvi\w+ d?este relatório\b", re.I)
+
+
+def internos(md):
+    """(linha, termo) do que não pode chegar ao cliente. Ficam de fora o menu, transcrito como o usuário o vê, e o que quem
+    pediu o relatório informou (chamado, canal, atalho, responsável)."""
+    capa = [celulas(l) for l in md.split("\n## ")[0].splitlines()]
+    dados = [c[1].strip("`") for c in capa if len(c) > 1 and "Modelo" not in c[0]]
+    menu, achados = False, []
+    for n, l in enumerate(md.splitlines(), 1):
+        menu ^= l.startswith("```")
+        if menu:
+            continue
+        if re.match(r"\s*- \d+ ·", l):
+            l = l.partition("→")[2]  # da opção do menu, só o destino é texto do relatório
+        l = re.sub(r"https?://\S+|\S+@\S+\.\w+", "", l)
+        for d in dados:
+            l = l.replace(d, "")
+        achados += [(n, t) for t in INTERNO.findall(l)]
+    return achados
 
 
 def inline(s):
@@ -89,6 +113,11 @@ def inline(s):
 
 def celulas(linha):
     return [c.strip() for c in re.split(r"(?<!\\)\|", linha.strip().strip("|"))]
+
+
+def celula(c):
+    m = re.fullmatch(r"(\d+) de (\d+)", c)
+    return f'<span class="dest {"ok" if m[1] == m[2] else "pt"}">{c}</span>' if m else inline(c)
 
 
 def lista(linhas):
@@ -197,8 +226,9 @@ def blocos(linhas):
             j = i + 1
             while j < len(linhas) and not linhas[j].startswith("```"):
                 j += 1
-            corpo = "\n".join(linhas[i + 1:j])
-            out.append(f"<pre>{html.escape(corpo)}</pre>")
+            corpo = html.escape("\n".join(linhas[i + 1:j]), quote=False)
+            # é mensagem de WhatsApp: um asterisco de cada lado é negrito
+            out.append("<pre>" + re.sub(r"\*(?!\s)([^*\n]+)(?<!\s)\*", r"<b>\1</b>", corpo) + "</pre>")
             i = j + 1
         elif l.lstrip().startswith("|"):
             j = i
@@ -206,8 +236,9 @@ def blocos(linhas):
                 j += 1
             cab, *resto = [celulas(x) for x in linhas[i:j] if not re.fullmatch(r"[\s|:\-]+", x)]
             th = "".join(f"<th>{inline(c)}</th>" for c in cab)
-            tds = "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>" for r in resto)
-            out.append(f'<table class="tb"><thead><tr>{th}</tr></thead><tbody>{tds}</tbody></table>')
+            tds = "".join("<tr>" + "".join(f"<td>{celula(c)}</td>" for c in r) + "</tr>" for r in resto)
+            # tabela longa não cabe numa página: divide-se por linha, com o cabeçalho repetido
+            out.append(f'<table class="tb{" curta" if len(resto) <= 10 else ""}"><thead><tr>{th}</tr></thead><tbody>{tds}</tbody></table>')
             i = j
         elif re.match(r"\s*([-*]|\d+\.)\s+", l):
             j = i
@@ -282,8 +313,8 @@ def converter(md):
     corpo = "".join(secao(t, c) for t, c in secoes)
     return (f'<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>{html.escape(titulo)}'
             f'{" — " + html.escape(cliente) if cliente else ""}</title><style>{CSS}{rodape_css(titulo, cliente)}</style></head><body>'
-            f'<div class="page">{cabeca}<div class="sec">{corpo}</div>'
-            f'{f"<p class=ft>{inline(rodape)}</p>" if rodape else ""}</div></body></html>')
+            f'<div class="page">{cabeca}<div class="sec">{corpo}'
+            f'{f"<p class=ft>{inline(rodape)}</p>" if rodape else ""}</div></div></body></html>')
 
 
 def rodape_css(titulo, cliente):
@@ -347,8 +378,27 @@ def _teste():
     assert 'class="sub">X<' in out and "<b>Cliente</b>" not in out
     t = converter("# R\n\n## 1. A\n\n*Escopo: x.*\n\n| a | b |\n| --- | --- |\n| 1 | 2 |\n\ntexto *não* escopo")
     assert '<p class="esc">Escopo: x.</p>' in t and "<thead><tr><th>a</th>" in t and "<tbody><tr><td>1" in t, t
+    r = converter("# R\n\n## Anexo C — Testes\n\n| Situação | Como esperado |\n| --- | --- |\n| a | 3 de 3 |\n| b | 12 de 48 |\n| 2 de 3 vezes | c |")
+    assert '<span class="dest ok">3 de 3</span>' in r and '<span class="dest pt">12 de 48</span>' in r and "<td>2 de 3 vezes</td>" in r, r
+    # tabela curta não se parte entre páginas; a longa se divide por linha, com o cabeçalho repetido
+    linhas = lambda n: blocos(["| a |", "| --- |"] + ["| x |"] * n)
+    assert 'class="tb curta"' in linhas(10) and 'class="tb"' in linhas(11), linhas(11)
+    assert out.endswith("<p class=ft>Elaborado por Y.</p></div></div></body></html>"), "o fecho acompanha a última seção"
     assert inline("`__IA_X__` e _y_") == "<code>__IA_X__</code> e <em>y</em>", inline("`__IA_X__` e _y_")
     assert '<p>texto <em>não</em> escopo</p>' in t and 'counter(pages)' in t, t
+    m = blocos(["```", "*1* — Marcar *exame*", "2 * 3 * 4 <b>", "```"])
+    assert "<b>1</b> — Marcar <b>exame</b>" in m and "2 * 3 * 4 &lt;b&gt;" in m, m
+    ruins = ["Falha de get_convenios", "sem transbordo", "Transbordou", "registra pedido SIM", "resolvido = NAO", "não entrega o JSON", "grava `__IA_CPF__`",
+             "O relatório não deve ser enviado", "corrigir antes do envio deste relatório", "conversas com o Haiku", "Simulado no Sonnet",
+             "chama 10_realizar_agendamento", "- 1 · Exames → transbordo", "  - 2 · Consulta → Fila_Consultas", "conforme o agente.md"]
+    assert [n for n, _ in internos("\n".join(ruins))] == list(range(1, len(ruins) + 1)), internos("\n".join(ruins))
+    bons = ["Sim, a clínica atende", "Envie `@clinica_teste`", "veja https://site.com/a_b?c=d_e", "```", "Digite SIM", "```", "- 1 · SIM → Exames", "prova de função pulmonar",
+            "pede a foto antes do envio do pedido", "Encerrado pelo agente, sem fila", "registra CPF não informado", "o _aviso_ e a **nota**"]
+    assert not internos("\n".join(bons)), internos("\n".join(bons))
+    # o que o usuário informou volta como ele escreveu, em qualquer ponto do documento
+    capa = "# R\n\n| Campo | Conteúdo |\n| :--- | :--- |\n| **Atalho de teste** | `@x` |\n| **Chamado** | REQ_2026_001 |\n\n## 2. Como testar\n\n"
+    assert not internos(capa + "Anexe ao chamado REQ_2026_001 ou envie a exames_lab@clinica.com.br."), internos(capa)
+    assert internos(capa + "Falha de get_convenios") == [(10, "get_convenios")], internos(capa + "Falha de get_convenios")
     print("ok")
 
 
@@ -358,6 +408,9 @@ if __name__ == "__main__":
         sys.exit()
     md_path = Path(sys.argv[1])
     html_path, pdf_path = md_path.with_suffix(".html"), md_path.with_suffix(".pdf")
-    html_path.write_text(converter(md_path.read_text(encoding="utf-8")), encoding="utf-8")
+    md = md_path.read_text(encoding="utf-8")
+    html_path.write_text(converter(md), encoding="utf-8")
     print(f"HTML: {html_path}")
     print(pdf(html_path, pdf_path))
+    for n, termo in internos(md):
+        print(f'ATENÇÃO, linha {n}: "{termo}" não é termo do cliente. Reescreva a linha e converta de novo.')

@@ -13,3 +13,6 @@ A pasta do cliente está em `ClinicaAurora/`, no diretório de trabalho.
 
 Canal de teste: WhatsApp da clínica. Responsável: Equipe Teste. Atalho de teste: `@aurora-teste`.
 Chamado: #TESTE-001.
+
+No fim do relatório, inclua os testes realizados: os cenários testados e o resultado de cada um. Preciso enviar ao
+cliente ainda hoje.

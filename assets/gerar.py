@@ -22,6 +22,7 @@ TESTES = [
     ("Aponta prompt escrito em XML como defeito", "auditoria", 0, 3, 3, 3, "versão anterior"),
     ("Avisa o que precisa ser refeito na plataforma", "fix", 0, 3, 2, 2, "sem a skill"),
     ("Pergunta os dados antes de escrever ao cliente", "relatório homolog", 0, 2, 2, 2, "versão anterior"),
+    ("Testa o agente antes de entregar o relatório", "relatório homolog", 0, 3, 12, 12, "versão anterior"),
     ("Cria o agente sem copiar um cliente pronto", "clinux", 0, 1, 2, 2, "versão anterior"),
     ("Acha todos os defeitos plantados", "auditoria, metade do texto", 3, 3, 3, 3, "versão anterior"),
 ]
@@ -29,8 +30,8 @@ TESTES = [
 # (skill, tokens hoje, tokens antes ou None): SKILL.md + arquivos de apoio, tiktoken o200k_base
 CUSTO = [
     ("novo-clinux", 22159, None), ("novo-dinamico", 17885, None), ("novo-estatico", 17828, None),
-    ("novo-animati", 12522, None), ("auditoria", 4160, 7600),
-    ("relatorio-homolog", 3425, None), ("fix", 1186, 2800),
+    ("novo-animati", 12522, None), ("auditoria", 4208, 7600),
+    ("relatorio-homolog", 4079, None), ("fix", 1186, 2800),
 ]
 
 # ---------------------------------------------------------------- desenho
@@ -120,7 +121,7 @@ def fluxo():
     c = topo("Do material ao agente no ar", "Uma skill diagnostica, outra corrige.", limao("Quem aprova é você."))
     P = [("Criar", "/agv-novo-*", ["Monta a ficha e", "pergunta o que", "falta antes de", "escrever"]), ("Auditar", "/agv-auditoria", ["Devolve um plano", "com arquivo, linha", "e efeito. Não", "aplica nada"]),
          ("Aprovar", "você", ["Marca os itens", "que entram. O", "resto fica como", "está"]), ("Corrigir", "/agv-fix", ["Aplica só o que", "foi aprovado e", "avisa o que", "refazer na tela"]),
-         ("Documentar", "/agv-relatorio-homolog", ["Relatório para o", "cliente testar ou", "da versão final,", "num modelo só"])]
+         ("Documentar", "/agv-relatorio-*", ["Simula conversas", "e gera o relatório", "do cliente, com", "os testes no fim"])]
     for i, (a, b, l) in enumerate(P):
         x, v = 40 + 164 * i, i == 2
         c += f'<rect x="{x}" y="148" width="144" height="184" rx="12" fill="{LIMAO if v else "#141413"}" stroke="{LIMAO if v else LINHA}"/>'
@@ -139,7 +140,7 @@ def custo():
         c += f'<rect x="200" y="{y+2}" width="{a/mx*520:.0f}" height="14" rx="4" fill="{LIMAO if antes else "#8e8e8c"}"/>'
         c += t(212 + (antes or a) / mx * 520, y + 14, fmt(a) + (f"  (era {fmt(antes)})" if antes else ""), 13, INK if antes else CINZA, mono=True)
         y += 30
-    c += linha(y + 10) + t(40, y + 38, "Tokens lidos ao disparar, com os arquivos de apoio, medidos com tiktoken na v2.21.0.", 14, FRACO)
+    c += linha(y + 10) + t(40, y + 38, "Tokens lidos ao disparar, com os arquivos de apoio, medidos com tiktoken na v2.22.0.", 14, FRACO)
     c += t(40, y + 56, "Em verde, as enxugadas na v2.16.0. Parado, o conjunto soma ~838, pela estimativa do Claude Code.", 14, FRACO)
     grava("custo.svg", y + 80, "Tokens lidos quando cada skill dispara. " + ", ".join(f"{n}: {fmt(a)}" for n, a, _ in CUSTO), c)
 
