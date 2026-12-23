@@ -10,6 +10,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import sys
 
 CRIACAO = ["skills/agv-novo-dinamico/SKILL.md", "skills/agv-novo-estatico/SKILL.md"]
@@ -112,6 +113,13 @@ for script, minimo in (("verificar.py", 6), ("relatorio_html.py", 1)):
 versoes = {p: json.load(io.open(p, encoding="utf-8"))["version"] for p in MANIFESTOS}
 if len(set(versoes.values())) > 1:
     falhas.append("DIVERGE versão do plugin: %s" % versoes)
+
+# as duas tabelas de estado citam a versão de cada skill
+for p in OITO:
+    skill, versao = p.split("/")[1], re.search(r'version: "([\d.]+)"', ler(p))[1]
+    for tabela in ("README.md", "docs/validacao.md"):
+        if "| `%s` | %s |" % (skill, versao) not in ler(tabela):
+            falhas.append("DIVERGE %s: %s está na versão %s" % (tabela, skill, versao))
 
 for f in falhas:
     print(f)

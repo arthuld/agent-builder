@@ -5,7 +5,8 @@
 Editar skill é editar `skills/<nome>/SKILL.md` **neste repositório**. Uma cópia local em
 `.claude/skills/` não tem efeito nenhum no que roda.
 
-**A versão sobe em três arquivos juntos**, um por programa. O `python evals/sincronia.py` acusa se divergirem:
+**A versão sobe em três arquivos juntos**, um por programa. O `python evals/sincronia.py` acusa se divergirem, e também se a
+versão de uma skill não estiver nas tabelas do `README.md` e do `docs/validacao.md`:
 
 | Arquivo | Quem lê |
 |---|---|
@@ -15,6 +16,9 @@ Editar skill é editar `skills/<nome>/SKILL.md` **neste repositório**. Uma cóp
 
 O `verificar.py` é o mesmo arquivo em seis skills: mexeu numa cópia, copie para as outras e rode
 `python evals/verificar_teste.py` e `python evals/simular_teste.py`: o simulador lê os parâmetros das funções por ele.
+
+Mexeu no `relatorio_html.py`, rode `python skills/agv-relatorio-homolog/relatorio_html.py --teste` e olhe o PDF de um relatório
+com menu e de um sem: quebra de página só aparece no resultado.
 
 O `agy` carrega só os primeiros 24.000 bytes de uma skill. O aviso no topo de cada `SKILL.md` manda ler o resto, então
 não o remova. Para testar o `index.js`: `node evals/opencode.mjs`.

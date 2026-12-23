@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/plugin-v2.23.0-a3e635?style=flat-square&labelColor=0a0a0a" alt="Plugin v2.23.0">
+  <img src="https://img.shields.io/badge/plugin-v2.24.0-a3e635?style=flat-square&labelColor=0a0a0a" alt="Plugin v2.24.0">
   <img src="https://img.shields.io/badge/padr%C3%A3o-Agent%20Skills-f0f0ee?style=flat-square&labelColor=0a0a0a" alt="Padrão Agent Skills">
   <img src="https://img.shields.io/badge/modelo%20alvo-gpt--5.4--nano-f0f0ee?style=flat-square&labelColor=0a0a0a" alt="Modelo alvo gpt-5.4-nano">
   <img src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-f0f0ee?style=flat-square&labelColor=0a0a0a" alt="Licença GPL-3.0">
@@ -245,13 +245,13 @@ Outra conferência procura contradição entre as skills: as regras que se repet
 
 | Skill | Versão | Último resultado |
 |---|---|---|
-| `agv-novo-dinamico` | 2.10.0 | Agente criado do zero, em conversa simulada: 71 de 75 marcações completas na fila certa |
-| `agv-novo-estatico` | 3.10.0 | Agente criado do zero, em conversa simulada: 85 de 85 marcações completas na fila certa |
-| `agv-novo-clinux` | 2.2.0 | Agente criado do zero, em conversa simulada: agendamento gravado em 50 de 50, com o anexo e o preparo tratados |
-| `agv-novo-animati` | 1.9.0 | Em conversa simulada, agendamento gravado em 70 de 70, com o anexo e o preparo tratados; falta testar no sistema da clínica |
-| `agv-auditoria` | 4.2.0 | 3 de 3 na 4.0.0: achou todos os defeitos plantados, sem falso positivo; critérios novos e simulador com teste próprio |
-| `agv-fix` | 2.0.2 | 2 de 2 em cada um dos dois casos |
-| `agv-relatorio-homolog` | 5.0.0 | Testou o agente e pôs o número real no documento em 12 de 12, 9 delas em versões anteriores do texto; sem o simulador, não inventou resultado em 5 de 5; perguntou os dados que faltavam em 4 de 4 |
+| `agv-novo-dinamico` | 2.10.1 | Agente criado do zero, em conversa simulada: 71 de 75 marcações completas na fila certa |
+| `agv-novo-estatico` | 3.10.1 | Agente criado do zero, em conversa simulada: 85 de 85 marcações completas na fila certa |
+| `agv-novo-clinux` | 2.2.1 | Agente criado do zero, em conversa simulada: agendamento gravado em 50 de 50, com o anexo e o preparo tratados |
+| `agv-novo-animati` | 1.9.1 | Em conversa simulada, agendamento gravado em 70 de 70, com o anexo e o preparo tratados; falta testar no sistema da clínica |
+| `agv-auditoria` | 4.3.0 | 3 de 3 na 4.0.0: achou todos os defeitos plantados, sem falso positivo; critérios novos e simulador com teste próprio |
+| `agv-fix` | 2.0.3 | 2 de 2 em cada um dos dois casos |
+| `agv-relatorio-homolog` | 5.1.0 | Com o visual novo, 2 de 2 seguiram o modelo e puseram o número real no documento, uma em cada formato; na 5.0.0, 12 de 12, sem inventar resultado quando faltou o simulador (5 de 5) |
 
 </details>
 
@@ -314,6 +314,9 @@ https://github.com/arthuld/agent-builder"*.
 **Permissão adicional (seção 7 da GPL).** As configurações de agente e os relatórios gerados com as skills, mesmo
 contendo trechos dos modelos delas, **não** ficam sujeitos à GPL: quem os gerou pode usar, vender e manter em sigilo
 nos termos que quiser. A permissão não alcança as skills, os scripts nem cópias deles.
+
+**Letra dos relatórios.** A fonte [Inter](https://github.com/rsms/inter) (© The Inter Project Authors) acompanha o conversor
+sob a SIL Open Font License 1.1, e não sob a GPL. O texto está em [inter-OFL.txt](skills/agv-relatorio-homolog/inter-OFL.txt).
 
 Marcas e nomes de produtos citados pertencem aos seus donos; esta licença não concede direito sobre eles.
 

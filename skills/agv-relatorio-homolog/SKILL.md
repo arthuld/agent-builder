@@ -6,7 +6,7 @@ arguments: [cliente]
 disable-model-invocation: true
 allowed-tools: Read, Write, Grep, Glob, Bash
 metadata:
-  version: "5.0.0"
+  version: "5.1.0"
 ---
 
 # Relatório de Homologação
@@ -121,7 +121,8 @@ O documento é lido por quem não participou da construção. Cada frase precisa
   configuração: "encaminhou à equipe de exames", não "transbordo"; "a resposta padrão", não "a frase literal"; "sem
   pedido médico", não "pedido médico NAO".
 - **Formal e impessoal.** Sem primeira pessoa, sem emoji, sem interjeição, sem adjetivo de propaganda
-  ("robusto", "inteligente", "completo"). O menu é transcrito como o usuário o vê, com os emojis dele.
+  ("robusto", "inteligente", "completo"). O menu é transcrito ao pé da letra, com os emojis e os asteriscos dele: o
+  conversor mostra o negrito.
 - **Todo limite com o desfecho.** "Não confirma horário; encaminha à equipe de agendamento", nunca só "não
   confirma horário".
 
@@ -136,7 +137,7 @@ cliente, inclusive o `/sair`, que é comando da plataforma: não viram dúvida n
 instrução, não texto do documento.
 
 ````markdown
-# Relatório de Homologação — Agente Virtual [Nome]
+# Relatório de homologação — Agente virtual [Nome]
 
 | Campo | Conteúdo |
 | :--- | :--- |
@@ -156,7 +157,7 @@ o agente passou por M conversas simuladas em N situações: o resultado está no
 
 ### O agente cobre
 
-- [Demanda atendida, uma por item]
+- [Demanda atendida, uma por item, em até dez palavras. O destino fica no Anexo B]
 
 ### O agente não faz
 
@@ -215,11 +216,11 @@ aparece num nível, vale para todas as opções abaixo dele.
 
 ## Anexo C — Testes realizados
 
-*Conversas simuladas em ambiente interno, fora da plataforma de atendimento, com pacientes e dados fictícios. Não
-substituem o teste pelo [canal], descrito na seção 2.*
-
 [N] situações, três conversas em cada: [K] de [M] conversas como esperado. Realizados em DD/MM/AAAA, sobre a
 configuração entregue.
+
+*Conversas simuladas em ambiente interno, fora da plataforma de atendimento, com pacientes e dados fictícios. Não
+substituem o teste pelo [canal], descrito na seção 2.*
 
 | Situação | O que o agente fez | Como esperado |
 | :--- | :--- | :--- |
@@ -233,12 +234,12 @@ Elaborado por [Responsável] em DD/MM/AAAA.
 
 **Ramificação (Anexo A).** A árvore inteira, dois espaços por nível: toda opção de todo submenu, com o número como o
 usuário o digita. O destino vem depois de `→`, no nível mais alto em que vale para todos os ramos abaixo; o que o
-agente resolve sozinho leva `→ Orientação enviada pelo agente; encerra`. O conversor desenha um cartão por opção do
-menu principal: azul quando encaminha, verde quando contém "encerra".
+agente resolve sozinho leva `→ Orientação enviada pelo agente; encerra`. O conversor desenha um bloco por opção do
+menu principal, com o destino à direita: seta quando encaminha, sinal verde quando contém "encerra".
 
 **Interação livre e autoagendamento.** O Anexo A vira `## Anexo A — Classificação da demanda`, uma tabela
 `Demanda | O que o agente faz | Destino`, sem menu nem árvore; o passo 3 do Como testar troca "Responda com o número
-da opção" por "Escreva a demanda como um paciente escreveria".
+da opção" por "Escreva a demanda como um paciente escreveria"; e, no resto do documento, "opção" vira "demanda".
 
 ## Passo 5 — Salvar e converter
 
@@ -248,8 +249,8 @@ Salve em `<pasta do cliente>/relatorios/`, criando a pasta se não existir, e co
 python "<diretório desta skill>/relatorio_html.py" "<pasta do cliente>/relatorios/Relatorio_Homologacao_<cliente>.md"
 ```
 
-O conversor grava o `.html` e o `.pdf` ao lado do `.md`, com rodapé numerado. Quadro, cartão e tabela curta não se partem
-entre páginas; a tabela longa se divide por linha, com o cabeçalho repetido.
+O conversor grava o `.html` e o `.pdf` ao lado do `.md`. No PDF, bloco do menu, passos e tabela de até 10 linhas não se
+partem entre páginas; a tabela longa se divide por linha, com o cabeçalho repetido.
 
 - `ATENÇÃO, linha N`: termo interno que ficou no texto. Reescreva a linha no `.md` e converta de novo, até não sobrar.
 - Sem Edge ou Chrome na máquina, ele grava só o HTML e avisa: diga isso ao usuário, com a saída de Imprimir → Salvar

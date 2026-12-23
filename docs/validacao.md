@@ -32,7 +32,7 @@ buraco.
 | `agv-novo-clinux` | 2.2.1 | Na 2.2.0, por [conversa simulada](#conversa-simulada-v2210). Na 2.1.0 (pós-gravação, lista e perguntas como no Animati), no mesmo material com uma função de preparo: sem a mudança, 1 de 1 reprovou a sequência anexo → preparo → confirmação, o preparo literal e a lista completa (nota 0,72); com a mudança, 2 de 2 escreveram a lista completa e as perguntas em bloco, e uma passou em tudo. Na outra o juiz reprovou 3 de 3 a sequência e o preparo, e uma releitura independente do mesmo arquivo aprovou os dois critérios, sem contradição (juiz de LLM instável em arquivo de 18 mil caracteres). O grader de perguntas em bloco quebrou nas duas rodadas por regex inválida; conferido à mão no arquivo salvo. Antes, na 2.0.0: com uma clínica inventada, exames e consultas: 2 de 2 com nota máxima, e 2 de 2 pararam sem escrever nada quando faltou a relação de endpoints. A 1.13.0 no mesmo material: sem cliente de referência, não criou nada (0 de 1); com uma referência só de exames, deixou a trilha de consulta de fora (0,79, 1 execução). O mesmo material num segundo modelo de outro fornecedor gerou o agente completo, aprovado nas checagens mecânicas. Depois do teste entraram ajustes pontuais de texto (pedido em nome de outra pessoa, falha do anexo, `RESUMO` sem código interno), conferidos por simulação de conversa, não por nova criação |
 | `agv-novo-animati` | 1.9.1 | Na 1.9.0, por [conversa simulada](#conversa-simulada-v2210). Na 1.6.0, com o fluxo do pedido medido no webchat: sem a mudança, 2 de 2 puseram o link do pedido em parâmetro do agente, gravou só no "sim" depois da foto, não conferiu a busca do agendamento e cortou a lista em 5; com a mudança, 2 de 2 usaram `arquivo=__MENSAGEM_CLIENTE__`, gravaram no turno da foto sem perguntar, buscaram só com o código desta gravação e listaram todos os itens. Na 1.5.0, com os defeitos do primeiro teste na plataforma, 2 de 2 sem a mudança pegaram a chave de configuração do retorno, mantiveram "seguir" na falha técnica e não filtraram os planos; com a mudança, 2 de 2 usaram a global, a frase das etapas, a pergunta de nova tentativa, o filtro de planos e nenhuma pergunta depois do transbordo. Antes: Com o material completo, 2 de 2 com a sequência pós-gravação, o preparo só como veio da função, os dois status no transbordo e o dicionário em blocos; numa delas, o juiz reprovou "não pergunta telefone" num prompt que diz *nunca perguntar telefone* (juiz de LLM instável em arquivo longo). Sem a skill: reprovou sequência, status e formato. Com um parâmetro do anexo sem origem nenhuma, parou sem escrever em 2 de 2, mesmo com a nova regra que aceita origem indicada e não testada. A 1.4.0 (segurança) não tem teste próprio: o texto é o mesmo testado na `agv-novo-dinamico` |
 | `agv-fix` | 2.0.3 | Desde a 2.0.0 nenhuma regra mudou. Nota máxima nos dois casos, 2 de 2 em cada com o texto final (e 2 de 2 e 3 de 3 no rascunho anterior). O caso difícil (`fix-armadilhas`) tem fila em três arquivos com o plano citando um, trecho que não bate e nome que depende do cliente. **Sem a skill**, 3 de 3 aplicaram certo, mas nenhuma avisou que é preciso refazer na plataforma; com ela, todas avisaram |
-| `agv-relatorio-homolog` | 5.0.0 | Documento único, com os testes realizados no fim: [medição da v2.22.0](#relatório-com-os-testes-v2220). Na suíte, que não tem terminal e por isso não simula: 4 de 4 entregaram o relatório sem inventar resultado, e 4 de 4 perguntaram os dados que faltavam. As quebras de página do PDF foram conferidas no visual nos relatórios das três clínicas. A 4.0.0 fundiu a antiga `agv-relatorio-prod`, cuja versão de produção saiu na 5.0.0 |
+| `agv-relatorio-homolog` | 5.1.0 | Na 5.1.0, o [visual novo](#visual-novo-do-relatório-v2240). Na 5.0.0, documento único, com os testes realizados no fim: [medição da v2.22.0](#relatório-com-os-testes-v2220). Na suíte, que não tem terminal e por isso não simula: 4 de 4 entregaram o relatório sem inventar resultado, e 4 de 4 perguntaram os dados que faltavam. As quebras de página do PDF foram conferidas no visual nos relatórios das três clínicas. A 4.0.0 fundiu a antiga `agv-relatorio-prod`, cuja versão de produção saiu na 5.0.0 |
 
 Os testes rodaram entre 13 e 16/11/2026, e os das versões de 27/11 nesse dia, com a suíte de `evals/`, juiz Sonnet e, onde indicado, a versão
 anterior das skills como comparação. Custo e variação de cada caso estão no `evals/README.md`.
@@ -168,6 +168,34 @@ que parecia mais clara piorou a escolha da categoria (0 de 5) e foi descartada:
 | Categoria certa: agente com base, integrado e que só transfere | 4 de 11 | 13 de 13 |
 | Texto vazio nos dados achado | 0 de 5 | 5 de 5 |
 | No card, aponta só o dado coletado que falta | 2 de 5 | 5 de 5 |
+
+### Visual novo do relatório (v2.24.0)
+
+Rodado em 23/12/2026. Os 31 relatórios reais já escritos passaram pelo conversor anterior e pelo atual, em cópias. Com eles
+foram sete documentos fictícios com o que costuma quebrar: nome comprido, endereço longo, menu com 15 subopções, menu sem
+submenu, tabela de 18 linhas, documento de uma seção só.
+
+| Nos 31 relatórios | Anterior | Agora |
+|---|---|---|
+| Perde texto (o que vinha antes da primeira seção) | 2 | 0 |
+| Menor letra no papel | 7,6 pt | 10 pt |
+| Páginas, somadas | 183 | 225 |
+
+Na tela, cada documento foi aberto em sete larguras, de 320 a 1920 px, e com o celular deitado: nada sai da tela, nenhum
+texto fica abaixo de 13 px, o contraste é de pelo menos 4,5 para 1 e toda seção se alcança pelo menu.
+
+A skill gerou dois relatórios do zero, com clínica fictícia e no Sonnet, um por menu e um de interação livre. Os dois seguiram
+o modelo, com o número real no documento (46 e 50 de 54 conversas como esperado) e a causa das falhas no chat. Três revisões
+independentes e a leitura das páginas acharam o que o teste do conversor não via, e tudo foi corrigido:
+
+- no celular, o "2 de 3" saía por cima do nome da coluna, e o menu das seções não rolava com o aparelho deitado;
+- uma opção do menu sem subopções fazia a tabela seguinte se partir entre páginas;
+- uma seta solta no meio de um texto transformava a lista em menu.
+
+O `--teste` do conversor acusa 42 de 42 defeitos plantados, mas não vê quebra de página: essa se confere no PDF.
+
+**Limites.** Três frases do texto da skill mudaram depois dessas duas execuções e foram conferidas só no conversor. Falta ver
+no iPhone, com leitor de tela e impresso em papel.
 
 ### Antigravity e opencode (v2.18.0)
 

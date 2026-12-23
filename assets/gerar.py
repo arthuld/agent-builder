@@ -31,7 +31,7 @@ TESTES = [
 CUSTO = [
     ("novo-clinux", 22159, None), ("novo-dinamico", 17888, None), ("novo-estatico", 17828, None),
     ("novo-animati", 12522, None), ("auditoria", 4389, 7600),
-    ("relatorio-homolog", 4079, None), ("fix", 1205, 2800),
+    ("relatorio-homolog", 4131, None), ("fix", 1205, 2800),
 ]
 
 # ---------------------------------------------------------------- desenho
